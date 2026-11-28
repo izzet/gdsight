@@ -1,0 +1,3 @@
+[INFO] Start called (pid: 30381)
+read /mnt/nvme1/gdstrace-smoke/h5_chunk.h5 cache=off bytes=64.0MiB time=0.1024s BW=0.610 GiB/s
+[INFO] Stop called (pid: 30381)

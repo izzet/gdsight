@@ -1,0 +1,49 @@
+case,mode,rep,exit,s,dev_MiB,nvfs_reads,p2pdma_map,nvfs_map,filemap_read,iomap_dio_rw,verdict
+gdsio_cpu_only,ktrace,1,0,1.037,1024.0,0,0,0,19,1024,WARN Host-staged reads despite an active direct route
+gdsio_cpu_only,ktrace,2,0,1.116,1024.0,0,0,0,19,1024,WARN Host-staged reads despite an active direct route
+gdsio_cpu_only,ktrace,3,0,1.044,1024.0,0,0,0,19,1024,WARN Host-staged reads despite an active direct route
+gdsio_cpu_only,plain,1,0,1.021,1024.0,0,,,,,INFO Direct GDS in this run
+gdsio_cpu_only,plain,2,0,1.019,1024.0,0,,,,,INFO Direct GDS in this run
+gdsio_cpu_only,plain,3,0,1.012,1024.0,0,,,,,INFO Direct GDS in this run
+gdsio_gpu_direct,ktrace,1,0,3.121,1024.0,0,1024,0,34,1024,PASS Direct GDS in this run
+gdsio_gpu_direct,ktrace,2,0,3.141,1024.0,0,1024,0,34,1024,PASS Direct GDS in this run
+gdsio_gpu_direct,ktrace,3,0,3.119,1024.0,0,1024,0,34,1024,PASS Direct GDS in this run
+gdsio_gpu_direct,plain,1,0,3.094,1024.0,0,,,,,INFO Direct GDS in this run
+gdsio_gpu_direct,plain,2,0,3.098,1024.0,0,,,,,INFO Direct GDS in this run
+gdsio_gpu_direct,plain,3,0,3.174,1024.0,0,,,,,INFO Direct GDS in this run
+hdf5_hpcio_cache_off,ktrace,1,0,2.601,65.0,0,256,0,48,257,PASS Direct GDS in this run
+hdf5_hpcio_cache_off,ktrace,2,0,2.594,65.0,0,256,0,48,257,PASS Direct GDS in this run
+hdf5_hpcio_cache_off,ktrace,3,0,2.53,65.0,0,256,0,71,257,PASS Direct GDS in this run
+hdf5_hpcio_cache_off,plain,1,0,2.579,65.0,0,,,,,INFO Direct GDS in this run
+hdf5_hpcio_cache_off,plain,2,0,2.49,65.0,0,,,,,INFO Direct GDS in this run
+hdf5_hpcio_cache_off,plain,3,0,2.573,65.0,0,,,,,INFO Direct GDS in this run
+hdf5_hpcio_cache_on,ktrace,1,0,2.532,64.0,0,0,0,304,0,WARN Host-staged reads despite an active direct route
+hdf5_hpcio_cache_on,ktrace,2,0,2.536,64.0,0,0,0,304,0,WARN Host-staged reads despite an active direct route
+hdf5_hpcio_cache_on,ktrace,3,0,2.529,64.0,0,0,0,304,0,WARN Host-staged reads despite an active direct route
+hdf5_hpcio_cache_on,plain,1,0,2.492,64.0,0,,,,,INFO Direct GDS in this run
+hdf5_hpcio_cache_on,plain,2,0,2.515,64.0,0,,,,,INFO Direct GDS in this run
+hdf5_hpcio_cache_on,plain,3,0,2.507,64.0,0,,,,,INFO Direct GDS in this run
+hdf5_hpcio_contiguous,ktrace,1,0,2.529,64.0,0,68,0,42,69,PASS Direct GDS in this run
+hdf5_hpcio_contiguous,ktrace,2,0,2.522,64.0,0,68,0,42,69,PASS Direct GDS in this run
+hdf5_hpcio_contiguous,ktrace,3,0,2.541,64.0,0,68,0,42,69,PASS Direct GDS in this run
+hdf5_hpcio_contiguous,plain,1,0,2.453,64.0,0,,,,,INFO Direct GDS in this run
+hdf5_hpcio_contiguous,plain,2,0,2.449,64.0,0,,,,,INFO Direct GDS in this run
+hdf5_hpcio_contiguous,plain,3,0,2.509,64.0,0,,,,,INFO Direct GDS in this run
+hdf5_nvlegate_cache_off,ktrace,1,0,2.593,65.0,0,256,0,48,257,PASS Direct GDS in this run
+hdf5_nvlegate_cache_off,ktrace,2,0,2.609,65.0,0,256,0,48,257,PASS Direct GDS in this run
+hdf5_nvlegate_cache_off,ktrace,3,0,2.531,65.0,0,256,0,48,257,PASS Direct GDS in this run
+hdf5_nvlegate_cache_off,plain,1,0,2.564,65.1,0,,,,,INFO Direct GDS in this run
+hdf5_nvlegate_cache_off,plain,2,0,2.575,65.1,0,,,,,INFO Direct GDS in this run
+hdf5_nvlegate_cache_off,plain,3,0,2.567,65.1,0,,,,,INFO Direct GDS in this run
+hdf5_nvlegate_cache_on,ktrace,1,0,2.522,64.0,0,0,0,304,0,WARN Host-staged reads despite an active direct route
+hdf5_nvlegate_cache_on,ktrace,2,0,2.472,64.0,0,0,0,327,0,WARN Host-staged reads despite an active direct route
+hdf5_nvlegate_cache_on,ktrace,3,0,2.52,64.0,0,0,0,304,0,WARN Host-staged reads despite an active direct route
+hdf5_nvlegate_cache_on,plain,1,0,2.488,64.1,0,,,,,INFO Direct GDS in this run
+hdf5_nvlegate_cache_on,plain,2,0,2.491,64.1,0,,,,,INFO Direct GDS in this run
+hdf5_nvlegate_cache_on,plain,3,0,2.513,64.1,0,,,,,INFO Direct GDS in this run
+hdf5_nvlegate_contiguous,ktrace,1,0,2.543,64.0,0,68,0,42,69,PASS Direct GDS in this run
+hdf5_nvlegate_contiguous,ktrace,2,0,2.518,64.0,0,68,0,42,69,PASS Direct GDS in this run
+hdf5_nvlegate_contiguous,ktrace,3,0,2.54,64.0,0,68,0,65,69,PASS Direct GDS in this run
+hdf5_nvlegate_contiguous,plain,1,0,2.527,64.1,0,,,,,INFO Direct GDS in this run
+hdf5_nvlegate_contiguous,plain,2,0,2.509,64.1,0,,,,,INFO Direct GDS in this run
+hdf5_nvlegate_contiguous,plain,3,0,2.503,64.1,0,,,,,INFO Direct GDS in this run

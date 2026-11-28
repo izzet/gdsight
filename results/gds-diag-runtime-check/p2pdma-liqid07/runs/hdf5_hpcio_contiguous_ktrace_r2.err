@@ -1,0 +1,3 @@
+[INFO] Start called (pid: 28893)
+read /mnt/nvme1/gdstrace-smoke/h5_contig.h5 cache=on bytes=64.0MiB time=0.0238s BW=2.625 GiB/s
+[INFO] Stop called (pid: 28893)

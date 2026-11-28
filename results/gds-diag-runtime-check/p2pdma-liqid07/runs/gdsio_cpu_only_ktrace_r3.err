@@ -1,0 +1,1 @@
+IoType: READ XferType: CPUONLY Threads: 1 DataSetSize: 1048576/1048576(KiB) IOSize: 1024(KiB) Throughput: 2.153358 GiB/sec, Avg_Latency: 452.603516 usecs ops: 1024 total_time 0.464391 secs
