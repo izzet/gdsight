@@ -1,0 +1,826 @@
+[New LWP 66963]
+[New LWP 66962]
+[New LWP 66961]
+[New LWP 66960]
+[New LWP 66959]
+[New LWP 66958]
+[New LWP 66957]
+[New LWP 66956]
+[New LWP 66955]
+[New LWP 66954]
+[New LWP 66953]
+[New LWP 66952]
+[New LWP 66951]
+[New LWP 66950]
+[New LWP 66949]
+[New LWP 66948]
+[New LWP 66940]
+[New LWP 66939]
+[New LWP 66938]
+[New LWP 66936]
+[New LWP 66935]
+[New LWP 66884]
+[New LWP 66852]
+[New LWP 66787]
+[New LWP 66786]
+[New LWP 66785]
+[New LWP 66784]
+[New LWP 66783]
+[New LWP 66782]
+[New LWP 66781]
+[New LWP 66780]
+[New LWP 66779]
+[New LWP 66778]
+[New LWP 66777]
+[New LWP 66776]
+[New LWP 66775]
+[New LWP 66774]
+[New LWP 66773]
+[New LWP 66772]
+[New LWP 66771]
+[New LWP 66770]
+[New LWP 66769]
+[New LWP 66768]
+[New LWP 66767]
+[New LWP 66766]
+[New LWP 66765]
+[New LWP 66764]
+[New LWP 66763]
+[New LWP 66762]
+[New LWP 66761]
+[New LWP 66760]
+[New LWP 66759]
+[New LWP 66758]
+[New LWP 66757]
+[New LWP 66756]
+[New LWP 66755]
+[New LWP 66754]
+[New LWP 66753]
+[New LWP 66752]
+[New LWP 66751]
+[New LWP 66750]
+[New LWP 66749]
+[New LWP 66748]
+[New LWP 66747]
+[New LWP 66746]
+[New LWP 66745]
+[New LWP 66744]
+[New LWP 66743]
+[New LWP 66742]
+[New LWP 66741]
+[New LWP 66740]
+[New LWP 66739]
+[New LWP 66738]
+[New LWP 66737]
+[New LWP 66736]
+[New LWP 66735]
+[New LWP 66734]
+[New LWP 66733]
+[New LWP 66732]
+[New LWP 66731]
+[New LWP 66730]
+[New LWP 66729]
+[New LWP 66728]
+[New LWP 66727]
+[New LWP 66726]
+[New LWP 66725]
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+0x000078e09df2534c in mmap64 () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 87 (Thread 0x78df051ff6c0 (LWP 66725) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 86 (Thread 0x78df049fe6c0 (LWP 66726) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 85 (Thread 0x78df041fd6c0 (LWP 66727) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 84 (Thread 0x78df039fc6c0 (LWP 66728) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 83 (Thread 0x78df031fb6c0 (LWP 66729) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 82 (Thread 0x78df029fa6c0 (LWP 66730) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 81 (Thread 0x78df021f96c0 (LWP 66731) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 80 (Thread 0x78df019f86c0 (LWP 66732) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 79 (Thread 0x78df011f76c0 (LWP 66733) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 78 (Thread 0x78df009f66c0 (LWP 66734) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 77 (Thread 0x78df001f56c0 (LWP 66735) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 76 (Thread 0x78deff9f46c0 (LWP 66736) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 75 (Thread 0x78deff1f36c0 (LWP 66737) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 74 (Thread 0x78defe9f26c0 (LWP 66738) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 73 (Thread 0x78defe1f16c0 (LWP 66739) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 72 (Thread 0x78defd9f06c0 (LWP 66740) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 71 (Thread 0x78defd1ef6c0 (LWP 66741) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 70 (Thread 0x78defc9ee6c0 (LWP 66742) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 69 (Thread 0x78defc1ed6c0 (LWP 66743) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 68 (Thread 0x78defb9ec6c0 (LWP 66744) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 67 (Thread 0x78defb1eb6c0 (LWP 66745) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 66 (Thread 0x78defa9ea6c0 (LWP 66746) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 65 (Thread 0x78defa1e96c0 (LWP 66747) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 64 (Thread 0x78def99e86c0 (LWP 66748) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 63 (Thread 0x78def91e76c0 (LWP 66749) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 62 (Thread 0x78def89e66c0 (LWP 66750) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 61 (Thread 0x78def81e56c0 (LWP 66751) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 60 (Thread 0x78def79e46c0 (LWP 66752) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 59 (Thread 0x78def71e36c0 (LWP 66753) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 58 (Thread 0x78def69e26c0 (LWP 66754) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 57 (Thread 0x78def61e16c0 (LWP 66755) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 56 (Thread 0x78def59e06c0 (LWP 66756) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 55 (Thread 0x78def51df6c0 (LWP 66757) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 54 (Thread 0x78def49de6c0 (LWP 66758) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 53 (Thread 0x78def41dd6c0 (LWP 66759) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 52 (Thread 0x78def39dc6c0 (LWP 66760) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 51 (Thread 0x78def31db6c0 (LWP 66761) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 50 (Thread 0x78def29da6c0 (LWP 66762) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 49 (Thread 0x78def21d96c0 (LWP 66763) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 48 (Thread 0x78def19d86c0 (LWP 66764) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 47 (Thread 0x78def11d76c0 (LWP 66765) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 46 (Thread 0x78def09d66c0 (LWP 66766) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 45 (Thread 0x78def01d56c0 (LWP 66767) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 44 (Thread 0x78deef9d46c0 (LWP 66768) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 43 (Thread 0x78deef1d36c0 (LWP 66769) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 42 (Thread 0x78deee9d26c0 (LWP 66770) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 41 (Thread 0x78deee1d16c0 (LWP 66771) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 40 (Thread 0x78deed9d06c0 (LWP 66772) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 39 (Thread 0x78deed1cf6c0 (LWP 66773) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 38 (Thread 0x78deec9ce6c0 (LWP 66774) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 37 (Thread 0x78deec1cd6c0 (LWP 66775) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 36 (Thread 0x78deeb9cc6c0 (LWP 66776) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 35 (Thread 0x78deeb1cb6c0 (LWP 66777) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 34 (Thread 0x78deea9ca6c0 (LWP 66778) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 33 (Thread 0x78deea1c96c0 (LWP 66779) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 32 (Thread 0x78dee99c86c0 (LWP 66780) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 31 (Thread 0x78dee91c76c0 (LWP 66781) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 30 (Thread 0x78dee89c66c0 (LWP 66782) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 29 (Thread 0x78dee81c56c0 (LWP 66783) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 28 (Thread 0x78dee79c46c0 (LWP 66784) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 27 (Thread 0x78dee71c36c0 (LWP 66785) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 26 (Thread 0x78dee69c26c0 (LWP 66786) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 25 (Thread 0x78dee61c16c0 (LWP 66787) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9b7ed in pthread_cond_wait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078df861f812f in blas_thread_server () from /home/cc/survey-venv/lib/python3.12/site-packages/numpy/_core/../../numpy.libs/libscipy_openblas64_-32a4b2a6.so
+#3  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#4  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 24 (Thread 0x78dee38296c0 (LWP 66852) "cuda00001400006"):
+#0  0x000078e09df1b4fd in poll () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e0665256e7 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#2  0x000078e0665cb87f in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#3  0x000078e06650e723 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#4  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#5  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 23 (Thread 0x78dee09ff6c0 (LWP 66884) "cuda-EvtHandlr"):
+#0  0x000078e09df1b4fd in poll () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e0665256e7 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#2  0x000078e0665cb87f in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#3  0x000078e06650e723 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#4  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#5  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 22 (Thread 0x78deb3fff6c0 (LWP 66935) "python"):
+#0  0x000078e09deecadf in clock_nanosleep () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09def9a27 in nanosleep () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078e09df2975c in usleep () from /lib/x86_64-linux-gnu/libc.so.6
+#3  0x000078dfd569e9ef in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd56a7f8f in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#6  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 21 (Thread 0x78deb37fe6c0 (LWP 66936) "python"):
+#0  0x000078e09defa4b5 in pread64 () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078dfd57a67dc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#2  0x000078dfd57a8cbc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd57a9602 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd57a9d20 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd5684461 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078dfd56850c4 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#7  0x000078dfd5685230 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#8  0x000078dfd569f451 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#9  0x000078dfd56a7f8f in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#10 0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#11 0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 20 (Thread 0x78deb2ffd6c0 (LWP 66938) "python"):
+#0  0x000078e09defa4b5 in pread64 () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078dfd57a67dc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#2  0x000078dfd57a8cbc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd57a9602 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd57a9d20 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd5684461 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078dfd56850c4 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#7  0x000078dfd5685230 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#8  0x000078dfd569f451 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#9  0x000078dfd56a7f8f in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#10 0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#11 0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 19 (Thread 0x78deb27fc6c0 (LWP 66939) "python"):
+#0  0x000078e09defa4b5 in pread64 () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078dfd57a67dc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#2  0x000078dfd57a8cbc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd57a9602 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd57a9d20 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd5684461 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078dfd56850c4 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#7  0x000078dfd5685230 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#8  0x000078dfd569f451 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#9  0x000078dfd56a7f8f in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#10 0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#11 0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 18 (Thread 0x78deb1ffb6c0 (LWP 66940) "python"):
+#0  0x000078e09defa4b5 in pread64 () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078dfd57a67dc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#2  0x000078dfd57a8cbc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd57a9602 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd57a9d20 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd5684461 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078dfd56850c4 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#7  0x000078dfd5685230 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#8  0x000078dfd569f451 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#9  0x000078dfd56a7f8f in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#10 0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#11 0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 17 (Thread 0x78deb17fa6c0 (LWP 66948) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 16 (Thread 0x78deb0ff96c0 (LWP 66949) "python"):
+#0  0x000078e09defa4b5 in pread64 () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078dfd57a67dc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#2  0x000078dfd57a8cbc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd57a9602 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd57a9d20 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd5684461 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078dfd56850c4 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#7  0x000078dfd5685230 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#8  0x000078dfd5681e4a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#9  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#10 0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#11 0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+
+Thread 15 (Thread 0x78dea3fff6c0 (LWP 66950) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 14 (Thread 0x78dea37fe6c0 (LWP 66951) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 13 (Thread 0x78dea2ffd6c0 (LWP 66952) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd568ac7b in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c7f8 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 12 (Thread 0x78dea27fc6c0 (LWP 66953) "python"):
+#0  0x000078e09defa4b5 in pread64 () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078dfd57a67dc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#2  0x000078dfd57a8cbc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd57a9602 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd57a9d20 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd5684461 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078dfd56850c4 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#7  0x000078dfd5685230 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#8  0x000078dfd5681e4a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#9  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#10 0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#11 0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+
+Thread 11 (Thread 0x78dea1ffb6c0 (LWP 66954) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 10 (Thread 0x78dea17fa6c0 (LWP 66955) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 9 (Thread 0x78dea0ff96c0 (LWP 66956) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 8 (Thread 0x78de7ffff6c0 (LWP 66957) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 7 (Thread 0x78de7f7fe6c0 (LWP 66958) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 6 (Thread 0x78de7effd6c0 (LWP 66959) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 5 (Thread 0x78de7e7fc6c0 (LWP 66960) "python"):
+#0  0x000078e09defa4b5 in pread64 () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078dfd57a67dc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#2  0x000078dfd57a8cbc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd57a9602 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd57a9d20 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd5684461 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078dfd56850c4 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#7  0x000078dfd5685230 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#8  0x000078dfd5681e4a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#9  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#10 0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#11 0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+
+Thread 4 (Thread 0x78de7dffb6c0 (LWP 66961) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 3 (Thread 0x78de7d7fa6c0 (LWP 66962) "python"):
+#0  0x000078e09de98d71 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e09de9bc8e in pthread_cond_timedwait () from /lib/x86_64-linux-gnu/libc.so.6
+#2  0x000078dfd5658d56 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd5681f2a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+#7  0x000078e05e8ecdb4 in ?? () from /lib/x86_64-linux-gnu/libstdc++.so.6
+#8  0x000078e09de9caa4 in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+#9  0x000078e09df29c6c in ?? () from /lib/x86_64-linux-gnu/libc.so.6
+
+Thread 2 (Thread 0x78de7cff96c0 (LWP 66963) "python"):
+#0  0x000078e09defa4b5 in pread64 () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078dfd57a67dc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#2  0x000078dfd57a8cbc in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#3  0x000078dfd57a9602 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#4  0x000078dfd57a9d20 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#5  0x000078dfd5684461 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078dfd56850c4 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#7  0x000078dfd5685230 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#8  0x000078dfd5681e4a in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#9  0x000078dfd568c6ad in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#10 0x000078dfd56afa13 in cuFileRead () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#11 0x000078e05efc2fbb in gds_file_reader::state::worker (this=0x427f00a0) at fastsafetensors/cpp/ext.hpp:190
+
+Thread 1 (Thread 0x78e09e10b080 (LWP 66639) "python"):
+#0  0x000078e09df2534c in mmap64 () from /lib/x86_64-linux-gnu/libc.so.6
+#1  0x000078e066612572 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#2  0x000078e06661fc5b in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#3  0x000078e066621457 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#4  0x000078e066608d92 in ?? () from /lib/x86_64-linux-gnu/libcuda.so.1
+#5  0x000078dfd57aa4b1 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#6  0x000078dfd56fef42 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#7  0x000078dfd5688439 in ?? () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#8  0x000078dfd56af164 in cuFileBufRegister () from /home/cc/survey-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0
+#9  0x000078e05efab361 in gds_device_buffer::cufile_register (this=0x42eafc10, offset=0, length=3864719360) at fastsafetensors/cpp/ext.cpp:779
+#10 0x000078e05efe6fc2 in pybind11::detail::function_ref< ( const)(gds_device_buffer*, unsigned long, unsigned long)>::operator() (this=<synthetic pointer>, params#0=<optimized out>, params#1=<optimized out>, params#2=<optimized out>) at /tmp/build-env-s_2nnbe8/lib/python3.12/site-packages/pybind11/include/pybind11/detail/function_ref.h:91
+#11 pybind11::detail::argument_loader<gds_device_buffer*, unsigned long, unsigned long>::call_impl<int, pybind11::detail::function_ref<int const (gds_device_buffer*, unsigned long, unsigned long)>&, 0ul, 1ul, 2ul, pybind11::gil_scoped_release>(pybind11::detail::function_ref<int const (gds_device_buffer*, unsigned long, unsigned long)>&, std::integer_sequence<unsigned long, 0ul, 1ul, 2ul>, pybind11::gil_scoped_release&&) && (this=0x7ffc6a180860, f=<synthetic pointer>...) at /tmp/build-env-s_2nnbe8/lib/python3.12/site-packages/pybind11/include/pybind11/cast.h:2206
+[Inferior 1 (process 66639) detached]

@@ -1,0 +1,285 @@
+#!/usr/bin/env python3
+"""op_table.py — per-operation table for one traced run, on either GDS transport.
+
+Builds one row per application read and attributes the device work to it:
+
+  operations   cuFileRead / cuFileReadAsync / batch entries (cuFile plugin, with offset, size, corr_id),
+               and libc pread calls that are NOT nested inside a cuFileRead on the same thread.
+               A pread nested inside a cuFileRead (same thread, or a cuFile worker thread reading inside
+               the op's 4 KiB-rounded range while it is in flight) is part of that cuFile call (on the PCI P2PDMA
+               transport cuFile issues its direct read as an O_DIRECT pread into GPU memory; with a host
+               buffer it reads into host memory); it is counted as a child of the cuFile op, never as a
+               separate POSIX op.
+  P2P mappings pci_p2pdma_map_segment and nvfs_get_p2p_dma_mapping events, joined to their cuFile op by
+               corr_id. A cuFile op with >= 1 mapping is direct; one with none is host-staged.
+  registration cuFileBufRegister ranges (cuFile plugin with buffer capture). A direct op whose buffer is
+               outside every registered range is staged: cuFile reads into its own internal buffer and
+               copies to the application's after. The nested preads of staged ops reuse a few
+               addresses; those of registered ops advance with the application's buffer.
+  NVMe commands nvme_setup_cmd, attributed address first: sector -> FIEMAP of the data file(s) -> the op
+               whose byte range contains it. When several ops cover it, the corr_id breaks the tie only
+               if the command was issued on the op's own thread (sync=1). Commands outside the data files
+               are reported as 'other files'.
+
+Usage: op_table.py TRACE --file DATAFILE [--file DATAFILE ...] [--csv OPS.csv] [--json SUMMARY.json]
+Needs filefrag (e2fsprogs) on the node that holds the files. Standard library only.
+"""
+from __future__ import annotations
+
+import argparse, bisect, collections, csv, gzip, json, re, subprocess, sys
+
+SEC, BS, GRID = 512, 4096, 4096
+EXT_RE = re.compile(r'^\s*\d+:\s+(\d+)\.\.\s+\d+:\s+(\d+)\.\.\s+\d+:\s+(\d+):')
+CUFILE_OPS = ("cuFileRead", "cuFileReadAsync", "batchentry")
+P2P_EVENTS = ("pci_p2pdma_map_segment", "nvfs_get_p2p_dma_mapping")
+
+
+def thread_of(e):
+    """Thread id of an event. DataCrumbs' Chrome writer stores bpf_get_current_pid_tgid() as
+    pid = low 32 bits (the thread id) and tid = high 32 bits (the process id), so the thread is "pid"."""
+    return e.get("pid")
+
+
+def load(path):
+    ev = []
+    with gzip.open(path, "rt", errors="replace") as f:
+        for ln in f:
+            ln = ln.strip().rstrip(",")
+            if not ln or ln[0] != "{":
+                continue
+            try:
+                ev.append(json.loads(ln))
+            except ValueError:
+                pass
+    return ev
+
+
+def extents(files):
+    """[(physical_block, logical_block, length_blocks, file_index)] sorted by physical block."""
+    out = []
+    for i, fp in enumerate(files):
+        txt = subprocess.run(["filefrag", "-v", fp], capture_output=True, text=True).stdout
+        for m in (EXT_RE.match(l) for l in txt.splitlines()):
+            if m:
+                out.append((int(m.group(2)), int(m.group(1)), int(m.group(3)), i))
+    out.sort()
+    return out
+
+
+def pct(xs, p):
+    if not xs:
+        return None
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, int(round(p / 100 * (len(xs) - 1))))]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("trace")
+    ap.add_argument("--file", action="append", required=True, help="data file the workload reads")
+    ap.add_argument("--csv", help="write one row per op")
+    ap.add_argument("--json", help="write the summary as JSON")
+    a = ap.parse_args()
+
+    ev = load(a.trace)
+    ext = extents(a.file)
+    ext_start = [e[0] for e in ext]
+
+    def to_file(sector):
+        pb = sector * SEC // BS
+        i = bisect.bisect_right(ext_start, pb) - 1
+        if i < 0:
+            return None
+        ps, ls, ln, fi = ext[i]
+        if pb >= ps + ln:
+            return None
+        return fi, (ls + pb - ps) * BS + (sector * SEC) % BS
+
+    # --- operations -----------------------------------------------------------------------------
+    ops = []
+    win = collections.defaultdict(list)          # tid -> [(start, end, op index)] of sync cuFileRead
+    for e in ev:
+        n, g = e.get("name"), e.get("args", {})
+        if n in CUFILE_OPS and g.get("size"):
+            op = dict(kind="cuFile", api=n, tid=thread_of(e), ts=e["ts"], dur=e.get("dur", 0),
+                      offset=int(g.get("offset", 0)), size=int(g["size"]), corr_id=g.get("corr_id"),
+                      buf=g.get("buf"), registered=None,
+                      p2p=0, nested_preads=0, cmds=0, dev_bytes=0)
+            ops.append(op)
+            if n == "cuFileRead":
+                win[op["tid"]].append((op["ts"], op["ts"] + op["dur"], len(ops) - 1))
+    for w in win.values():
+        w.sort()
+    nested = cross_thread = 0
+    child_bufs = collections.defaultdict(set)
+    all_win = sorted(w for ws in win.values() for w in ws)
+    for e in ev:
+        if e.get("name") != "pread" or e.get("cat") != "cufile":
+            continue
+        g = e.get("args", {})
+        if not g.get("size"):
+            continue
+        parent = None
+        for s, en, i in win.get(thread_of(e), ()):
+            if s <= e["ts"] <= en:
+                parent = i
+                break
+        if parent is None:
+            # cuFile splits a large read across its worker threads (execution.max_request_parallelism),
+            # so a nested pread can run on another thread: take the cuFileRead in flight whose byte
+            # range, rounded out to 4 KiB, contains the pread's range.
+            po, pe = int(g.get("offset", 0)), int(g.get("offset", 0)) + int(g["size"])
+            for s, en, i in all_win:
+                if s > e["ts"]:
+                    break
+                if en >= e["ts"]:
+                    o = ops[i]
+                    lo = o["offset"] - o["offset"] % GRID
+                    hi = o["offset"] + o["size"] + (-(o["offset"] + o["size"])) % GRID
+                    if lo <= po and pe <= hi:
+                        parent = i
+                        cross_thread += 1
+                        break
+        if parent is not None:
+            ops[parent]["nested_preads"] += 1
+            nested += 1
+            if g.get("buf") is not None:
+                child_bufs[parent].add(g["buf"])
+        else:
+            ops.append(dict(kind="POSIX", api="pread", tid=thread_of(e), ts=e["ts"], dur=e.get("dur", 0),
+                            offset=int(g.get("offset", 0)), size=int(g["size"]), corr_id=None,
+                            buf=g.get("buf"), registered=None,
+                            p2p=0, nested_preads=0, cmds=0, dev_bytes=0))
+
+    # registered ranges (only present when the tracer captures cuFileBufRegister)
+    regs = [(int(e["args"]["buf"]), int(e["args"].get("size", 0))) for e in ev
+            if e.get("name") == "cuFileBufRegister" and e.get("args", {}).get("buf")]
+    have_buf = any(op["buf"] is not None for op in ops if op["kind"] == "cuFile")
+    if have_buf:
+        for op in ops:
+            if op["kind"] == "cuFile" and op["buf"] is not None:
+                b = int(op["buf"])
+                op["registered"] = any(r <= b and b + op["size"] <= r + n for r, n in regs)
+
+    by_corr = {}
+    for i, op in enumerate(ops):
+        if op["corr_id"] is not None:
+            by_corr.setdefault(op["corr_id"], i)
+
+    p2p_orphan = 0
+    for e in ev:
+        if e.get("name") in P2P_EVENTS:
+            i = by_corr.get(e.get("args", {}).get("corr_id"))
+            if i is None:
+                p2p_orphan += 1
+            else:
+                ops[i]["p2p"] += 1
+
+    # --- NVMe commands, address first -------------------------------------------------------------
+    order = sorted(range(len(ops)), key=lambda i: ops[i]["offset"])
+    starts = [ops[i]["offset"] for i in order]
+    maxsize = max((op["size"] for op in ops), default=0)
+
+    def covering(lo, hi):
+        """(ops containing the command's first byte, all ops overlapping its range)."""
+        point, overlap = [], []
+        j = bisect.bisect_right(starts, hi) - 1
+        while j >= 0 and starts[j] >= lo - maxsize:
+            op = ops[order[j]]
+            if op["offset"] < hi and op["offset"] + op["size"] > lo:
+                overlap.append(order[j])
+                if op["offset"] <= lo:
+                    point.append(order[j])
+            j -= 1
+        if len(overlap) > 1:
+            stat["cmd_spans_ops"] += 1
+        return point, overlap
+
+    multi_file = len(a.file) > 1
+    stat = collections.Counter()
+    cmd_sizes = collections.defaultdict(collections.Counter)
+    for e in ev:
+        if e.get("name") != "nvme_setup_cmd":
+            continue
+        g = e.get("args", {})
+        if int(g.get("op", 0)) != 0:             # reads only
+            continue
+        sec, size = int(g.get("sector", 0)), int(g.get("size", 0))
+        loc = to_file(sec)
+        if loc is None:
+            stat["cmd_other_files"] += 1
+            continue
+        _, foff = loc
+        point, hits = covering(foff, foff + max(size, 1))
+        cid, sync = g.get("corr_id"), int(g.get("sync", 0))
+        timed = by_corr.get(cid) if sync else None   # the time key, only when it is valid
+        pick = None
+        if timed is not None and timed in hits:
+            pick = timed; stat["cmd_by_address+time"] += 1
+        elif len(hits) == 1 and not multi_file:
+            pick = hits[0]; stat["cmd_by_address"] += 1
+        elif len(point) == 1 and not multi_file:
+            pick = point[0]; stat["cmd_by_address_first_byte"] += 1
+        elif not hits and timed is not None and not multi_file:
+            pick = timed; stat["cmd_by_time_only"] += 1   # e.g. readahead beyond the op
+        elif hits:
+            stat["cmd_ambiguous"] += 1
+        else:
+            stat["cmd_unattributed"] += 1
+        if pick is not None:
+            ops[pick]["cmds"] += 1
+            ops[pick]["dev_bytes"] += size
+            cmd_sizes[cls_of(ops[pick])][size] += 1
+
+    # --- summary ------------------------------------------------------------------------------------
+    classes = collections.OrderedDict()
+    for i, op in enumerate(ops):
+        c = cls_of(op)
+        if op["kind"] == "POSIX" and op["cmds"] == 0:
+            continue                              # a pread of some other file (no device work in the data file)
+        s = classes.setdefault(c, dict(ops=0, req_bytes=0, dev_bytes=0, cmds=0, aligned_off=0, aligned_size=0,
+                                       threads=set(), sizes=collections.Counter(), durs=[], nested=0,
+                                       child_bufs=set()))
+        s["ops"] += 1; s["req_bytes"] += op["size"]; s["dev_bytes"] += op["dev_bytes"]; s["cmds"] += op["cmds"]
+        s["aligned_off"] += op["offset"] % GRID == 0; s["aligned_size"] += op["size"] % GRID == 0
+        s["threads"].add(op["tid"]); s["sizes"][op["size"]] += 1; s["durs"].append(op["dur"])
+        s["nested"] += op["nested_preads"]; s["child_bufs"] |= child_bufs.get(i, set())
+    summary = dict(trace=a.trace, files=a.file, nested_preads=nested, nested_cross_thread=cross_thread,
+                   p2p_without_op=p2p_orphan,
+                   registered_ranges=[(hex(r), n) for r, n in regs], buffers_traced=have_buf,
+                   commands=dict(stat), classes={})
+    tot_req = sum(s["req_bytes"] for s in classes.values()) or 1
+    for c, s in classes.items():
+        summary["classes"][c] = dict(
+            ops=s["ops"], req_MiB=round(s["req_bytes"] / 2**20, 2), share_of_bytes=round(s["req_bytes"] / tot_req, 4),
+            dev_MiB=round(s["dev_bytes"] / 2**20, 2),
+            dev_over_req=round(s["dev_bytes"] / s["req_bytes"], 3) if s["req_bytes"] else None,
+            cmds=s["cmds"], offset_4k_aligned=s["aligned_off"], size_4k_multiple=s["aligned_size"],
+            threads=len(s["threads"]), top_sizes=s["sizes"].most_common(4),
+            dur_us_p50=pct(s["durs"], 50), dur_us_p99=pct(s["durs"], 99),
+            cmd_sizes=cmd_sizes[c].most_common(4),
+            nested_preads=s["nested"], nested_distinct_bufs=len(s["child_bufs"]))
+    print(json.dumps(summary, indent=1, default=str))
+    if a.json:
+        with open(a.json, "w") as f:
+            json.dump(summary, f, indent=1, default=str)
+    if a.csv:
+        with open(a.csv, "w", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["cls"] + list(ops[0].keys()) if ops else ["cls"])
+            w.writeheader()
+            for op in ops:
+                w.writerow(dict(cls=cls_of(op), **op))
+
+
+def cls_of(op):
+    if op["kind"] == "POSIX":
+        return "POSIX (no cuFile)"
+    if not op["p2p"]:
+        return "cuFile host-staged"
+    if op["registered"] is None:
+        return "cuFile direct"
+    return "cuFile direct, registered" if op["registered"] else "cuFile direct, staged (unregistered buffer)"
+
+
+if __name__ == "__main__":
+    sys.exit(main())

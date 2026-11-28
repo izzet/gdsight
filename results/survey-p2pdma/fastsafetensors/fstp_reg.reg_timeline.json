@@ -1,0 +1,82 @@
+{
+ "registrations": [
+  {
+   "range": 1,
+   "bytes": 3945435136,
+   "thread": 69004,
+   "register_ms": [
+    0.0,
+    684.3
+   ],
+   "register_dur_ms": 684.3,
+   "reads": 236,
+   "reads_ms": [
+    684.4,
+    2590.3
+   ],
+   "reads_overlapping_registration": 0
+  },
+  {
+   "range": 2,
+   "bytes": 3864719360,
+   "thread": 69004,
+   "register_ms": [
+    699.9,
+    1372.0
+   ],
+   "register_dur_ms": 672.1,
+   "reads": 231,
+   "reads_ms": [
+    2514.5,
+    4695.0
+   ],
+   "reads_overlapping_registration": 20
+  },
+  {
+   "range": 3,
+   "bytes": 3864719360,
+   "thread": 69004,
+   "register_ms": [
+    2926.4,
+    3605.2
+   ],
+   "register_dur_ms": 678.8,
+   "reads": 231,
+   "reads_ms": [
+    4616.8,
+    6134.5
+   ],
+   "reads_overlapping_registration": 24
+  },
+  {
+   "range": 4,
+   "bytes": 3556376576,
+   "thread": 69004,
+   "register_ms": [
+    6456.9,
+    7076.1
+   ],
+   "register_dur_ms": 619.2,
+   "reads": 212,
+   "reads_ms": [
+    7076.3,
+    8202.4
+   ],
+   "reads_overlapping_registration": 0
+  }
+ ],
+ "reads": 910,
+ "read_span_ms": 7518.0,
+ "first_read_ms": 684.4,
+ "no_read_in_flight_ms": 941.8,
+ "gaps_over_1ms": [
+  [
+   6134.5,
+   941.8
+  ]
+ ],
+ "register_total_ms": 2654.4,
+ "read_GiB_s_during_registration": 0.274,
+ "read_GiB_s_otherwise": 2.46,
+ "registration_ms_inside_read_span": 1970.2
+}

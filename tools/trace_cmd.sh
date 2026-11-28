@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# trace_cmd.sh — trace one command with a GDSight tracer install and save the trace, cold page cache.
+#
+# Usage: bash tools/trace_cmd.sh [-p PREFIX] -o OUT.pfw.gz -- CMD [ARGS...]
+#   -p  tracer install (default ~/dc-prefix-p2pdma; ~/dc-prefix-wheel for pip-installed libraries
+#       that load the libcufile from the nvidia-cufile-cu12 wheel, see cufile_wheel.bpf.c)
+#   -o  where to copy the trace
+# Prints the run log path and the trace path. Runs as the calling user; needs sudo for the cache drop,
+# /var/run/datacrumbs and the tracer's capabilities.
+set -uo pipefail
+PREFIX=$HOME/dc-prefix-p2pdma; OUT=
+while getopts "p:o:" o; do case $o in p) PREFIX=$OPTARG;; o) OUT=$OPTARG;; *) exit 2;; esac; done
+shift $((OPTIND - 1)); [ "${1:-}" = "--" ] && shift
+[ -n "$OUT" ] && [ $# -gt 0 ] || { sed -n '2,10p' "$0"; exit 2; }
+[ -x "$PREFIX/sbin/datacrumbs" ] || { echo "no tracer at $PREFIX"; exit 1; }
+TRACEROOT=${TRACEROOT:-/mnt/nvme1/gdstrace-smoke/dc-traces}
+
+export SLURM_JOB_ID=${SLURM_JOB_ID:-}
+sudo mkdir -p /var/run/datacrumbs && sudo chown "$(id -un):$(id -gn)" /var/run/datacrumbs
+export PATH=$PREFIX/sbin:$PREFIX/bin:$PATH
+source "$PREFIX/bin/datacrumbs_setup" >/dev/null 2>&1
+ulimit -c 0
+sudo setcap cap_sys_admin,cap_bpf,cap_perfmon,cap_dac_read_search+ep "$PREFIX/sbin/datacrumbs" 2>/dev/null
+
+sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
+mark=$(mktemp); sleep 1
+LOG=${OUT%.pfw.gz}.log
+# setsid: datacrumbs_run's cleanup kills by process group; keep it away from the caller.
+printf -v app '%q ' "$@"
+setsid timeout "${TIMEOUT:-600}" datacrumbs_run --app "$app" > "$LOG" 2>&1 < /dev/null || true
+t=$(find "$TRACEROOT" -name '*.pfw.gz' -newer "$mark" 2>/dev/null | head -1); rm -f "$mark"
+[ -n "$t" ] || { echo "NO TRACE (see $LOG)"; exit 1; }
+cp "$t" "$OUT"; echo "log $LOG"; echo "trace $OUT"

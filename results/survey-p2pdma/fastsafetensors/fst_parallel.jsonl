@@ -1,0 +1,12 @@
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 7.4949, "gib_s": 1.893, "register": true, "transport": "p2pdma", "rep": 1}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 5.62, "gib_s": 2.524, "register": false, "transport": "p2pdma", "rep": 1}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 5.4394, "gib_s": 2.608, "register": true, "transport": "nvfs", "rep": 1}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 5.36, "gib_s": 2.646, "register": false, "transport": "nvfs", "rep": 1}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 7.5363, "gib_s": 1.882, "register": true, "transport": "p2pdma", "rep": 2}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 5.6462, "gib_s": 2.512, "register": false, "transport": "p2pdma", "rep": 2}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 5.4231, "gib_s": 2.616, "register": true, "transport": "nvfs", "rep": 2}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 5.3593, "gib_s": 2.647, "register": false, "transport": "nvfs", "rep": 2}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 7.5325, "gib_s": 1.883, "register": true, "transport": "p2pdma", "rep": 3}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 5.6093, "gib_s": 2.529, "register": false, "transport": "p2pdma", "rep": 3}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 5.4301, "gib_s": 2.612, "register": true, "transport": "nvfs", "rep": 3}
+{"workload": "fst_parallel", "files": 4, "bytes": 15231271888, "tensors": 339, "seconds": 5.3502, "gib_s": 2.651, "register": false, "transport": "nvfs", "rep": 3}
