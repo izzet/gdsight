@@ -55,13 +55,32 @@ guide 2.3) holds on P2PDMA (registering loses at 16 MiB–1 GiB, 0.74–0.90x) b
 registration cost. Any profiler shows the call time, so this is credited as an observation, not to
 GDSight. Data: `kvikio/kvikio_regcost.jsonl`.
 
-## F2 (candidate). On P2PDMA, fastsafetensors' default buffer registration slows LLM weight loading by a third, and vLLM inherits it
+## F2 (candidate, strongest). On P2PDMA, vLLM's GDS weight loader is slower than its non-GDS loader, because fastsafetensors registers buffers by default
 
 **What.** fastsafetensors 0.5.0 registers each shard's GPU buffer with cuFile by default
 (`copy_files_to_device(use_buf_register=True)`). vLLM's `--load-format fastsafetensors` (single GPU, the
 only case where it uses GDS) goes through `ParallelLoader`, which uses that default and exposes no way to
 change it. On the P2PDMA transport each registration costs ~0.2 ms/MiB (O1), 628–685 ms per ~3.9 GB shard;
 it sits on the load's critical path, and fastsafetensors' reads that overlap it slow down about tenfold.
+
+**Real vLLM engine** (vLLM 0.32.0+cu129, PyTorch 2.13.0+cu129, fastsafetensors 0.5.0, wheel libcufile
+1.14.1.1; `LLM(model=..., load_format=..., enforce_eager=True)`, Qwen2.5-7B config and tokenizer with the
+synthetic 7B weights; vLLM's own "Loading weights took X seconds"; cold page cache; 3 reps;
+`vllm/vllm_sweep.jsonl`). "Without registration" changes only the default of `use_buf_register` through
+`workloads/survey/no_register/sitecustomize.py`; vLLM has no setting for it.
+
+| vLLM "Loading weights took" | P2PDMA | nvidia-fs |
+|---|---|---|
+| `--load-format fastsafetensors` (GDS; registers by default) | **7.93–8.15 s** | 5.42–5.43 s |
+| fastsafetensors without registration | **5.60–5.64 s** | 5.35–5.36 s |
+| `--load-format safetensors` (vLLM default, no GDS) | 7.44–7.47 s | 7.44 s |
+
+On P2PDMA, opting into GDS loading makes vLLM load weights 7% *slower* than not using GDS; without the
+registration it is 25% faster, as on nvidia-fs. Engine-ready time moves by the same ~2.4 s (29.8–30.6 s
+vs 27.5 s). vLLM 0.34.0 (latest) uses the same `ParallelLoader` call but ships only CUDA 13 wheels, which
+need a newer driver than this node's 570.
+
+Loader-level measurements (survey venv, fastsafetensors 0.5.0, wheel libcufile 1.13.1.3):
 
 | 7B checkpoint, 15.2 GB in 4 shards, untraced, 3 reps | registered (default) | `use_buf_register=False` |
 |---|---|---|
