@@ -18,13 +18,14 @@ needs per-operation attribution.
 
 | | library | result |
 |---|---|---|
-| **F2** | fastsafetensors, vLLM | On P2PDMA, vLLM's GDS weight loader (`--load-format fastsafetensors`) gains little or nothing over its non-GDS loader: 7.9–8.2 s vs 7.4 s for a 7B model, 13.5 s vs 14.4 s for 14B. fastsafetensors registers each shard's buffer with cuFile by default; on P2PDMA that costs ~0.2 ms/MiB, it blocks the first and last shards' reads, and reads that overlap it slow ~10x. Without registration the GDS loader takes 5.6 s (7B) and 10.6 s (14B), 25–27% faster than without GDS, as on nvidia-fs. vLLM has no setting for it. |
+| **F2** | cuFile registration, vLLM | On P2PDMA, `cuFileBufRegister` costs ~0.2 ms/MiB (0.75–0.82 s for 4 GiB; nvidia-fs 0.03 s): nvidia-uvm maps the GPU buffer into the process one 4 KiB page at a time (`vm_insert_page` in `uvm_va_range_device_p2p_map_cpu`) while holding `mmap_lock` and the UVM VA-space lock for write. Batching it with `vm_insert_pages` (a 59-line patch, measured) halves it. vLLM's `--load-format fastsafetensors` registers each shard by default: 7B loads in 7.9–8.2 s, against 5.6 s without registration and 7.4 s without GDS; 6.9 s with the patched driver. |
 | O1 | KvikIO | `cuFileBufRegister` costs ~13x more on P2PDMA (200 ms for 1 GiB vs 15 ms), growing with the buffer. |
 | C1 | PyTorch `GdsFile` | Healthy: unaligned safetensors offsets load at the drive limit through cuFile's parallel staging. Registering per tensor costs 1.8x (P2PDMA) and 1.3x (nvidia-fs), as the docs' advice implies. |
 | C2 | cuDF | `read_parquet` puts KvikIO in compatibility mode (no GDS) by default; turning GDS on makes every read direct, with no throughput change at this drive's limit. |
 | C3 | KvikIO | The paper's case holds on P2PDMA: 2,000 sub-threshold 3 KiB reads bypass GDS and amplify 2.67x at the device. runtime-check passes the run; per-op attribution names the reads and confirms the fix. |
 | C4 | NIXL | The paper's case holds on P2PDMA: misaligned 2,560 B KV reads amplify 3.2x; the packed layout reads at 1.00x and raises goodput from 1.65 to 2.59 GiB/s. |
 | O2 | DALI | The GPU numpy reader leaves the drive idle 19–25% of an epoch, at batch boundaries, for every thread, batch and prefetch setting tried; per-file setup accounts for a third of the idle time. |
+| F3 | GDSight | Limitation: on kernel 6.8 every uprobe hit takes `mmap_lock` for read, so while a P2PDMA registration holds it for write, traced readers stall (0.19 vs 2.88 GiB/s untraced). Registration effects are read from untraced block-layer timelines. |
 | F1 | KvikIO | Withdrawn: a 2.9x gap from not registering the buffer was a timing artifact in the first version of the reader. |
 
 ## How runs were traced
