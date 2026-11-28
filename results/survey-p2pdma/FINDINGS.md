@@ -156,3 +156,28 @@ Matches the paper's nvidia-fs numbers (2.67x, 91% of ops bypassed). On P2PDMA th
 any cuFileRead. runtime-check passes both runs; per-op attribution names the 2,000 reads, the cause
 (below the GDS threshold), the cost, and that the fix moves exactly them onto the direct path.
 Data: `kvikio-ragmix/`.
+
+## C4 (confirmation). The paper's NIXL case holds on P2PDMA
+
+`workloads/nixl_gds_kv.py` (200 x 1 MiB pages + 2,000 x 2,560 B KV entries at a 3,072 B in-page offset,
+batches of 64), nixl-cu12 1.5.2 (GDS plugin, system libcufile), P2PDMA tracer. All 2,200 batch entries
+are direct (2,200 `pci_p2pdma_map_segment`). Scatter layout: class B amplifies **3.20x** at the device
+(each 2,560 B entry spans two 4 KiB pages, one 8 KiB command), class A 1.00x, aggregate 1.05x; corr_id
+on class B 6% correct (async batches). Packed layout: 1.00x for both, useful goodput 1.65 -> 2.59 GiB/s.
+Same conclusion as the paper's nvidia-fs result. Data: `nixl/`.
+
+## O2 (observation, cause partly explained). DALI's GPU numpy reader leaves the drive idle 19–25% of an epoch
+
+DALI 2.4.0, `fn.readers.numpy(device="gpu")`, 2,048 x 2 MiB float32 `.npy` files (4.0 GiB), cold cache.
+Throughput 2.21–2.38 GiB/s against a 2.9 GiB/s drive, for every setting tried (3 reps each): threads
+4/8/16, batch 16/64, pipeline `prefetch_queue_depth` 2/4/8, reader `prefetch_queue_depth` 1/2/4.
+
+GDSight (P2PDMA tracer): per file, one `cuFileHandleRegister`, two opens, POSIX header reads (10 B and
+118 B), then a 2 MiB `cuFileRead` at offset 0 and a separate 128 B `cuFileRead` for the tail the header
+pushes past 2 MiB (each with its own P2P mapping); device bytes 1.025x. With no data read in flight:
+24.5% of the read span at the default 4 threads / batch 16, 19.4% at 16 / 64 (39 gaps ~ one per batch,
+p50 4.2 ms); 2.9 x (1 − 0.194) = 2.34 GiB/s matches the measured 2.36. During the gaps the reader opens,
+registers and parses the headers of the next batch (all 2,112 header reads and 1,984 cold 16 KiB
+readahead commands fall in them). Pre-loading the headers into the page cache recovers 2.5–6%. The traced
+setup calls cover only 112 of the 337 ms of gaps; the rest is outside any traced I/O call (DALI's own
+per-batch work), so the cause is only partly attributed. Data: `dali/`.
