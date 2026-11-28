@@ -123,11 +123,31 @@ That was an artifact of tracing with uprobes; see F3. Untraced, they do not slow
   below the library that triggers it.
 - Needs GDSight: partly. A profiler shows a long `cuFileBufRegister`; tying each read to the registration
   that covers it shows which shards' reads it blocks. The root cause came from kernel profiling (bpftrace)
-  and the driver source, not from GDSight's attribution.
+  and the driver source, not from GDSight's attribution; the driver patch confirms it.
 
-**What could fix it.** In nvidia-uvm: batch the loop with `vm_insert_pages` (Linux 5.8+, one page-table
-lock per batch instead of per page), map in larger units, or populate on first fault instead of at `mmap`;
-and avoid holding the VA-space and `mmap_lock` write locks for the whole loop. In fastsafetensors: skip
+**A driver patch, measured.** `workloads/survey/patch_uvm_batch.py` changes only
+`uvm_va_range_device_p2p_map_cpu` in nvidia-uvm 570.211.01 to insert the pages with `vm_insert_pages` in
+batches of 512 (one page-table lock per batch instead of per page; `registration/uvm_batch.patch`, 59 lines).
+Built against the running kernel and swapped in with `rmmod`/`insmod` (GPU idle), then the stock module
+restored with `modprobe` and re-verified. Data read through GDS into a registered buffer matched a CPU read
+of the same 2 GiB (same SHA-256) with both modules; no kernel warnings.
+
+| P2PDMA, 3 reps | stock nvidia-uvm | batched (`vm_insert_pages`) |
+|---|---|---|
+| register 1 GiB | 0.196–0.201 s | **0.098–0.101 s** |
+| register 4 GiB | 0.749–0.757 s | **0.359–0.360 s** |
+| vLLM 7B "Loading weights took", fastsafetensors as shipped | 7.93–8.15 s | **6.87–6.92 s** |
+| vLLM 7B, registration off | 5.60–5.64 s | 5.59–5.64 s |
+
+Batching halves the registration and recovers about half of vLLM's penalty. What remains is per-page work
+that mapping struct pages one by one requires: the page reference and reverse mapping
+(`folio_add_file_rmap_ptes`), memory-counter updates (`percpu_counter_add_batch`) and the PTE write
+(`registration/reg_profile_batch.txt`). Removing it needs a different design: not building the whole CPU
+mapping at registration (map on first use by the I/O path), map in larger units, or reuse mappings across
+registrations of the same memory.
+
+**What could fix it.** In nvidia-uvm: batch the loop (measured above), or stop populating the whole CPU
+mapping at `mmap`; and avoid holding the VA-space and `mmap_lock` write locks for the whole loop. In fastsafetensors: skip
 registration on P2PDMA (`use_buf_register=False` costs nothing measurable on either transport here), or
 register the next shard off the critical path. In vLLM: expose the setting.
 
