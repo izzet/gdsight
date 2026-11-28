@@ -1,0 +1,8 @@
+// offcpu_pid.bt — off-CPU kernel stacks (ms summed) of process $1, for the life of the script.
+// Usage: sudo bpftrace offcpu_pid.bt PID  (stop with SIGINT or -c / timeout)
+tracepoint:sched:sched_switch /pid == $1/ { @t[tid] = nsecs; @stk[tid] = kstack(9); }
+tracepoint:sched:sched_switch /@t[args.next_pid]/ {
+  @off_us[@stk[args.next_pid]] = sum((nsecs - @t[args.next_pid]) / 1000);
+  delete(@t[args.next_pid]); delete(@stk[args.next_pid]);
+}
+END { clear(@t); clear(@stk); }

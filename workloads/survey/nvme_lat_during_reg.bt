@@ -1,0 +1,13 @@
+// nvme_lat_during_reg.bt — block-layer read latency (issue to complete) and issue counts on the data
+// device, split by whether the traced process has a cuFileBufRegister in progress. Microseconds.
+// Usage: sudo -E bpftrace nvme_lat_during_reg.bt -c "<command>"
+uprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == cpid/ { @reg = 1; @regs = count(); }
+uretprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == cpid/ { @reg = 0; }
+tracepoint:block:block_rq_issue /args.bytes >= 65536/ { @iss[args.dev, args.sector] = nsecs; @issreg[args.dev, args.sector] = @reg; }
+tracepoint:block:block_rq_complete /@iss[args.dev, args.sector]/ {
+  $us = (nsecs - @iss[args.dev, args.sector]) / 1000;
+  if (@issreg[args.dev, args.sector]) { @lat_during_reg = hist($us); @n_during = count(); @sum_during = sum($us); }
+  else { @lat_outside = hist($us); @n_outside = count(); @sum_outside = sum($us); }
+  delete(@iss[args.dev, args.sector]); delete(@issreg[args.dev, args.sector]);
+}
+END { clear(@iss); clear(@issreg); clear(@reg); }

@@ -36,7 +36,7 @@ With 4 or more threads the staged path reaches the drive limit, so there is no f
 its default of one thread, and cuFile documents the staging and the extra copy (API guide 2.3). Data:
 `kvikio/kvikio_sweep.jsonl`.
 
-## O1 (observation, not a GDSight finding). Registering a buffer costs ~13x more on P2PDMA
+## O1 (observation; root cause in F2). Registering a buffer costs ~13x more on P2PDMA
 
 `cuFileBufRegister` time (KvikIO `memory_register`, after the driver is started), 3 reps:
 
@@ -55,105 +55,106 @@ guide 2.3) holds on P2PDMA (registering loses at 16 MiB–1 GiB, 0.74–0.90x) b
 registration cost. Any profiler shows the call time, so this is credited as an observation, not to
 GDSight. Data: `kvikio/kvikio_regcost.jsonl`.
 
-## F2 (candidate, strongest). On P2PDMA, fastsafetensors' default buffer registration cancels most of what GDS gains vLLM's weight loading
+## F2 (candidate, strongest). On P2PDMA, registering a GPU buffer maps it into the process one 4 KiB page at a time under two write locks; vLLM's GDS weight loading pays it on the critical path
 
-**What.** fastsafetensors 0.5.0 registers each shard's GPU buffer with cuFile by default
-(`copy_files_to_device(use_buf_register=True)`). vLLM's `--load-format fastsafetensors` (single GPU, the
-only case where it uses GDS) goes through `ParallelLoader`, which uses that default and exposes no way to
-change it. On the P2PDMA transport each registration costs ~0.2 ms/MiB (O1), 628–685 ms per ~3.9 GB shard;
-it sits on the load's critical path, and fastsafetensors' reads that overlap it slow down about tenfold.
+**Mechanism (driver 570.211.01, kernel 6.8.0-1051).** On the P2PDMA transport `cuFileBufRegister` makes one
+`mmap` through libcuda (96% of user samples). The kernel time is all in nvidia-uvm's device-P2P mapping:
+`do_mmap` -> `uvm_mmap` -> `uvm_va_range_device_p2p_map_cpu` -> `vm_insert_page` -> `insert_page_into_pte_locked`
+(bpftrace on-CPU profile, `registration/reg_profile_p2pdma.txt`). The function loops over the buffer and calls
+`vm_insert_page` for every 4 KiB page (`registration/nvidia-uvm-570.211.01_uvm_va_range_device_p2p_map_cpu.c.txt`),
+while the kernel holds the process's `mmap_lock` for write and `uvm_mmap` holds the process's UVM VA-space
+lock for write (`uvm_va_space_down_write`, `nvidia-uvm/uvm.c`). A 4 GiB buffer is 1,048,576 calls in 0.82 s,
+~0.78 µs per page, ~0.2 ms per MiB. On nvidia-fs the same 4 GiB registration takes 0.03 s: `nvfs_ioctl` ->
+`nvidia_p2p_get_pages_persistent` on the GPU's 64 KiB pages and a small shadow-page `mmap`, with no CPU mapping
+of the GPU memory (`registration/reg_profile_nvfs.txt`). The CPU mapping is what lets cuFile issue its
+direct reads as `O_DIRECT` `pread`s into GPU memory on P2PDMA; those preads target a different virtual
+address than the application's buffer (seen in every P2PDMA trace).
 
-**Real vLLM engine** (vLLM 0.32.0+cu129, PyTorch 2.13.0+cu129, fastsafetensors 0.5.0, wheel libcufile
-1.14.1.1; `LLM(model=..., load_format=..., enforce_eager=True)`, Qwen2.5-7B config and tokenizer with the
-synthetic 7B weights; vLLM's own "Loading weights took X seconds"; cold page cache; 3 reps;
-`vllm/vllm_sweep.jsonl`). "Without registration" changes only the default of `use_buf_register` through
-`workloads/survey/no_register/sitecustomize.py`; vLLM has no setting for it.
+`cuFileBufRegister` cost (KvikIO `memory_register`, cuFile driver already started, 3 reps; O1):
+
+| buffer | P2PDMA | nvidia-fs |
+|--:|--:|--:|
+| 4 MiB | 1.5 ms | 1.2 ms |
+| 64 MiB | 24 ms | 13 ms |
+| 256 MiB | 59–60 ms | 13 ms |
+| 1 GiB | 200.7–200.8 ms | 15.4–16.4 ms |
+| 4 GiB | 0.75–0.82 s | 0.03 s |
+
+**Effect on vLLM.** fastsafetensors 0.5.0 registers each shard's buffer by default
+(`copy_files_to_device(use_buf_register=True)`), and vLLM's `--load-format fastsafetensors` (single GPU, the
+only case where it uses GDS) goes through `ParallelLoader`, which keeps that default and exposes no way to
+change it.
+
+Real vLLM engine (vLLM 0.32.0+cu129, PyTorch 2.13.0+cu129, wheel libcufile 1.14.1.1;
+`LLM(model=..., load_format=..., enforce_eager=True)`, Qwen2.5 configs and tokenizers with synthetic weights
+in the same tensor layout; vLLM's own "Loading weights took"; cold cache; `vllm/vllm_sweep.jsonl`,
+`vllm/vllm14b_sweep.jsonl`). "Registration off" changes only the default of `use_buf_register`
+(`workloads/survey/no_register/sitecustomize.py`).
 
 | vLLM "Loading weights took" | P2PDMA | nvidia-fs |
 |---|---|---|
-| `--load-format fastsafetensors` (GDS; registers by default) | **7.93–8.15 s** | 5.42–5.43 s |
-| fastsafetensors without registration | **5.60–5.64 s** | 5.35–5.36 s |
-| `--load-format safetensors` (vLLM default, no GDS) | 7.44–7.47 s | 7.44 s |
+| 7B (15.2 GB, 4 shards), fastsafetensors as shipped | **7.93–8.15 s** | 5.42–5.43 s |
+| 7B, registration off | **5.60–5.64 s** | 5.35–5.36 s |
+| 7B, safetensors (no GDS) | 7.44–7.47 s | 7.44 s |
+| 14B (29.5 GB, 8 shards), as shipped | **13.52–13.56 s** | 10.44–10.48 s |
+| 14B, registration off | **10.60–10.64 s** | 10.38–10.39 s |
+| 14B, safetensors (no GDS) | 14.44–14.46 s | 14.45–14.47 s |
 
-14B-shaped checkpoint (Qwen2.5-14B config, 29.5 GB in 8 shards, 2 reps; `vllm/vllm14b_sweep.jsonl`):
+Against vLLM's non-GDS loader the GDS loader on P2PDMA is 7% slower (7B) or 6% faster (14B) as shipped, and
+25–27% faster with registration off, the same gain it has on nvidia-fs.
 
-| vLLM "Loading weights took", 14B | P2PDMA | nvidia-fs |
-|---|---|---|
-| fastsafetensors (default) | **13.52–13.56 s** | 10.44–10.48 s |
-| fastsafetensors without registration | **10.60–10.64 s** | 10.38–10.39 s |
-| safetensors (no GDS) | 14.44–14.46 s | 14.45–14.47 s |
+**Where the time goes, untraced** (vLLM's `ParallelLoader` call, 7B; block tracepoints plus a probe on the
+registering call only; `registration/devrate_fstp_*.txt`): the load spans 6.5 s on the drive with
+registration and 4.9 s without. With registration the drive is idle for 1.6 s, 1.3 s of it during the
+first and last shards' registrations, which block their shard's reads entirely. The second and third
+registrations overlap reads of the previous shard, and those reads run at full speed (device latency during
+registration 2–4 ms, the same mode as outside it; `registration/fst_nvmelat.txt`).
 
-Against vLLM's non-GDS loader, the GDS loader on P2PDMA is 7% slower (7B) or 6% faster (14B) as shipped,
-and 25% (7B) or 27% (14B) faster without the registration, the same gain it has on nvidia-fs (27–28%).
-The added time is ~2.4 s (7B, 4 shards) and ~2.9 s (14B, 8 shards). Engine-ready time moves by the same ~2.4 s (29.8–30.6 s
-vs 27.5 s). vLLM 0.34.0 (latest) uses the same `ParallelLoader` call but ships only CUDA 13 wheels, which
-need a newer driver than this node's 570.
-
-Loader-level measurements (survey venv, fastsafetensors 0.5.0, wheel libcufile 1.13.1.3):
-
-| 7B checkpoint, 15.2 GB in 4 shards, untraced, 3 reps | registered (default) | `use_buf_register=False` |
-|---|---|---|
-| vLLM path (`ParallelLoader`), P2PDMA | 7.49–7.54 s | 5.61–5.65 s (**−25%**) |
-| vLLM path, nvidia-fs | 5.42–5.44 s | 5.35–5.36 s |
-| `SafeTensorsFileLoader`, all shards at once, P2PDMA | 5.88–6.36 s | 4.90 s (2.89 GiB/s, drive limit) |
-| `SafeTensorsFileLoader`, nvidia-fs | 4.95 s | 4.90 s |
-
-**GDSight on the real vLLM engine start** (unmodified vLLM, wheel tracer pointed at vLLM's own libcufile,
-`VLLM_ENABLE_V1_MULTIPROCESSING=0`; `vllm/vllm_trace_*`): shard 1's registration (0–686 ms) precedes the
-first read; shards 2 and 3 register while 20 and 24 reads are in flight; the device is idle for 945 ms
-before shard 4's reads, which start 0.2 ms after its registration ends; reads move at 0.28 GiB/s during
-registrations and 2.46 GiB/s otherwise. Without registration: no gap over 12 ms, 2.90 GiB/s throughout.
-Traced weight loading 9.25 s vs 5.67 s.
-
-**GDSight (P2PDMA, wheel tracer with buffer capture; `reg_timeline.py`), loader-level.** Each read is tied to the
-registration that covers its buffer. vLLM path: shard 1's registration (0–684 ms) precedes the first
-read; shard 4's reads start 0.2 ms after its registration ends, with the device idle for 942 ms before
-it; 20 and 24 reads overlap shards 2 and 3's registrations. Across the run, reads move at 0.27 GiB/s
-while a registration runs and 2.46 GiB/s otherwise. Without registration the longest gap with no read in
-flight is 13 ms. All-at-once loader: reads at 0.25 GiB/s during registration vs 2.51 otherwise; 16 MiB
-reads overlapping a registration take p50 889 ms vs 86 ms.
-
-**Independent checks.** NVMe command bytes at the block layer: 0.19 GiB/s during registration vs 2.53
-otherwise (no cuFile timing involved). Untraced registration cost from KvikIO (O1) matches the traced
-cost (~0.2 ms/MiB), so the tracer does not inflate it. Thread snapshot (gdb, during registration 2): the
-main thread in `mmap64` (libcuda) under libcufile's `gds_device_buffer::cufile_register`; 12 of 16
-fastsafetensors reader threads waiting inside libcufile; 8 cuFile threads in `pread64`. Kernel stack
-samples of the readers are almost all `futex` waits (user-space lock), not page or mmap-lock waits.
-
-**What the other observers say.** runtime-check: PASS "Direct GDS in this run" for both settings.
-gdscheck: P2PDMA supported. nvidia-fs counters: blind on P2PDMA. A profiler would show long
-`cuFileBufRegister` calls, but not that they stall concurrent reads or which reads wait on them.
+**Correction.** An earlier version of this card said reads overlapping a registration slow about tenfold.
+That was an artifact of tracing with uprobes; see F3. Untraced, they do not slow.
 
 **Checks.**
-- True: ✓ 3 reps per arm, both loaders, both transports; block-layer rate agrees; untraced arms only
-  differ in the one setting.
-- Novel: ✓ so far. fastsafetensors README, docs and issues: no mention of registration cost or P2PDMA
-  (issue #28 is a registration error, not cost). NVIDIA GDS release notes, known issues and known
-  limitations: nothing on registration cost on P2PDMA. NVIDIA's best-practices guide says registration
-  is costly in general; it does not say it is transport-dependent or that it stalls concurrent reads.
-- Not obvious: ✓ registration is the library default and costs nothing measurable on nvidia-fs; the
-  same code loses a third of its load time on P2PDMA.
-- Needs GDSight: partly. The slowdown and the long calls are visible without it. Per-op attribution
-  shows the mechanism: which reads wait on which registration, the idle device before shard 4, and the
-  read rate during registration.
+- True: ✓ 3 reps (2 for 14B) per arm; real vLLM engine, loader-level runs and untraced block-layer rates
+  agree; the code path is read from the driver source and seen in the kernel profile.
+- Novel: ✓ so far. Not in fastsafetensors' or vLLM's docs and issues, or the GDS release notes, known
+  issues and known limitations. NVIDIA's best-practices guide calls registration costly in general; it does
+  not say the cost is per 4 KiB page, grows with the buffer, or depends on the transport.
+- Not obvious: ✓ the same code is fine on nvidia-fs; the cost comes from a kernel mapping loop three layers
+  below the library that triggers it.
+- Needs GDSight: partly. A profiler shows a long `cuFileBufRegister`; tying each read to the registration
+  that covers it shows which shards' reads it blocks. The root cause came from kernel profiling (bpftrace)
+  and the driver source, not from GDSight's attribution.
 
-**Mechanism, and what it is not.** The slowdown of overlapping reads is specific to fastsafetensors' read
-pattern, not a general effect of registration on P2PDMA:
-- A plain KvikIO reader (4 threads, 64 MiB reads into an already registered buffer) keeps 2.74 GiB/s while
-  a 4 GiB buffer is registered in the same process (2.87 otherwise) and 2.87 when another process
-  registers (`regstall_*.json`).
-- First reads into a freshly registered 3.5 GiB buffer run at the drive limit (2.92 vs 2.92 GiB/s on the
-  second pass), so it is not a first-touch cost (`first_touch.py`).
-- During registrations fastsafetensors' reader threads spend under 35 ms per function in libcuda copy,
-  sync, context and pointer calls (bpftrace, `fst_cudacalls.txt`); the stack samples show them waiting on
-  a user-space lock inside libcufile. The lock is not named (stripped libraries).
-The critical-path cost (the first and last shards' registrations, during which no read can start) does
-not depend on that mechanism.
+**What could fix it.** In nvidia-uvm: batch the loop with `vm_insert_pages` (Linux 5.8+, one page-table
+lock per batch instead of per page), map in larger units, or populate on first fault instead of at `mmap`;
+and avoid holding the VA-space and `mmap_lock` write locks for the whole loop. In fastsafetensors: skip
+registration on P2PDMA (`use_buf_register=False` costs nothing measurable on either transport here), or
+register the next shard off the critical path. In vLLM: expose the setting.
 
-**Open.** Which libcufile lock fastsafetensors' reads wait on. Not tested yet: a real vLLM engine start,
-larger models, more than one GPU.
+**Not tested.** More than one GPU, faster storage (where the same registration is a larger share of the
+load), IOMMU on, a driver newer than 570.211.01 (vLLM 0.34 needs CUDA 13 and a newer driver).
 
-**Data.** `fastsafetensors/`.
+**Data.** `fastsafetensors/`, `vllm/`, `registration/`.
+
+## F3 (GDSight limitation). Uprobe tracing inflates the cost of a P2PDMA registration about tenfold on this kernel
+
+While a registration holds `mmap_lock` for write (F2), every uprobe hit in the process waits for it: on
+kernel 6.8 the uprobe handler takes `mmap_lock` for read to find the probed code (`find_active_uprobe`;
+lock-free lookup came in later kernels). GDSight's cuFile plugin probes `cuFileRead` and libc `pread`, so in a
+traced run every reader stalls until the registration ends.
+
+| KvikIO reader (4 threads) while another thread registers 4 GiB, 3 reps | reader during registration | otherwise |
+|---|---|---|
+| untraced | 2.88 GiB/s | 2.87 GiB/s |
+| under the GDSight tracer | **0.19 GiB/s** | 2.53 GiB/s |
+
+Off-CPU stacks of the traced run during registration: 5.4 s (thread time) in `rwsem_down_read_slowpath` <
+`down_read` < `find_active_uprobe`, and 44 s in user-space waits behind those threads
+(`registration/regstall_traced_offcpu.txt`); untraced, waits on `mmap_lock` total 2.5 ms
+(`registration/fst_offcpu.txt`). The traced vLLM load took 9.25 s against 7.9–8.2 s untraced with
+registration, and 5.67 s against 5.6 s without. So GDSight's timelines overstate how much reads slow during
+a P2PDMA registration on kernels without lock-free uprobe lookup; the registration windows themselves, and
+the shards they block, are right. Tracers built on uprobes (bpftrace included) share this.
 
 ## C1 (confirmation). PyTorch `GdsFile` on a safetensors checkpoint: healthy unregistered; registering per tensor costs what the docs warn
 

@@ -1,0 +1,6 @@
+// reg_profile.bt — on-CPU kernel and user stacks of the process while cuFileBufRegister runs.
+// Usage: sudo -E bpftrace reg_profile.bt -c "<command>"
+uprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == cpid/ { @in[tid] = 1; }
+uretprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == cpid/ { delete(@in[tid]); }
+profile:hz:2999 /pid == cpid && @in[tid]/ { @k[kstack(10)] = count(); @total = count(); @u[ustack(6)] = count(); }
+END { clear(@in); }

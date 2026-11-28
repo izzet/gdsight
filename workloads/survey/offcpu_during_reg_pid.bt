@@ -1,0 +1,19 @@
+// offcpu_during_reg_pid.bt — (attach to a running PID) where the process's threads block (kernel stack, time off CPU) while a
+// cuFileBufRegister is in progress, and separately while none is. Microseconds summed per stack.
+// Usage: sudo bpftrace offcpu_during_reg_pid.bt PID
+uprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == $1/ { @reg = 1; @regtid = tid; }
+uretprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == $1/ { @reg = 0; }
+
+tracepoint:sched:sched_switch /pid == $1/ {
+  @t[tid] = nsecs; @inreg[tid] = @reg; @stk[tid] = kstack(8);
+}
+tracepoint:sched:sched_switch /@t[args.next_pid]/ {
+  $tid = args.next_pid;
+  $d = (nsecs - @t[$tid]) / 1000;
+  if (@inreg[$tid]) {
+    if ($tid == @regtid) { @reg_thread[@stk[$tid]] = sum($d); }
+    else { @others_during_reg[@stk[$tid]] = sum($d); }
+  } else { @others_outside_reg[@stk[$tid]] = sum($d); }
+  delete(@t[$tid]); delete(@inreg[$tid]); delete(@stk[$tid]);
+}
+END { clear(@t); clear(@inreg); clear(@stk); clear(@reg); clear(@regtid); }
