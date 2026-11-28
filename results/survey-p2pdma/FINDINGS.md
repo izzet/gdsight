@@ -250,3 +250,27 @@ registers and parses the headers of the next batch (all 2,112 header reads and 1
 readahead commands fall in them). Pre-loading the headers into the page cache recovers 2.5–6%. The traced
 setup calls cover only 112 of the 337 ms of gaps; the rest is outside any traced I/O call (DALI's own
 per-batch work), so the cause is only partly attributed. Data: `dali/`.
+
+## O3 (observation). NVIDIA's recommended way to see the data path, cuFile statistics, has four limits on this stack
+
+NVIDIA's GDS Python blog (Oct 22, 2026) tells users to determine the data path from cuFile per-process
+statistics (`CUFILE_STATS_LEVEL=3`, then `gds_stats -p PID -l 3`) and to read the `nvfs` and `posix`
+counters. On this stack (cuFile 1.13.1.3, toolkit and wheel copies):
+
+1. **Enabling statistics crashes Python processes at exit.** With `profile.cufile_stats` at 1 or 3, every
+   Python process that used cuFile exits with SIGSEGV (exit 139): KvikIO (minimal read), PyTorch `GdsFile`,
+   DALI (toolkit libcufile), on both transports. With statistics off they exit 0, and the C tool `gdsio`
+   exits 0 at every level. gdb: `exit` -> `ld.so` destructors -> `libcufile.so.0` -> call through 0x30.
+   No report found in the KvikIO, MagnumIO, PyTorch or DALI issue trackers.
+2. **Counts lag.** Read 0.2 s after a 1 GiB KvikIO read finished: `n=239`–`241` of 256 ops (956–964 MiB);
+   after 3 s: 256 (1,024 MiB). The global `Read: ok` is exactly twice the per-GPU `n` (512 vs 256).
+3. **No path field before GDS 1.17.** The per-GPU line here has `n`, `posix`, `unalign`, but no `nvfs`
+   counter, so "direct vs bounced" cannot be read from it; on P2PDMA the nvidia-fs counters read 0 anyway.
+4. **Blind to reads that never reach cuFile.** KvikIO sends reads under its 16 KiB threshold straight to
+   POSIX; the blog notes that "cuFile does not record the operation". C3's 2,000 bypassed reads are of
+   this kind. For the 8-thread C3 run `gds_stats` could not read the statistics at all ("version
+   mismatch ... found version: 0").
+
+The CUFILE_STATS_LEVEL variable the blog uses is not read by cuFile 1.13 (only `profile.cufile_stats` in
+`cufile.json`). GDSight and runtime-check observe from outside the process, so none of the four applies to
+them. Data: `cufile-stats/`.
