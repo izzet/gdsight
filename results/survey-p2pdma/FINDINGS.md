@@ -89,7 +89,14 @@ Loader-level measurements (survey venv, fastsafetensors 0.5.0, wheel libcufile 1
 | `SafeTensorsFileLoader`, all shards at once, P2PDMA | 5.88–6.36 s | 4.90 s (2.89 GiB/s, drive limit) |
 | `SafeTensorsFileLoader`, nvidia-fs | 4.95 s | 4.90 s |
 
-**GDSight (P2PDMA, wheel tracer with buffer capture; `reg_timeline.py`).** Each read is tied to the
+**GDSight on the real vLLM engine start** (unmodified vLLM, wheel tracer pointed at vLLM's own libcufile,
+`VLLM_ENABLE_V1_MULTIPROCESSING=0`; `vllm/vllm_trace_*`): shard 1's registration (0–686 ms) precedes the
+first read; shards 2 and 3 register while 20 and 24 reads are in flight; the device is idle for 945 ms
+before shard 4's reads, which start 0.2 ms after its registration ends; reads move at 0.28 GiB/s during
+registrations and 2.46 GiB/s otherwise. Without registration: no gap over 12 ms, 2.90 GiB/s throughout.
+Traced weight loading 9.25 s vs 5.67 s.
+
+**GDSight (P2PDMA, wheel tracer with buffer capture; `reg_timeline.py`), loader-level.** Each read is tied to the
 registration that covers its buffer. vLLM path: shard 1's registration (0–684 ms) precedes the first
 read; shard 4's reads start 0.2 ms after its registration ends, with the device idle for 942 ms before
 it; 20 and 24 reads overlap shards 2 and 3's registrations. Across the run, reads move at 0.27 GiB/s
