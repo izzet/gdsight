@@ -2,7 +2,7 @@
 """make_checkpoint.py — write a synthetic safetensors checkpoint with a real 7B model's tensor shapes.
 
 Shapes follow Qwen2.5-7B (hidden 3584, intermediate 18944, 28 layers, 28 query / 4 KV heads of 128,
-vocabulary 152064), bf16, sharded the way Hugging Face shards it (~4 GB per file), with the usual
+vocabulary 152064), or Qwen2.5-14B with --shape 14b, bf16, sharded the way Hugging Face shards it (~4 GB per file), with the usual
 model.safetensors.index.json. Tensor values are uninitialised memory; only the layout matters for I/O.
 
 Usage: make_checkpoint.py OUTDIR [--layers N] [--shard-gb G]
@@ -16,9 +16,15 @@ ap = argparse.ArgumentParser()
 ap.add_argument("outdir")
 ap.add_argument("--layers", type=int, default=28)
 ap.add_argument("--shard-gb", type=float, default=4.0)
+ap.add_argument("--shape", choices=["7b", "14b"], default="7b", help="Qwen2.5-7B or Qwen2.5-14B tensor shapes")
 a = ap.parse_args()
 
-H, I, V, NQ, NKV, D = 3584, 18944, 152064, 28, 4, 128
+if a.shape == "14b":   # Qwen2.5-14B: hidden 5120, intermediate 13824, 48 layers, 40 query / 8 KV heads
+    H, I, V, NQ, NKV, D = 5120, 13824, 152064, 40, 8, 128
+    if a.layers == 28:
+        a.layers = 48
+else:
+    H, I, V, NQ, NKV, D = 3584, 18944, 152064, 28, 4, 128
 shapes = [("model.embed_tokens.weight", (V, H))]
 for l in range(a.layers):
     p = f"model.layers.{l}."

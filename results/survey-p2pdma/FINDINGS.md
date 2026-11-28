@@ -55,7 +55,7 @@ guide 2.3) holds on P2PDMA (registering loses at 16 MiB–1 GiB, 0.74–0.90x) b
 registration cost. Any profiler shows the call time, so this is credited as an observation, not to
 GDSight. Data: `kvikio/kvikio_regcost.jsonl`.
 
-## F2 (candidate, strongest). On P2PDMA, vLLM's GDS weight loader is slower than its non-GDS loader, because fastsafetensors registers buffers by default
+## F2 (candidate, strongest). On P2PDMA, fastsafetensors' default buffer registration cancels most of what GDS gains vLLM's weight loading
 
 **What.** fastsafetensors 0.5.0 registers each shard's GPU buffer with cuFile by default
 (`copy_files_to_device(use_buf_register=True)`). vLLM's `--load-format fastsafetensors` (single GPU, the
@@ -75,8 +75,17 @@ synthetic 7B weights; vLLM's own "Loading weights took X seconds"; cold page cac
 | fastsafetensors without registration | **5.60–5.64 s** | 5.35–5.36 s |
 | `--load-format safetensors` (vLLM default, no GDS) | 7.44–7.47 s | 7.44 s |
 
-On P2PDMA, opting into GDS loading makes vLLM load weights 7% *slower* than not using GDS; without the
-registration it is 25% faster, as on nvidia-fs. Engine-ready time moves by the same ~2.4 s (29.8–30.6 s
+14B-shaped checkpoint (Qwen2.5-14B config, 29.5 GB in 8 shards, 2 reps; `vllm/vllm14b_sweep.jsonl`):
+
+| vLLM "Loading weights took", 14B | P2PDMA | nvidia-fs |
+|---|---|---|
+| fastsafetensors (default) | **13.52–13.56 s** | 10.44–10.48 s |
+| fastsafetensors without registration | **10.60–10.64 s** | 10.38–10.39 s |
+| safetensors (no GDS) | 14.44–14.46 s | 14.45–14.47 s |
+
+Against vLLM's non-GDS loader, the GDS loader on P2PDMA is 7% slower (7B) or 6% faster (14B) as shipped,
+and 25% (7B) or 27% (14B) faster without the registration, the same gain it has on nvidia-fs (27–28%).
+The added time is ~2.4 s (7B, 4 shards) and ~2.9 s (14B, 8 shards). Engine-ready time moves by the same ~2.4 s (29.8–30.6 s
 vs 27.5 s). vLLM 0.34.0 (latest) uses the same `ParallelLoader` call but ships only CUDA 13 wheels, which
 need a newer driver than this node's 570.
 
