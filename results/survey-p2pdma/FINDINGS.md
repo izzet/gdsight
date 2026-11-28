@@ -60,8 +60,8 @@ GDSight. Data: `kvikio/kvikio_regcost.jsonl`.
 **What.** fastsafetensors 0.5.0 registers each shard's GPU buffer with cuFile by default
 (`copy_files_to_device(use_buf_register=True)`). vLLM's `--load-format fastsafetensors` (single GPU, the
 only case where it uses GDS) goes through `ParallelLoader`, which uses that default and exposes no way to
-change it. On the P2PDMA transport each registration costs ~0.2 ms/MiB (O1), 628–685 ms per ~3.9 GB shard,
-and reads running at the same time nearly stop.
+change it. On the P2PDMA transport each registration costs ~0.2 ms/MiB (O1), 628–685 ms per ~3.9 GB shard;
+it sits on the load's critical path, and fastsafetensors' reads that overlap it slow down about tenfold.
 
 | 7B checkpoint, 15.2 GB in 4 shards, untraced, 3 reps | registered (default) | `use_buf_register=False` |
 |---|---|---|
@@ -102,8 +102,21 @@ gdscheck: P2PDMA supported. nvidia-fs counters: blind on P2PDMA. A profiler woul
   shows the mechanism: which reads wait on which registration, the idle device before shard 4, and the
   read rate during registration.
 
-**Open.** The lock inside libcufile is not named (stripped libraries). Not tested: a real vLLM engine
-start (no vLLM install yet), larger models, more than one GPU.
+**Mechanism, and what it is not.** The slowdown of overlapping reads is specific to fastsafetensors' read
+pattern, not a general effect of registration on P2PDMA:
+- A plain KvikIO reader (4 threads, 64 MiB reads into an already registered buffer) keeps 2.74 GiB/s while
+  a 4 GiB buffer is registered in the same process (2.87 otherwise) and 2.87 when another process
+  registers (`regstall_*.json`).
+- First reads into a freshly registered 3.5 GiB buffer run at the drive limit (2.92 vs 2.92 GiB/s on the
+  second pass), so it is not a first-touch cost (`first_touch.py`).
+- During registrations fastsafetensors' reader threads spend under 35 ms per function in libcuda copy,
+  sync, context and pointer calls (bpftrace, `fst_cudacalls.txt`); the stack samples show them waiting on
+  a user-space lock inside libcufile. The lock is not named (stripped libraries).
+The critical-path cost (the first and last shards' registrations, during which no read can start) does
+not depend on that mechanism.
+
+**Open.** Which libcufile lock fastsafetensors' reads wait on. Not tested yet: a real vLLM engine start,
+larger models, more than one GPU.
 
 **Data.** `fastsafetensors/`.
 
