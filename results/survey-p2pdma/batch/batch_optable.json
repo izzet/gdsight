@@ -1,0 +1,79 @@
+{
+ "trace": "out/batch_trace.pfw.gz",
+ "files": [
+  "/mnt/nvme1/gdsight-survey/batch.dat"
+ ],
+ "nested_preads": 0,
+ "nested_cross_thread": 0,
+ "p2p_without_op": 1,
+ "registered_ranges": [
+  [
+   "0x76397a000000",
+   16777216
+  ]
+ ],
+ "buffers_traced": false,
+ "commands": {
+  "cmd_spans_ops": 4,
+  "cmd_ambiguous": 2,
+  "cmd_by_address": 636,
+  "p2p_linked_by_cmd": 613,
+  "cmd_by_address_first_byte": 2
+ },
+ "classes": {
+  "cuFile direct": {
+   "ops": 618,
+   "req_MiB": 77.25,
+   "share_of_bytes": 0.9656,
+   "dev_MiB": 77.12,
+   "dev_over_req": 0.998,
+   "cmds": 617,
+   "offset_4k_aligned": 618,
+   "size_4k_multiple": 618,
+   "threads": 1,
+   "top_sizes": [
+    [
+     131072,
+     618
+    ]
+   ],
+   "dur_us_p50": 0,
+   "dur_us_p99": 0,
+   "cmd_sizes": [
+    [
+     131072,
+     617
+    ]
+   ],
+   "nested_preads": 0,
+   "nested_distinct_bufs": 0
+  },
+  "cuFile host-staged": {
+   "ops": 22,
+   "req_MiB": 2.75,
+   "share_of_bytes": 0.0344,
+   "dev_MiB": 2.62,
+   "dev_over_req": 0.955,
+   "cmds": 21,
+   "offset_4k_aligned": 22,
+   "size_4k_multiple": 22,
+   "threads": 1,
+   "top_sizes": [
+    [
+     131072,
+     22
+    ]
+   ],
+   "dur_us_p50": 0,
+   "dur_us_p99": 0,
+   "cmd_sizes": [
+    [
+     131072,
+     21
+    ]
+   ],
+   "nested_preads": 0,
+   "nested_distinct_bufs": 0
+  }
+ }
+}

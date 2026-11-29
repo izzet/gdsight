@@ -161,19 +161,27 @@ def main():
                 b = int(op["buf"])
                 op["registered"] = any(r <= b and b + op["size"] <= r + n for r, n in regs)
 
-    by_corr = {}
+    # Ops sharing a corr_id: the entries of one cuFileBatchIOSubmit all carry the submit's corr_id. Their P2P
+    # mappings are spread over the entries in order; the corr_id time key is used only when it names one op.
+    group = collections.defaultdict(list)
     for i, op in enumerate(ops):
         if op["corr_id"] is not None:
-            by_corr.setdefault(op["corr_id"], i)
+            group[op["corr_id"]].append(i)
+    by_corr = {c: g[0] for c, g in group.items() if len(g) == 1}
 
-    p2p_orphan = 0
+    # A mapping without a usable corr_id (cuFile's batch I/O runs on its worker threads, where the tracer has
+    # no corr_id) is linked below through the NVMe command it precedes on the same thread.
+    orphan_p2p = collections.defaultdict(list)    # tid -> sorted mapping timestamps
+    p2p_seen = collections.Counter()
     for e in ev:
         if e.get("name") in P2P_EVENTS:
-            i = by_corr.get(e.get("args", {}).get("corr_id"))
-            if i is None:
-                p2p_orphan += 1
+            c = (e.get("args") or {}).get("corr_id")
+            g = group.get(c)
+            if not g:
+                orphan_p2p[thread_of(e)].append(e["ts"])
             else:
-                ops[i]["p2p"] += 1
+                ops[g[p2p_seen[c] % len(g)]]["p2p"] += 1
+                p2p_seen[c] += 1
 
     # --- NVMe commands, address first -------------------------------------------------------------
     order = sorted(range(len(ops)), key=lambda i: ops[i]["offset"])
@@ -194,6 +202,28 @@ def main():
         if len(overlap) > 1:
             stat["cmd_spans_ops"] += 1
         return point, overlap
+
+    for v in orphan_p2p.values():
+        v.sort()
+    orphan_used = collections.defaultdict(set)
+    P2P_AFTER_US, P2P_BEFORE_US = 200, 50   # on the P2PDMA path the mapping follows its command by ~5 us
+
+    def take_orphan_p2p(tid, ts):
+        v = orphan_p2p.get(tid)
+        if not v:
+            return False
+        j = bisect.bisect_left(v, ts)
+        k = j
+        while k < len(v) and v[k] - ts <= P2P_AFTER_US:
+            if k not in orphan_used[tid]:
+                orphan_used[tid].add(k); return True
+            k += 1
+        k = j - 1
+        while k >= 0 and ts - v[k] <= P2P_BEFORE_US:
+            if k not in orphan_used[tid]:
+                orphan_used[tid].add(k); return True
+            k -= 1
+        return False
 
     multi_file = len(a.file) > 1
     stat = collections.Counter()
@@ -227,6 +257,8 @@ def main():
         else:
             stat["cmd_unattributed"] += 1
         if pick is not None:
+            if take_orphan_p2p(thread_of(e), e["ts"]):
+                ops[pick]["p2p"] += 1; stat["p2p_linked_by_cmd"] += 1
             ops[pick]["cmds"] += 1
             ops[pick]["dev_bytes"] += size
             cmd_sizes[cls_of(ops[pick])][size] += 1
@@ -245,7 +277,7 @@ def main():
         s["threads"].add(op["tid"]); s["sizes"][op["size"]] += 1; s["durs"].append(op["dur"])
         s["nested"] += op["nested_preads"]; s["child_bufs"] |= child_bufs.get(i, set())
     summary = dict(trace=a.trace, files=a.file, nested_preads=nested, nested_cross_thread=cross_thread,
-                   p2p_without_op=p2p_orphan,
+                   p2p_without_op=sum(len(v) - len(orphan_used[t]) for t, v in orphan_p2p.items()),
                    registered_ranges=[(hex(r), n) for r, n in regs], buffers_traced=have_buf,
                    commands=dict(stat), classes={})
     tot_req = sum(s["req_bytes"] for s in classes.values()) or 1

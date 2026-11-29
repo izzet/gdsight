@@ -38,11 +38,11 @@ is reported but not explained, and that GDSight can trace on one A100 and one NV
 
 ## Next workloads, in order
 
-1. **Dynamo KVBM with a disk tier (vLLM, NIXL `GDS_MT`)**. NVIDIA's own KV-offload engine on the backend whose
-   registration cost F2 measured; check per-op paths, registration at startup, onboarding latency, and whether
-   F4-like serialization appears.
-2. **The cuFile batch API anomaly** (uGDS): reproduce the first-batch penalty and the write collapse on both
-   transports, and find what is deferred to the first submission (kernel profile plus GDSight's batch probes).
-   NIXL's non-MT `GDS` backend is built on it.
+1. ~~Dynamo KVBM with a disk tier~~ Done (FINDINGS C5): a known issue (dynamo #12750), and KVBM is
+   deprecated since Dynamo 1.5.0 and removed from `main` on 2026-11-20 (PR #18651); the successor, the KV
+   Cache Controller (DEP #11673), is not public yet.
+2. ~~The cuFile batch API anomaly~~ Done (FINDINGS C6): the first-batch cost is per batch slot, once per
+   process, serial (~0.45 ms per slot); uGDS's guess confirmed with the mechanism. The write collapse does
+   not reproduce here.
 3. **LMCache per-object cost** (Range): many small KV objects through cuFile.
 4. **SGLang HiCache with the NIXL GDS backend**, if time allows.

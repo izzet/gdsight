@@ -350,3 +350,96 @@ make `0x7` (or unregistered) submissions asynchronous as documented, or document
 
 **Not tested.** GDS 1.17+, other storage, more than one GPU, larger models; whether two prompts still
 missing in round 2 with `0xF` are stores still in flight (likely).
+
+---
+
+## C5 (confirmation; target deprecated). Dynamo KVBM reads its disk tier back in per-layer 32 KiB pieces
+
+**Setting.** Dynamo KVBM 1.6.1 (`kvbm[cu12]`, NIXL 1.3.2) with vLLM 0.32 (`DynamoConnector`, engine
+in-process: with the engine in its own process the connector segfaults on this vLLM), the same two-round
+workload as F4 (`workloads/survey/kvbm_sweep.sh`). KV block: 28 layers x 16 tokens x 2 KiB = 917,504 B.
+
+| 16 x 8,000 tokens, P2PDMA, 3 runs | round 1 | round 2 |
+|---|---|---|
+| no offload | 8.04–8.09 s | 7.94–7.97 s |
+| KVBM host tier 16 GB | 9.50–9.53 s | 0.71–0.73 s |
+| KVBM host 4 GB + disk 32 GB, defaults | 9.53–9.54 s | 9.37–9.42 s (0% hits on both tiers) |
+| same, `DYN_KVBM_DISABLE_DISK_OFFLOAD_FILTER=true` (4 runs) | 9.49–9.51 s | 2.38–3.52 s |
+
+With the defaults the disk tier is never used in this workload: KVBM's frequency filter only writes a block to
+disk once it has been reused, and the 4 GB host tier, cycled in the same order each round, evicts every block
+before it is asked for again. That is KVBM's policy plus the workload, not I/O. The round-2 spread with the
+filter off follows the host/disk/recompute hit mix in KVBM's own stats.
+
+**GDSight (system tracer, `tools/trace_summary.py`, `kvbm/kvbm_nf_summary.json`).** Offload host to disk:
+5,860 POSIX `pwrite`s of exactly one block (917,504 B), ~540 MiB/s. Onboarding disk to GPU in round 2:
+124,656 reads of 32 KiB, each with a `pci_p2pdma_map_segment` (direct over P2PDMA), p50 1.7 ms on ~127
+threads, ~2 GiB/s at the drive, 3.9 GB in ~2 s. The disk copy of a block is contiguous, but it is read back
+as 28 pieces because vLLM's device cache is layer-separate. `gdsio` at 128 threads: 32 KiB reads give
+1.97 GiB/s on P2PDMA, nvidia-fs and into host memory alike; 896 KiB give 2.94 GiB/s. So the cost (~0.6 s of
+round 2) is the drive's small-I/O ceiling, not GDS.
+
+**Checks.** True ✓. Novel ✗: ai-dynamo/dynamo #12750 reports the same fragmentation on NFS (16.1 kB/op on
+read vs 768 kB/op on write); its fix (PR #13184, `DYN_KVBM_DEVICE_LAYOUT_TYPE=fully_contiguous`) was closed
+unmerged on 2026-09-10 "because KVBM is no longer supported". KVBM is deprecated since Dynamo 1.5.0 and was
+removed from `main` on 2026-11-20 (PR #18651); its successor (the KV Cache Controller, DEP #11673) is not
+public yet. Value here: GDSight shows the same problem on local NVMe through GDS without NFS mountstats, and
+bounds it (the drive's 32 KiB ceiling).
+
+---
+
+## C6 (confirmation with mechanism). cuFile's batch API pays ~0.45 ms per batch slot, serially, the first time each slot is used in a process
+
+**Setting.** `workloads/survey/batch_bench.py` (ctypes, no PyTorch, toolkit libcufile 1.13.1): batches of N
+entries of 128 KiB into a registered 16 MiB GPU buffer; submit, then poll `cuFileBatchIOGetStatus`. All
+variants, reads and writes: `workloads/survey/batch_runs.sh` -> `batch/batch_runs.jsonl`.
+
+uGDS (arXiv 2610.30868) reports a first-batch penalty of 90.84 ms (read) / 117.65 ms (write) at batch 128
+and gives the cause as a guess: "we suspect cuFile also lazily allocates per-request batch state".
+
+| P2PDMA, read | first batch | later batches |
+|---|---|---|
+| batch 16, 32, 64, 128 in one process (16, 16, 32, 64 slot indices new) | 8.3 / 8.1 / 15.2 / 29.4 ms | 0.9 / 1.6 / 3.0 / 6.0 ms |
+| batch 128, fresh process (3 runs) | 61.8–68.7 ms | 6.0–6.1 ms |
+| batch 128 again in the same process, new handle | 6.1 ms | 6.0 ms |
+| new batch handle for every batch | 63.4 ms, then 6.0 ms | — |
+| 64 entries cycling through 256–1,024 distinct buffer addresses | 31–34 ms | 3.0–3.1 ms |
+
+The cost is per slot index (0..`io_batchsize`-1), process-wide, once: not per handle, not per buffer address,
+not per byte (4 KiB to 1 MiB entries all ~0.55 ms per new slot). It is the same on nvidia-fs, with an
+unregistered buffer, and for writes (33 ms first vs 8 ms later at batch 64). Steady writes run ~990 MiB/s at
+every batch size, so uGDS's write collapse does not reproduce here.
+
+**Mechanism.** GDSight (`tools/batch_timeline.py`): in the first batch the 128 NVMe commands reach the drive
+one at a time over 61.5 ms, 446 µs apart; in later batches all 128 go out within 2.4 ms, 13 µs apart. The
+submit call returns in 0.27 ms; the setup runs on cuFile's four batch worker threads before each entry's I/O.
+`strace` (batch 128 minus batch 16, 112 new slots): per slot, one 1 MiB `mmap` of `/dev/nvidia-fs0` and one
+nvidia-fs `ioctl`, one 1 MiB `mmap` of `/dev/nvidia-uvm` and ~7 uvm `ioctl`s, two anonymous 1 MiB mappings,
+~5 `clock_nanosleep`. 1 MiB is `per_buffer_cache_size_kb`, which is also the limit cuFile applies in a batch
+to `devPtr_offset + size` (larger values fail with `CU_FILE_INTERNAL_ERROR` 5030, logged as "IO limits not
+supported"; plain `cuFileRead` has no such limit for a registered buffer). The data does not go through those
+buffers: 618 of 640 entries are direct P2PDMA reads into the registered buffer (`op_table.py`).
+
+**Checks.** True ✓ (five variants, two transports; strace and GDSight agree). Novel: partly. uGDS guessed lazy
+per-request state; the per-slot, once-per-process, serial-on-worker-threads shape, its size (~0.45 ms per
+slot) and the workaround (one warm-up batch of `io_batchsize` entries at start-up) are new as far as found.
+Not obvious ✓. Needs GDSight: the serial command issue inside the first batch ✓; strace gives the per-slot
+system calls. Impact: one-time, ~60 ms per process at batch 128, small for a long-running server.
+
+**Tool fixes this needed.** cuFile's batch I/O runs on its worker threads, where the tracer sets no `corr_id`
+(614 of 640 P2P mappings had none), and all entries of one submit share its `corr_id`. `op_table.py` now
+groups ops by `corr_id` and links a mapping without one to the NVMe command it follows (~5 µs later) on the
+same thread; before, 614 of 640 direct batch entries were reported as host-staged. Re-run on `kvikio_reg`:
+same result as recorded.
+
+---
+
+## O4 (observation). In a PyTorch process, NIXL's GDS plugins run on PyTorch's wheel libcufile, not the toolkit copy they link
+
+NIXL's `libplugin_GDS_MT.so` (nixl-cu12 1.3.2) has `DT_NEEDED libcufile.so.0`, which `ldd` resolves to the
+CUDA toolkit copy (1.13.1). In vLLM's venv, `import torch` already maps the `nvidia-cufile` wheel's
+`libcufile.so.0` (1.14.1.1), and the plugin's dependency resolves to that loaded soname (`/proc/self/maps`
+after `create_backend("GDS_MT")`). So KVBM's GDS I/O ran on cuFile 1.14 although `ldd` and every install-time
+check point at 1.13, and a tracer or `gds_stats` aimed at the toolkit library sees no cuFile calls. Which
+cuFile a GDS application runs is decided by import order. Not a performance finding; it matters for diagnosis
+(gds-diag inspects the toolkit installation), and it is why the C5 trace has kernel events only.

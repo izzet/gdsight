@@ -15,8 +15,11 @@ shift $((OPTIND - 1)); [ "${1:-}" = "--" ] && shift
 [ -x "$PREFIX/sbin/datacrumbs" ] || { echo "no tracer at $PREFIX"; exit 1; }
 TRACEROOT=${TRACEROOT:-/mnt/nvme1/gdstrace-smoke/dc-traces}
 
-export SLURM_JOB_ID=${SLURM_JOB_ID:-}
+export SLURM_JOB_ID=${SLURM_JOB_ID:-} LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-}  # the setup script reads both
 sudo mkdir -p /var/run/datacrumbs && sudo chown "$(id -un):$(id -gn)" /var/run/datacrumbs
+# Without a job ID the tracer reuses the run ID in datacrumbs.runid; one left by an interrupted run makes the
+# new trace collide with an old file and be lost. Clear it when no tracer server is running.
+pgrep -x datacrumbs >/dev/null || rm -f /var/run/datacrumbs/datacrumbs.runid
 export PATH=$PREFIX/sbin:$PREFIX/bin:$PATH
 source "$PREFIX/bin/datacrumbs_setup" >/dev/null 2>&1
 ulimit -c 0
