@@ -55,4 +55,5 @@ is reported but not explained, and that GDSight can trace on one A100 and one NV
    the drive's write rate.
 6. Done (FINDINGS F5): Legate's HDF5 reader. With its default-on GDS VFD, 2-D chunked datasets read 53–60x slower
    than with GDS off: HDF5 scatters each chunk row into GPU memory with its own `cudaMemcpy` (reproduced on the
-   hpc-io VFD 1.0.3 and our HDF5 1.14.5).
+   hpc-io VFD 1.0.3 with HDF5 1.14.5 and 2.3.0). Legate and cuPyNumeric are end of life (final release v26.06.01,
+   2026-07-20; the nv-legate organization is archived), so F5 is stated against HDF5 + hpc-io vfd-gds.
