@@ -44,5 +44,8 @@ is reported but not explained, and that GDSight can trace on one A100 and one NV
 2. ~~The cuFile batch API anomaly~~ Done (FINDINGS C6): the first-batch cost is per batch slot, once per
    process, serial (~0.45 ms per slot); uGDS's guess confirmed with the mechanism. The write collapse does
    not reproduce here.
-3. **LMCache per-object cost** (Range): many small KV objects through cuFile.
+3. ~~LMCache per-object cost~~ Skipped: Range itself diagnoses it (~67 µs per object, serial host phase) and
+   fixes it. After the F4 fix, LMCache's GDS round 2 is drive-bound (reads ~2.0 GiB/s; two prompts not yet stored).
+3b. Done (FINDINGS C7): vLLM's native filesystem tier against LMCache's GDS tier: same per-byte rate; the
+   CPU-staged path needs a DRAM tier sized to the work in flight.
 4. **SGLang HiCache with the NIXL GDS backend**, if time allows.

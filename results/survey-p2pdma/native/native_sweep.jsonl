@@ -1,0 +1,9 @@
+{"workload": "vllm_kv", "connector": "native", "prompts": 16, "tokens": 8000, "engine_ready_s": 35.36, "round1_s": 8.064, "round2_s": 0.736, "arm": "cpu16", "rep": 1}
+{"workload": "vllm_kv", "connector": "native", "prompts": 16, "tokens": 8000, "engine_ready_s": 20.14, "round1_s": 8.169, "round2_s": 7.449, "arm": "cpu1_fs", "rep": 1}
+{"workload": "vllm_kv", "connector": "native", "prompts": 16, "tokens": 8000, "engine_ready_s": 23.45, "round1_s": 8.241, "round2_s": 3.098, "arm": "cpu4_fs", "rep": 1}
+{"workload": "vllm_kv", "connector": "native", "prompts": 16, "tokens": 8000, "engine_ready_s": 35.2, "round1_s": 8.082, "round2_s": 0.742, "arm": "cpu16", "rep": 2}
+{"workload": "vllm_kv", "connector": "native", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.9, "round1_s": 8.103, "round2_s": 7.12, "arm": "cpu1_fs", "rep": 2}
+{"workload": "vllm_kv", "connector": "native", "prompts": 16, "tokens": 8000, "engine_ready_s": 23.26, "round1_s": 8.213, "round2_s": 3.26, "arm": "cpu4_fs", "rep": 2}
+{"workload": "vllm_kv", "connector": "native", "prompts": 16, "tokens": 8000, "engine_ready_s": 35.34, "round1_s": 8.11, "round2_s": 0.734, "arm": "cpu16", "rep": 3}
+{"workload": "vllm_kv", "connector": "native", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.88, "round1_s": 8.253, "round2_s": 7.136, "arm": "cpu1_fs", "rep": 3}
+{"workload": "vllm_kv", "connector": "native", "prompts": 16, "tokens": 8000, "engine_ready_s": 23.27, "round1_s": 8.214, "round2_s": 2.233, "arm": "cpu4_fs", "rep": 3}

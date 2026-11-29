@@ -443,3 +443,39 @@ after `create_backend("GDS_MT")`). So KVBM's GDS I/O ran on cuFile 1.14 although
 check point at 1.13, and a tracer or `gds_stats` aimed at the toolkit library sees no cuFile calls. Which
 cuFile a GDS application runs is decided by import order. Not a performance finding; it matters for diagnosis
 (gds-diag inspects the toolkit installation), and it is why the C5 trace has kernel events only.
+
+---
+
+## C7 (comparison). On one local NVMe, GDS moves KV no faster than vLLM's CPU-staged filesystem tier; what differs is how much DRAM each needs
+
+**Setting.** The two-round workload of F4 and C5 with vLLM 0.32's own offloading (`OffloadingConnector`,
+`TieringOffloadingSpec`: a CPU primary tier, and a filesystem secondary tier on the same NVMe that writes one
+file per 16-token block with POSIX `O_DIRECT`, 16 read and 16 write threads; `workloads/survey/native_sweep.sh`).
+Against LMCache's GDS L1 tier with the F4 fix (no DRAM tier; reads go straight to GPU memory).
+
+| 16 x 8,000 tokens, P2PDMA, 3 runs | round 1 | round 2 |
+|---|---|---|
+| no offload | 8.04–8.09 s | 7.94–7.97 s |
+| vLLM native, CPU tier 16 GB | 8.06–8.11 s | 0.73–0.74 s |
+| vLLM native, CPU 4 GB + filesystem tier (4 runs) | 8.15–8.24 s | 2.23–3.26 s |
+| vLLM native, CPU 1 GB + filesystem tier | 8.10–8.25 s | 7.12–7.45 s |
+| LMCache GDS L1, flags `0xF` (F4, 2 runs) | 8.4–8.6 s | 4.96–5.03 s |
+
+**GDSight (system tracer, `tools/trace_summary.py`, `native/native_cpu{4,1}_summary.json`).** With 4 GB: all
+8,000 blocks are written as one 917,504 B `write` each at ~0.9 GiB/s (the drive's write rate) on background
+threads, some still running when round 2 starts; round 2 reads 3,519 blocks (3.2 GB) from disk at 1.9–2.3 GiB/s
+into host memory, the rest coming from the CPU tier. LMCache's GDS reads in F4 run at ~2.0 GiB/s straight into
+GPU memory. Per byte off the drive the two paths are the same: both at this drive's limit. With 1 GB: only
+6,204 of 8,000 blocks ever reach the disk (blocks leave the CPU tier before they are written), and round 2 reads
+1,660 blocks in bursts between recomputation.
+
+**Reading.** On a single local NVMe drive GDS gives no bandwidth advantage over a well-built `O_DIRECT` path
+through DRAM; the end-to-end gap to LMCache's GDS tier comes from the DRAM hits and from stores that overlap
+compute. What the CPU-staged path needs is a DRAM tier sized to the work in flight: at 1 GB it loses a fifth of
+its stores and nearly all reuse, while LMCache's GDS tier uses no DRAM at all. GDS's case on this hardware is
+DRAM capacity and host memory bandwidth, not speed; the bandwidth case would need more drives than one GPU's
+PCIe link can absorb through DRAM, which this node cannot test.
+
+**Checks.** True ✓ (3–4 runs per arm, two traces). Novel: no (the trade-off is GDS's documented rationale).
+Useful as a measured comparison point for the pitch. Not tested: the run-to-run split of the 4 GB arm (2.2 vs
+3.1–3.7 s; the traced 3.69 s run still had round-1 writes in flight during round 2, which suggests store timing).
