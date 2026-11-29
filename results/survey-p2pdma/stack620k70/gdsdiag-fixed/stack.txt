@@ -1,0 +1,4 @@
+7.0.0-1025-nvidia
+620.70.10
+version: 2.31
+3568fac gds-diag runtime-check: count P2PDMA mappings on kernels without pci_p2pdma_map_segment

@@ -1,0 +1,1 @@
+IoType: READ XferType: GPUD Threads: 1 DataSetSize: 1048576/1048576(KiB) IOSize: 1024(KiB) Throughput: 1.801130 GiB/sec, Avg_Latency: 541.396484 usecs ops: 1024 total_time 0.555207 secs

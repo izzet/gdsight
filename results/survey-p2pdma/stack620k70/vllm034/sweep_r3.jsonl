@@ -1,0 +1,6 @@
+{"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 8.28, "model_loading_s": 11.004611, "engine_ready_s": 33.478, "no_register_patch": false, "transport": "p2pdma", "arm": "fst", "rep": 1}
+{"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.56, "model_loading_s": 8.311348, "engine_ready_s": 30.088, "no_register_patch": true, "transport": "p2pdma", "arm": "fst_noreg", "rep": 1}
+{"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 6.62, "model_loading_s": 9.282603, "engine_ready_s": 31.974, "no_register_patch": false, "transport": "p2pdma", "arm": "safetensors", "rep": 1}
+{"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.41, "model_loading_s": 8.101931, "engine_ready_s": 30.726, "no_register_patch": false, "transport": "nvfs", "arm": "fst", "rep": 1}
+{"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.32, "model_loading_s": 7.970076, "engine_ready_s": 30.794, "no_register_patch": true, "transport": "nvfs", "arm": "fst_noreg", "rep": 1}
+{"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 6.61, "model_loading_s": 9.217218, "engine_ready_s": 32.049, "no_register_patch": false, "transport": "nvfs", "arm": "safetensors", "rep": 1}

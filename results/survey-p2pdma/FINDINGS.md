@@ -170,7 +170,13 @@ load), IOMMU on, a driver newer than 570.211.01 (vLLM 0.34 needs CUDA 13 and a n
 registration off, and 5.43 s on nvidia-fs. The 615 source still maps one page per `vm_insert_page` call
 (`nvidia-uvm/uvm_va_range_device_p2p.c:601`).
 
-**Data.** `fastsafetensors/`, `vllm/`, `registration/`.
+**On kernel 7.0** (E26, E28, E30; driver 620.70.10): registering 4 GiB takes 0.88–0.90 s (0.71–0.72 s on
+6.8.0-1068). It is the same per-page loop, but each page costs ~20% more CPU: `vm_insert_page` goes through an extra
+`insert_page` layer and `set_ptes`. Buffered reads got faster on 7.0, so on P2PDMA fastsafetensors as shipped is now
+slower than vLLM's non-GDS loader: vLLM 0.32 8.66–8.73 s, vLLM 0.34 8.26–8.28 s, against 6.6 s for safetensors and
+5.5–5.6 s with registration off. On the newest stack the default GDS path is the slowest way to load the model.
+
+**Data.** `fastsafetensors/`, `vllm/`, `registration/`, `stack620k70/`.
 
 ## F3 (GDSight limitation). Uprobe tracing inflates the cost of a P2PDMA registration about tenfold on this kernel
 
@@ -197,8 +203,9 @@ the shards they block, are right. Tracers built on uprobes (bpftrace included) s
 (`find_active_uprobe_speculative`) gives up when `mmap_lock` is write-locked: `mmap_lock_speculate_try_begin` says
 "don't bother with the speculative path if mmap_lock is already write-locked and take the slow path, which takes
 the lock". A P2PDMA registration holds it for write for the whole mapping loop (F2), so every probe hit still waits.
-An earlier version of this card said lock-free lookup in later kernels fixes this; that was wrong. Not measured on a
-newer kernel. No change has been made to GDSight for this yet.
+An earlier version of this card said lock-free lookup in later kernels fixes this; that was wrong. **Measured on
+kernel 7.0.0-1025** (`EXPERIMENTS.md` E29): a traced reader gets 0.30 GiB/s during a registration, against 2.54–2.74
+GiB/s untraced (3 reps), so F3 holds on the newest kernel. No change has been made to GDSight for this yet.
 
 ## C1 (confirmation). PyTorch `GdsFile` on a safetensors checkpoint: healthy unregistered; registering per tensor costs what the docs warn
 
@@ -949,3 +956,25 @@ symbol nvidia_p2p_dma_map_pages", err -22. The CRCs really do differ per kernel 
 
 **Impact.** P2PDMA hosts keep working. Hosts that need nvidia-fs lose direct GDS on the first boot after every kernel
 upgrade, until someone rebuilds nvidia-fs from the new kernel.
+
+---
+
+## T1 (GDSight and runtime-check limitation, fixed in the forks). On kernel 7.0 GDSight's tracer would not start, and runtime-check's kernel trace called direct P2PDMA runs host-staged
+
+Both broke on the same kernel change, and one also on a verifier change (`EXPERIMENTS.md` E27, E29). Kernels 6.17+ map
+block I/O with the DMA iterator API and have no `pci_p2pdma_map_segment`, the function both tools used to see P2PDMA.
+- **runtime-check** (izzet/nvidia-magnum-io) silently drops a missing function and counts zero direct reads: 4/4
+  GPU-direct runs were called "Host-staged reads despite an active direct route". Fixed on branch
+  `fix/runtime-check-p2pdma-kernel7` (`3568fac`): `__pci_p2pdma_update_state` on new kernels (1,024 per 1 GiB direct
+  read, 0 host-staged), and "inconclusive" when no marker exists. 8/8 correct after.
+- **GDSight's tracer** (izzet/datacrumbs) failed twice:
+  - the p2pdma kprobe could not attach, which fails the whole skeleton;
+  - 7.0's verifier rejected the cuFile batch probe (E2BIG).
+
+  Fixed on branch `fix/kernel-6.17` (`3e4ed3f`): `bpf_loop` for the batch loops, plus a `__pci_p2pdma_update_state`
+  variant of the p2pdma plugin. A traced read on 7.0 attributes all P2P mappings and NVMe commands.
+
+**Why it matters for the pitch.** Kernel-internal markers age with the kernel. Both tools now detect a missing marker
+instead of misreporting. A tracer for this stack needs a check per kernel line; GDSight now has one for 6.8 and 7.0.
+Not yet done: choosing the variant at run time, and checking the `bpf_loop` change on 6.8 (bpf_loop exists since 5.17;
+not run there yet).

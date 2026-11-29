@@ -1,0 +1,10 @@
+{"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 28.15, "round1_s": 8.002, "round2_s": 7.943, "arm": "none", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.7, "round1_s": 9.557, "round2_s": 13.474, "arm": "gds_0x7", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.69, "round1_s": 8.424, "round2_s": 4.605, "arm": "gds_0xF", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.08, "round1_s": 8.073, "round2_s": 7.973, "arm": "none", "rep": 2, "driver": "", "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.75, "round1_s": 10.682, "round2_s": 14.346, "arm": "gds_0x7", "rep": 2, "driver": "", "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.73, "round1_s": 8.747, "round2_s": 4.795, "arm": "gds_0xF", "rep": 2, "driver": "", "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.74, "round1_s": 8.59, "round2_s": 5.244, "arm": "gds_0x7_cf120", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.9, "round1_s": 8.447, "round2_s": 4.487, "arm": "gds_0xF_cf120", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.69, "round1_s": 8.917, "round2_s": 5.353, "arm": "gds_0x7_cf120", "rep": 2, "driver": "", "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.65, "round1_s": 8.735, "round2_s": 4.764, "arm": "gds_0xF_cf120", "rep": 2, "driver": "", "ckpt": "ckpt7b"}

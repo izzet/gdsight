@@ -39,6 +39,11 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E24 | gds-diag on driver 620, CUDA 12.8 vs 13.5 view | runtime-check right in both; stock mount-check misreads P2PDMA (cuFile ≤1.15) and fails a working route (1.16+) | D1 |
 | E25 | vLLM 0.34 (CUDA 13) loaders on driver 620 | F2 holds (7.7 vs 5.6 s); PyTorch cu130 bundles cuFile 1.15.1 | F2, C12, F4 |
 | E26a | nvidia-fs fails to load after each kernel upgrade | its DKMS build takes symbol CRCs from the running kernel; one-token Makefile fix | N1 |
+| E26 | Re-checks on driver 620 + kernel 7.0 | F4, C6, O5 unchanged; F2 worse: register 4 GiB 0.88 s, fastsafetensors 31% slower than no GDS | F2 |
+| E27 | gds-diag on kernel 7.0 | runtime-check --kernel-trace calls direct runs host-staged (marker function gone); fixed in fork, 8/8 after | T1, D1 |
+| E28 | vLLM 0.34 on kernel 7.0 | fastsafetensors 8.3 s vs 6.6 s without GDS; InstantTensor 5.9 s | F2, C12 |
+| E29 | F3 on kernel 7.0 | GDSight would not load (verifier E2BIG, missing kprobe); fixed in fork; F3 holds: 0.30 vs 2.5–2.7 GiB/s | F3, T1 |
+| E30 | Why registration is slower on 7.0 | same per-page loop, ~20% more CPU per page (extra insert_page/set_ptes) | F2 |
 
 Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
@@ -815,3 +820,117 @@ being built for is the one that's running. Not reported; draft only.
 **Who it hits.** P2PDMA hosts keep working without nvidia-fs, as this one did. Hosts that need nvidia-fs (NVMe-oF,
 Lustre, other distributed file systems, any non-P2PDMA setup) lose GDS on the first boot after a kernel upgrade, until
 nvidia-fs is rebuilt from the new kernel.
+
+## E26. The re-checks on stack C (driver 620.70.10, kernel 7.0.0-1025-nvidia)
+
+`stack_c_chain.sh` (re-checks, gds-diag, vLLM 0.34; its F3 step hung, see E29). Raw: `stack620k70/`.
+
+| | stack C (kernel 7.0) | stack B (kernel 6.8.0-1068) |
+|---|---|---|
+| F4 benchmark, 1.13 `0x7` write / read in calls | 1.08–1.09 / 0.60–0.61 s | 1.06–1.07 / 0.59 s |
+| F4 benchmark, 1.20 `0x7` write / read in calls | 0.55 / 0.20 s | 0.55–0.56 / 0.21 s |
+| F4 benchmark, `0xF` read rate | 2.51 GiB/s | 2.40–2.42 GiB/s |
+| F4 LMCache round 2 `0x7`, cuFile 1.13 / 1.20 | 13.47–14.35 / 5.24–5.35 s | 13.59–14.33 / 5.54–5.56 s |
+| F4 LMCache round 2 `0xF`, cuFile 1.13 / 1.20 | 4.61–4.80 / 4.49–4.76 s | 4.94–5.04 / 4.79–5.02 s |
+| **F2 register 1 / 4 GiB, P2PDMA** | **0.23–0.24 / 0.88–0.90 s** | 0.19 / 0.71–0.72 s |
+| F2 register 4 GiB, nvidia-fs | 0.024–0.025 s | 0.03 s |
+| **F2 vLLM 0.32, P2PDMA: as shipped / no registration / safetensors** | **8.66–8.73** / 5.54–5.55 / **6.63–6.64 s** | 7.88–7.90 / 5.56 / 7.40–7.41 s |
+| F2 vLLM 0.32, nvidia-fs: as shipped / no registration / safetensors | 5.39 / 5.31–5.32 / 6.63 s | 5.41–5.43 / 5.33 / 7.38–7.40 s |
+| C6 batch of 128 read, first / steady: cuFile 1.13 / 1.20 | 30.5 / 6.0; 7.5 / 7.3 ms | 33.9 / 6.0; 7.7 / 7.3 ms |
+| O5 open, P2PDMA / nvidia-fs: cuFile 1.13 / 1.20 | 0.62 / 0.34–0.35; 0.26 / 0.04 s | 0.60–0.64 / 0.36–0.38; 0.27–0.30 / 0.04 s |
+
+**Result.** F4, C6 and O5 are unchanged. F2 gets worse on kernel 7.0:
+- registration is 20–25% slower;
+- the non-GDS loader gets faster (buffered reads: safetensors 6.6 s against 7.4 s);
+- so fastsafetensors as shipped on P2PDMA is now **31% slower than not using GDS at all** (8.7 against 6.6 s), and
+  57% slower than with registration off (E30 has the profile).
+
+## E27. gds-diag on stack C; runtime-check breaks on kernel 7.0 and is fixed in the fork
+
+`gdsdiag_stack.sh` as in E24. Raw: `stack620k70/gdsdiag/`.
+
+**Static subcommands.** These are as on stack B: `mount-check` exits 0 (WARN, ACS exempted) in the 12.8 view and 1
+(FAIL, ACS redirect) in the 13.5 view, so D1 holds on kernel 7.0.
+
+**runtime-check `--kernel-trace` gives a wrong verdict on 7.0.**
+- GPU-direct `gdsio` runs are reported as WARN "Host-staged reads despite an active direct route" (4/4).
+- `kernel_counts` has no `pci_p2pdma_map_segment` entry: kernels 6.17+ map block I/O with the DMA iterator API
+  (`blk_rq_dma_map_iter_start`, `dma_iova_*`) and no longer have that function.
+- `FunctionProfiler` silently drops functions missing from `available_filter_functions`, and the diagnosis reads the
+  missing count as zero direct reads.
+
+**New marker.** An ftrace function-profile count over one 1 GiB `gdsio` read on 7.0:
+
+| function | GPU-direct (`-x 0`) | CPU (`-x 1`) |
+|---|---|---|
+| `__pci_p2pdma_update_state` | 1,024 | 0 |
+| `pci_p2pdma_map_type` | 1,024 | 0 |
+| `blk_rq_dma_map_iter_start` | 1,027 | 1,024 |
+| `dma_iova_try_alloc` | 1,027 | 1,024 |
+
+**Fix** (izzet/nvidia-magnum-io branch `fix/runtime-check-p2pdma-kernel7`, `3568fac`; no PR):
+- use `__pci_p2pdma_update_state` when `pci_p2pdma_map_segment` is absent (first available marker, so a kernel with
+  both is not double counted);
+- when neither is present, report the P2PDMA route as inconclusive instead of host-staged;
+- add 3 tests, update DESIGN.md and CHANGELOG.
+
+The full suite passes on the node (Linux). The 4 failures in a Windows checkout happen without the change too.
+
+**E27b, re-run with the fix:** 8/8 verdicts correct on 7.0 (GPU-direct PASS with 1,024 `__pci_p2pdma_update_state`,
+CPU-only WARN), in both views (`stack620k70/gdsdiag-fixed/`).
+
+**Measurement note.** I ran the ftrace profile and a manual `gdsio` while `stack_c_chain.sh` was running vLLM loads
+(20:34–20:37). The first profile's 0.33 GiB/s and 12,256 `iomap_dio_rw` were that overlap, not the kernel; untraced
+`gdsio` reads at 1.80 GiB/s. The vLLM 0.34 r1 runs in that window are marked disturbed; E28b adds a clean rep.
+
+## E28. vLLM 0.34 on stack C
+
+Same as E25. Raw: `stack620k70/vllm034/` (r1 at 20:33–20:37 possibly disturbed, see E27; r3 in `sweep_r3.jsonl`).
+
+| vLLM 0.34 "Loading weights took", kernel 7.0 | P2PDMA | nvidia-fs |
+|---|---|---|
+| fastsafetensors, as shipped | 8.26–8.28 s | 5.39 s |
+| fastsafetensors, registration off | 5.56–5.59 s | 5.32 s (r1: 5.73, disturbed) |
+| safetensors (no GDS) | 6.61–6.62 s | 6.61–6.62 s |
+| InstantTensor CUFILE | 5.91–5.93 s | 5.34–5.36 s |
+
+## E29. F3 on kernel 7.0 (GDSight's own tracer had to be fixed first)
+
+**GDSight did not start on kernel 7.0.** The tracer server exits before tracing, and the traced command waits until
+its timeout. There were two causes, both in the datacrumbs fork (fixed on branch `fix/kernel-6.17`, `3e4ed3f`; no PR):
+1. **Verifier limit.** 7.0's verifier rejects `cuFileBatchIOSubmit_entry` with "Argument list too long" (E2BIG,
+   complexity limit). Two inlined loops of up to 256 entries, each emitting a ring-buffer record, pass on 6.8 but not
+   on 7.0. Fix: the three batch loops run through `bpf_loop()` (kernel 5.17+), so the verifier checks the body once.
+2. **Missing kprobe target.** The p2pdma plugin kprobes `pci_p2pdma_map_segment`, which 7.0 lacks, and libbpf fails
+   the whole skeleton (`failed to create kprobe … No such file or directory`). Fix: `p2pdma_dmaiter.bpf.c` probes
+   `__pci_p2pdma_update_state`, with config `izzet-gdstrace-node-wheeldmaiter` and node prefix
+   `~/dc-prefix-wheeldmaiter`. GDSight's `op_table.py`, `async_ops.py` and `trace_hdf5_gds_p2pdma.sh` accept either
+   event name.
+
+**Check.** A traced 256 MiB KvikIO read on 7.0: 64 `cuFileRead`, 256 `__pci_p2pdma_update_state`, 256 NVMe commands;
+`op_table`: 256 commands attributed by address and time, `p2p_without_op` 0.
+
+**F3 on 7.0** (`reg_stall.py both`, 4 GiB × 2 registrations, 3 reps; raw `stack620k70/f3/`):
+
+| KvikIO reader during a P2PDMA registration | kernel 7.0 | kernel 6.8 (F3) |
+|---|---|---|
+| untraced | 2.54–2.74 GiB/s (otherwise 2.87) | 2.88 GiB/s |
+| under the GDSight tracer | **0.30 GiB/s** (otherwise 2.52–2.67) | 0.19 GiB/s |
+
+**Result.** F3 holds on the newest kernel, as the source predicted (the speculative uprobe lookup gives up while
+`mmap_lock` is write-held). Untraced readers also slow slightly during registration on 7.0 (2.54–2.74 against
+2.87 GiB/s outside), unlike on 6.8.
+
+## E30. Why registration is slower on kernel 7.0
+
+`reg_profile.bt` (on-CPU kernel stacks while `cuFileBufRegister` runs, 4 GiB; 2 reps; `stack620k70/regprof/`;
+summarized with `workloads/survey/kstack_leaf.py`). It is the same `uvm_va_range_device_p2p_map_cpu` → `vm_insert_page`
+loop:
+- 2,925–2,968 samples against 2,462 on 6.8, i.e. 20% more CPU time per registration;
+- on 7.0, `vm_insert_page` goes through an extra `insert_page` layer and `set_ptes` (`insert_page` in 80–82% of
+  samples);
+- leaves: `insert_page_into_pte_locked` 20%, `get_locked_pte` 10%, `walk_to_pmd` 9%, `pte_offset_map_lock` 9–10%.
+
+The per-page cost of F2 therefore grows with the kernel's mm changes, independent of the driver. The batched
+`vm_insert_pages` patch (F2) takes one page-table walk and lock per 512 pages, so it should help more here; not
+re-measured (it needs the module swap again).
