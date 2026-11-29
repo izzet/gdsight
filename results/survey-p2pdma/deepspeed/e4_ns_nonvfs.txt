@@ -1,0 +1,7 @@
+/dev/nvidia-fs0
+/dev/nvidia-fs1
+{"env": "", "p2pdma_bit": 0, "nvme_bit": 0, "allow_compat": 1, "poll": 0, "max_direct_io_kb": 16384, "max_device_cache_kb": 131072, "per_buffer_cache_kb": 0, "max_pinned_kb": 33554432, "handle_err": 0, "read_bytes": 1073741824, "read_s": 0.344, "GB_s": 3.12, "threads_before": 8, "threads_after": 8, "nvfs_reads_delta": -1}
+{"env": "/home/cc/repro/survey/e4/user_p2p.json", "p2pdma_bit": 1, "nvme_bit": 0, "allow_compat": 1, "poll": 0, "max_direct_io_kb": 16384, "max_device_cache_kb": 131072, "per_buffer_cache_kb": 0, "max_pinned_kb": 33554432, "handle_err": 0, "read_bytes": 1073741824, "read_s": 0.348, "GB_s": 3.08, "threads_before": 8, "threads_after": 8, "nvfs_reads_delta": -1}
+DS pin2 0.005 $PWD/local_cufile.json
+{'rep': 0, 'write_s': 0.849, 'write_GB_s': 1.264, 'read_s': 0.347, 'read_GB_s': 3.092, 'wait_w': 1, 'wait_r': 1, 'data_ok': True, 'nvfs_writes': None, 'nvfs_reads': None}
+{'rep': 1, 'write_s': 0.834, 'write_GB_s': 1.287, 'read_s': 0.345, 'read_GB_s': 3.111, 'wait_w': 1, 'wait_r': 1, 'data_ok': True, 'nvfs_writes': None, 'nvfs_reads': None}

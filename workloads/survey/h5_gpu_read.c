@@ -1,8 +1,9 @@
 // h5_gpu_read.c — read a whole HDF5 dataset into GPU memory through the GDS VFD in one H5Dread, the way Legate's
 // GDS reader does, with the raw-data chunk cache at its default or a given size.
 //
-// Usage: h5_gpu_read FILE [RDCC_BYTES|default] [gds|sec2]
+// Usage: h5_gpu_read FILE [RDCC_BYTES|default] [gds|sec2|gdshost]
 //   gds:  H5Pset_fapl_gds(4096, 4096, 16 MiB) (Legate's settings), destination cudaMalloc'd
+//   gdshost: gds driver, destination malloc'd host memory
 //   sec2: default driver, destination host memory (baseline)
 // Prints one JSON line: dataset shape, chunk shape, cache bytes, read time, GB/s, and a check of a few values
 // (file written by legate_h5.py make: value = (row * cols + col) mod 2^24).
@@ -24,6 +25,7 @@ int main(int argc, char **argv)
     const char *path = argv[1];
     const char *rdcc = argc > 2 ? argv[2] : "default";
     int gds = !(argc > 3 && strcmp(argv[3], "sec2") == 0);
+    int hostdst = argc > 3 && strcmp(argv[3], "gdshost") == 0;
 
     hid_t fapl = H5Pcreate(H5P_FILE_ACCESS);
     if (gds && H5Pset_fapl_gds(fapl, 4096, 4096, 16 << 20) < 0) { fprintf(stderr, "set_fapl_gds failed\n"); return 1; }
@@ -43,7 +45,7 @@ int main(int argc, char **argv)
     size_t n = (size_t)dims[0] * (nd > 1 ? dims[1] : 1), bytes = n * sizeof(float);
 
     void *buf = NULL;
-    if (gds) { if (cudaMalloc(&buf, bytes) != cudaSuccess) { fprintf(stderr, "cudaMalloc failed\n"); return 1; } }
+    if (gds && !hostdst) { if (cudaMalloc(&buf, bytes) != cudaSuccess) { fprintf(stderr, "cudaMalloc failed\n"); return 1; } }
     else buf = malloc(bytes);
 
     double t0 = now();
@@ -56,15 +58,25 @@ int main(int argc, char **argv)
     hsize_t rows[3] = {0, dims[0] / 2, dims[0] - 1};
     for (int i = 0; i < 3 && ok; i++) {
         float v; size_t idx = (size_t)rows[i] * dims[1] + 7;
-        if (gds) cudaMemcpy(&v, (char *)buf + idx * sizeof(float), sizeof v, cudaMemcpyDeviceToHost);
+        if (gds && !hostdst) cudaMemcpy(&v, (char *)buf + idx * sizeof(float), sizeof v, cudaMemcpyDeviceToHost);
         else v = ((float *)buf)[idx];
         float want = (float)((rows[i] * dims[1] + 7) % (1 << 24));
         ok = ok && (v == want);
     }
+    // full check: every element (outside the timed region)
+    long bad = -1;
+    if (ok && getenv("H5R_FULLCHECK") && strcmp(getenv("H5R_FULLCHECK"), "0") != 0) {
+        float *h = (gds && !hostdst) ? (float *)malloc(bytes) : (float *)buf;
+        if (gds && !hostdst) cudaMemcpy(h, buf, bytes, cudaMemcpyDeviceToHost);
+        bad = 0;
+        for (size_t i = 0; i < n; i++) if (h[i] != (float)(i % (1 << 24))) bad++;
+        ok = bad == 0;
+        if (gds && !hostdst) free(h);
+    }
     printf("{\"workload\": \"h5_gpu_read\", \"file\": \"%s\", \"driver\": \"%s\", \"shape\": [%llu, %llu], "
-           "\"chunk\": [%llu, %llu], \"rdcc_bytes\": %zu, \"read_s\": %.3f, \"GB_s\": %.3f, \"check\": %s}\n",
-           strrchr(path, '/') ? strrchr(path, '/') + 1 : path, gds ? "gds" : "sec2", (unsigned long long)dims[0],
+           "\"chunk\": [%llu, %llu], \"rdcc_bytes\": %zu, \"read_s\": %.3f, \"GB_s\": %.3f, \"bad\": %ld, \"check\": %s}\n",
+           strrchr(path, '/') ? strrchr(path, '/') + 1 : path, hostdst ? "gdshost" : gds ? "gds" : "sec2", (unsigned long long)dims[0],
            (unsigned long long)dims[1], (unsigned long long)cdims[0], (unsigned long long)cdims[1], rd_bytes, dt,
-           bytes / dt / 1e9, ok ? "true" : "false");
+           bytes / dt / 1e9, bad, ok ? "true" : "false");
     return ok ? 0 : 1;
 }

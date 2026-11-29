@@ -1,0 +1,6 @@
+{"workload": "h5_gpu_read", "file": "chunk256k.h5", "driver": "sec2", "shape": [8192, 8192], "chunk": [256, 256], "rdcc_bytes": 8388608, "read_s": 0.252, "GB_s": 1.063, "check": true}
+{"workload": "h5_gpu_read", "file": "rowchunk.h5", "driver": "sec2", "shape": [8192, 8192], "chunk": [64, 8192], "rdcc_bytes": 8388608, "read_s": 0.243, "GB_s": 1.103, "check": true}
+{"workload": "h5_gpu_read", "file": "chunk256k.h5", "driver": "gdshost", "shape": [8192, 8192], "chunk": [256, 256], "rdcc_bytes": 8388608, "read_s": 1.157, "GB_s": 0.232, "check": true}
+{"workload": "h5_gpu_read", "file": "rowchunk.h5", "driver": "gdshost", "shape": [8192, 8192], "chunk": [64, 8192], "rdcc_bytes": 8388608, "read_s": 0.265, "GB_s": 1.013, "check": true}
+{"workload": "h5_gpu_read", "file": "chunk256k.h5", "driver": "gds", "shape": [8192, 8192], "chunk": [256, 256], "rdcc_bytes": 8388608, "read_s": 3.722, "GB_s": 0.072, "check": true}
+{"workload": "h5_gpu_read", "file": "rowchunk.h5", "driver": "gds", "shape": [8192, 8192], "chunk": [64, 8192], "rdcc_bytes": 8388608, "read_s": 0.129, "GB_s": 2.084, "check": true}

@@ -1,0 +1,71 @@
+diff -ru vfd-gds-hpcio-1.0.3/src/H5FDgds.c vfd-gds-hpcio-1.0.3-m2d/src/H5FDgds.c
+--- vfd-gds-hpcio-1.0.3/src/H5FDgds.c	2026-11-27 02:56:43.358131336 +0000
++++ vfd-gds-hpcio-1.0.3-m2d/src/H5FDgds.c	2026-11-29 07:50:24.020634303 +0000
+@@ -685,6 +685,9 @@
+         *flags |= H5FD_FEAT_DEFAULT_VFD_COMPATIBLE; /* VFD creates a file which can be opened with the default
+                                                        VFD      */
+         *flags |= H5FD_FEAT_MEMMANAGE; /* VFD uses CUDA memory management routines */
++#ifdef H5FD_FEAT_MEMMANAGE_2D
++        *flags |= H5FD_FEAT_MEMMANAGE_2D; /* Prototype: accepts H5FD_CTL_MEM_COPY_2D */
++#endif
+     }
+ 
+     H5FD_GDS_FUNC_LEAVE_API;
+@@ -807,9 +810,14 @@
+ bool
+ is_device_pointer(const void *ptr)
+ {
++    /* Prototype: classify by memory type. Under HMM (pageable memory access) every host pointer has a
++     * devicePointer, so devicePointer != NULL calls all memory device memory. */
+     struct cudaPointerAttributes attributes;
+-    cudaPointerGetAttributes(&attributes, ptr);
+-    return (attributes.devicePointer != NULL);
++    if (cudaPointerGetAttributes(&attributes, ptr) != cudaSuccess) {
++        cudaGetLastError();
++        return false;
++    }
++    return attributes.type == cudaMemoryTypeDevice || attributes.type == cudaMemoryTypeManaged;
+ }
+ 
+ /*-------------------------------------------------------------------------
+@@ -1164,10 +1172,39 @@
+             else
+                 cpyKind = cudaMemcpyHostToHost;
+ 
+-            check_cudaruntimecall(cudaMemcpy(dst, src, copy_args->len, cpyKind))
++            if (cpyKind == cudaMemcpyHostToHost)
++                memcpy(dst, src, copy_args->len);
++            else
++                check_cudaruntimecall(cudaMemcpy(dst, src, copy_args->len, cpyKind))
++
++            break;
++        }
+ 
++#ifdef H5FD_CTL_MEM_COPY_2D
++        /* Prototype: strided copy, one cudaMemcpy2D (or a host loop) per request */
++        case H5FD_CTL_MEM_COPY_2D:
++        {
++            const H5FD_ctl_memcpy2d_args_t *a = (const H5FD_ctl_memcpy2d_args_t *)input;
++            hbool_t src_on_device, dst_on_device;
++            const unsigned char *src;
++            unsigned char *dst;
++
++            if (!a)
++                H5FD_GDS_GOTO_ERROR(H5E_ARGS, H5E_BADVALUE, FAIL, "invalid arguments to ctl operation");
++            src = ((const unsigned char *)a->srcbuf) + a->src_off;
++            dst = ((unsigned char *)a->dstbuf) + a->dst_off;
++            src_on_device = is_device_pointer(a->srcbuf);
++            dst_on_device = is_device_pointer(a->dstbuf);
++            if (!src_on_device && !dst_on_device) {
++                for (size_t i = 0; i < a->height; i++)
++                    memcpy(dst + i * a->dpitch, src + i * a->spitch, a->width);
++            }
++            else
++                check_cudaruntimecall(cudaMemcpy2D(dst, a->dpitch, src, a->spitch, a->width, a->height,
++                                                   cudaMemcpyDefault))
+             break;
+         }
++#endif
+ 
+         /* Unknown op code */
+         default:

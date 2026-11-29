@@ -520,7 +520,10 @@ repeat in three POSIX reruns.)
   `cuFileWrite`/`cuFileRead` (1.75 MiB, half a 64-token page) contains one `pwrite`/`pread` of the same size from or
   into host memory. SGLang's NIXL README describes GDS as "direct data movement between storage and GPU memory,
   bypassing CPU memory copies"; in HiCache it is POSIX I/O on host buffers with extra per-transfer registration
-  (one `cuFileHandleRegister` and one `cuFileBufRegister` per file, ~7,800 each, ~0.3 s in all).
+  (one `cuFileHandleRegister` and one `cuFileBufRegister` per file, ~7,800 each, ~0.3 s in all). The per-file
+  `cuFileBufRegister` calls fail: the page buffer lies inside the host pool HiCache already registered, so cuFile
+  returns 5023 (`CU_FILE_MEMORY_ALREADY_REGISTERED`, 7,595 "already registered" lines in `cufile.log` for one run)
+  and GDS_MT logs "buffer registration failed - will use compat mode" for each and carries on.
 - **Round-2 "storage" reads come from the page cache.** The plugins open the page files without `O_DIRECT`: all
   4,000 round-2 reads (6.84 GiB) finish within a 2.0 s span with no NVMe read commands; the kernel writes the
   dirty pages back in a 3.4 GB burst. On a host with enough DRAM, a local-disk L3 measured this way is a DRAM
@@ -575,13 +578,15 @@ Makani's HDF5 *data* backend has no GDS mode (O_DIRECT and ROS3 only), so GDS me
 output path. In a PyTorch process the VFD runs on PyTorch's wheel libcufile, not the toolkit one it links (O4).
 
 **Checks.** True ✓. Novel: nothing new to report; this is a positive confirmation of a recent NVIDIA feature on
-the P2PDMA transport, which Makani's public tests do not exercise (no test mentions `gds`). One unexplained
-event: the first GDS run in the new venv logged 7,595 "cuFileBufRegister … already registered" errors; no later
-run (traced or not, 16 runs) logged any.
+the P2PDMA transport, which Makani's public tests do not exercise (no test mentions `gds`). (An earlier version
+of this card listed 7,595 "cuFileBufRegister … already registered" errors as an unexplained event of the first
+Makani GDS run. They were not Makani's: cuFile appends to `cufile.log` in the working directory, and all 7,595 lines
+carry 04:31:03 UTC and the PID of the SGLang GDS_MT run of C8, 26 minutes before the Makani venv existed. See C8 and
+`EXPERIMENTS.md` E2.)
 
 ---
 
-## F5 (candidate, strong). Reading a 2-D chunked HDF5 dataset into GPU memory through the GDS VFD moves it one chunk row at a time: 15x slower than reading to host memory, 9x worse again with the chunk cache off
+## F5 (candidate, strong; fix prototyped). Reading a 2-D chunked HDF5 dataset into GPU memory through the GDS VFD moves it one chunk row at a time: 15x slower than reading to host memory, 9x worse again with the chunk cache off; a strided copy request makes it 29x faster
 
 **Stack.** The finding is in HDF5 plus the GDS VFD and holds on the current, maintained versions: HDF5 2.3.0
 (released 2026-11-25) with hpc-io `vfd-gds` 1.0.3 (released 2026-04-03), and on HDF5 1.14.5. It was first seen in
@@ -627,8 +632,12 @@ compact storage (`H5Dchunk.c`, `cpt_store.compact.buf = chunk`); because the GDS
 `H5D__compact_readvv` copies with `H5VM_opvv` and `H5D__compact_iovv_memmanage_cb`, one
 `H5FD_ctl(H5FD_CTL_MEM_COPY)` per contiguous sequence; the caller of every one of the 262,144 `cudaMemcpy` calls is
 `H5FD__gds_ctl` (bpftrace `ustack`, address resolved against the VFD library). The copies are classified
-device-to-device: the VFD's `is_device_pointer()` also reports HDF5's host-side chunk buffer as device memory
-(possibly HMM on this kernel/driver; not investigated). The count is chunks x rows per chunk, i.e. the
+device-to-device: the VFD's `is_device_pointer()` tests `cudaPointerAttributes.devicePointer != NULL`, and under
+HMM (`nvidia-smi`: Addressing Mode HMM, `pageableMemoryAccess = 1`) every host pointer has a device pointer, so
+every copy is labelled D2D. The label does not change the cost (1 KiB pageable→device: 14.1 µs as H2D, 13.9 µs as
+D2D), but it makes host→host copies `cudaMemcpy` calls (2.4 µs vs 0.09 µs for `memcpy`), so reading the same file
+into *host* memory through the GDS VFD is also slow: 18.8 s vs 3.9 s with the default driver for 4 GiB
+(`EXPERIMENTS.md` E1, E3). The count is chunks x rows per chunk, i.e. the
 dataset's row count times the number of chunk columns: 4.2 million for the 4 GiB files whatever the chunk size,
 which is why 256 KiB and 4 MiB chunks are equally slow.
 
@@ -662,13 +671,86 @@ chunks map each chunk to one contiguous range of the destination and avoid both.
   and it shows the per-row device reads with the cache off; the copies themselves are in the CUDA runtime, which
   GDSight does not probe (counted here with a bpftrace uprobe on `cudaMemcpy`; a natural probe to add).
 
-**Fix directions.** HDF5: give memory-managing drivers one vectored or strided copy request per chunk instead of
-one `H5FD_CTL_MEM_COPY` per sequence. VFD (hpc-io `vfd-gds`): serve it with one `cudaMemcpy2D`/3D, or batch async
-copies with one synchronization per read; without the cache, read the chunk once and scatter on
-the GPU instead of one sub-4 KiB device read per row. Users: chunk along the slowest dimension only (full-width
+**Fix, prototyped and measured** (`EXPERIMENTS.md` E3; local patches only, `workloads/survey/patches/`). HDF5
+2.3.0: when the driver sets a new feature bit, `H5D__compact_readvv/_writevv` merge equal-length sequences with
+constant strides into one strided copy request (`H5FD_CTL_MEM_COPY_2D`, an experimental `H5FD_ctl` opcode) instead
+of one `H5FD_CTL_MEM_COPY` per sequence; ~100 lines, no change for other drivers. hpc-io `vfd-gds` 1.0.3: serves
+it with one `cudaMemcpy2D`, and classifies pointers by memory type (host→host by `memcpy`). One `H5Dread` of the
+4 GiB file, cold cache, median of 3, every element verified:
+
+| 4 GiB, P2PDMA | stock → GPU | patched → GPU | stock → host (GDS VFD) | patched → host | default driver → host |
+|---|---|---|---|---|---|
+| 256 x 256 chunks | 61.06 s | **2.12 s** (29x) | 18.80 s | 3.94 s | 3.90 s |
+| 1024 x 1024 chunks | 17.65 s | **1.94 s** (9x) | 8.17 s | 3.89 s | 3.89 s |
+| full-width chunks / contiguous | 1.84 / 1.36 s | 1.83 / 1.36 s | 3.94 / 3.28 s | 3.61 / 3.25 s | 3.59 / 3.25 s |
+
+The patched GPU read of 2-D chunks runs at 2.0–2.2 GB/s, ~1.9x faster than the default driver reading to host
+memory, with no change for the layouts that were already fast. **Writes have the same defect and the same fix**
+(`H5D__compact_writevv`; `EXPERIMENTS.md` E6): one `H5Dwrite` of a 256 MiB 256 x 256-chunked dataset from GPU
+memory takes 4.40 s stock and 0.29 s patched (1024 x 1024: 1.12 → 0.19 s). The VFD pointer fix alone does nothing for GPU
+destinations and most of the work for host destinations (18.8 → 5.0 s). Still open: the chunk-cache-off path (one
+sub-4 KiB device read per row; read the chunk once and scatter on the GPU), 3-D chunks (one request per plane with
+this patch; a 3-D descriptor would make it one per chunk), and the remaining gap to contiguous (each chunk still
+bounces through the host chunk cache). Users: chunk along the slowest dimension only (full-width
 chunks), or read to host and copy once. Applications that wrap the VFD for GPU reads should default to the host
 path for chunked layouts (Legate did the opposite; it is end of life).
 
 **Not tested.** Legate 26.06 (CUDA 13 only), filtered datasets, more than one GPU or
 rank, other chunk shapes, the remaining 1.6x of the full-width case (one serial `H5Dread` of unregistered chunks).
 An `LD_PRELOAD` shim to disable the chunk cache inside Legate crashed against its renamed HDF5 and was not pursued.
+
+---
+
+## F6 (candidate, low impact). DeepSpeed's GDS handle never applies its own cuFile settings and replaces the user's; on a P2PDMA-only host with a user config, its "GDS" runs in compat mode
+
+**Setting.** DeepSpeed 0.20.2 (released 2026-11-28; same code on master), DeepNVMe `gds_handle`, used by ZeRO-3
+NVMe parameter swapping (`aio.use_gds`) and the FastPersist checkpoint writer. `deepspeed_py_gds_handle.cpp`
+writes `local_cufile.json` (queue depth and thread counts derived from the handle's settings) into the working
+directory and calls `putenv("CUFILE_ENV_PATH_JSON=$PWD/local_cufile.json")`.
+
+**What happens** (`EXPERIMENTS.md` E4, E8; `workloads/survey/cufile_env_probe.c`, `ds_gds.py`):
+- `putenv` does not expand `$PWD`; cuFile cannot open the literal path and silently uses `/etc/cufile.json`
+  (nothing at log level ERROR). DeepSpeed's generated settings are never in effect (8 vs 12 threads with the
+  absolute path).
+- The same call replaces a `CUFILE_ENV_PATH_JSON` the user set. With a user config selecting nvidia-fs, the I/O
+  went over P2PDMA; with the shipped `/etc/cufile.json` (P2PDMA off) and a user config enabling P2PDMA, it went
+  over nvidia-fs (counters move; pinning 2 GiB took 0.01 s instead of 0.37 s).
+- With nvidia-fs absent as well (simulated P2PDMA-only host, private mount namespace), cuFile logs
+  `running in compatible mode` for DeepSpeed and `cuFile using (NVME P2PDMA)` for a plain process with the same
+  environment: DeepSpeed's GDS handle does POSIX I/O through host bounce buffers. Data correct throughout.
+- A two-line local fix (keep the user's variable, else use the absolute path) restores P2PDMA.
+
+**Impact measured.** None on this node: 1 GiB tensor reads are drive-bound at 3.1 GB/s in every mode, and ZeRO-3
+steady steps are 3.55 s in compat mode vs 3.70–3.98 s with the fix on P2PDMA (E8), because the step is ~80%
+drive-bound and half of it is parameter write-back through libaio, which GDS does not carry (C10).
+
+**Checks.** True ✓ (probe, DeepSpeed itself, cuFile log, nvidia-fs counters, 3 configurations). Novel ✓ (no
+DeepSpeed issue or PR mentions `local_cufile.json` or `CUFILE_ENV_PATH_JSON`, searched 2026-11-29; the code's TODO
+is about file location and multi-rank use). Not obvious ✓ (silent; the generated file exists in the working
+directory and looks applied). Needs GDSight: ✗ for the cause (found by reading the code and confirmed with a
+probe); runtime-check-style data-path checks (compat vs P2PDMA) are what would catch it in a deployment.
+**Value for the pitch: low** (a DeepSpeed defect, no measured cost); worth a short note to DeepSpeed, drafted
+only on request.
+
+---
+
+## C10 (confirmation). DeepSpeed ZeRO-3 NVMe offload: GDS carries only the parameter reads; the step is drive-bound and GDS gains ~5%
+
+**Setting.** DeepSpeed 0.20.2, ZeRO-3, 1.07 B bf16 parameters offloaded to NVMe, optimizer on CPU, 1 MiB blocks,
+QD 32, 8 threads (`workloads/survey/ds_zero_offload.py`, `EXPERIMENTS.md` E5, E7).
+
+| P2PDMA, 3 runs x 5 steady steps | init | steady step (median, range) | peak GPU |
+|---|---|---|---|
+| aio (CPU bounce) | 17.7–17.9 s | 3.81 s (3.71–3.95) | 4.76 GiB |
+| GDS (`aio.use_gds`) | 20.3–20.4 s | 3.61 s (3.55–3.75) | 5.59 GiB |
+
+**What GDSight shows** (`deepspeed/e7_ds_zero_gds.pfw.gz`): one 2 GB `cuFileBufRegister` (0.36 s, F2's per-page
+cost); swap-in as `cuFileRead`s of exactly one 128 MiB partition, each split into four 32 MiB P2PDMA `pread64`s;
+no `cuFileWrite` after initialization although the drive writes ~2 GiB per step: the CPU optimizer leaves updated
+parameters in host memory and DeepSpeed's handle sends host tensors to libaio. In the steady steps the device
+moves 15.0 GiB in and 8.0 GiB out in 17.5 s, 14.1 s at the drive's rates.
+
+**Reading.** On one drive ZeRO-3 NVMe offload is drive-bound and half of the I/O is write-back that GDS does not
+carry, so GDS is worth ~5% per step and costs 2.5 s and 0.8 GiB of GPU memory up front. Checks: true ✓; novel: no
+(DeepSpeed's own DeepNVMe material reports GDS gains for tensor I/O, not for this path; nothing new beyond the
+numbers); needs GDSight ✓ for the split between cuFile and non-cuFile I/O. Value for the pitch: low, as coverage.

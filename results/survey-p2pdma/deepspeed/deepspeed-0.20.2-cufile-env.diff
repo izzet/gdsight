@@ -1,0 +1,29 @@
+--- /home/cc/ds-venv/lib/python3.12/site-packages/deepspeed/ops/csrc/gds/deepspeed_py_gds_handle.cpp	2026-11-29 07:59:17.051723047 +0000
++++ /home/cc/ds-fix/deepspeed/ops/csrc/gds/deepspeed_py_gds_handle.cpp	2026-11-29 08:34:36.177863685 +0000
+@@ -9,6 +9,7 @@
+ 
+ #include "deepspeed_py_gds_handle.h"
+ #include <cstdlib>
++#include <unistd.h>
+ #include "deepspeed_gds_op.h"
+ 
+ using namespace std;
+@@ -55,7 +56,17 @@
+         // (2) Create file in a different location than PWD
+         // (3) Handle multi-GPU/multi-rank scenarios: should cufile be shared, is per-rank cufile
+         // safe?
+-        putenv("CUFILE_ENV_PATH_JSON=$PWD/local_cufile.json");
++        // local fix (GDSight survey): putenv does not expand $PWD, and it replaced a user's config.
++        {
++            const char* user_cfg = getenv("CUFILE_ENV_PATH_JSON");
++            if (user_cfg == nullptr || user_cfg[0] == '\0') {
++                char cwd[4096];
++                if (getcwd(cwd, sizeof(cwd)) != nullptr) {
++                    std::string path = std::string(cwd) + "/local_cufile.json";
++                    setenv("CUFILE_ENV_PATH_JSON", path.c_str(), 1);
++                }
++            }
++        }
+         cuFileDriverOpen();
+         cudaCheckError();
+         size_t direct_io_size = (size_t)block_size / 1024;
