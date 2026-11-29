@@ -31,6 +31,15 @@ LOG=${OUT%.pfw.gz}.log
 # setsid: datacrumbs_run's cleanup kills by process group; keep it away from the caller.
 printf -v app '%q ' "$@"
 setsid timeout "${TIMEOUT:-600}" datacrumbs_run --app "$app" > "$LOG" 2>&1 < /dev/null || true
+# If datacrumbs_run ended without stopping its server (it did so under `set -e` when the app exited non-zero,
+# fixed in the izzet/datacrumbs fork, or when `timeout` killed it), the trace is still empty and the server keeps
+# running into the next run. Stop it here and wait for the trace to be written.
+if pgrep -f "$PREFIX/sbin/datacrumbs run" >/dev/null; then
+  echo "WARN: tracer server still running after the app; stopping it" | tee -a "$LOG"
+  sudo "$PREFIX/sbin/datacrumbs_server_stop.sh" >> "$LOG" 2>&1 || true
+fi
 t=$(find "$TRACEROOT" -name '*.pfw.gz' -newer "$mark" 2>/dev/null | head -1); rm -f "$mark"
 [ -n "$t" ] || { echo "NO TRACE (see $LOG)"; exit 1; }
+for i in $(seq 1 60); do [ -s "$t" ] && break; sleep 1; done
+[ -s "$t" ] || { echo "EMPTY TRACE $t (see $LOG)"; exit 1; }
 cp "$t" "$OUT"; echo "log $LOG"; echo "trace $OUT"

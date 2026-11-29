@@ -44,6 +44,7 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E28 | vLLM 0.34 on kernel 7.0 | fastsafetensors 8.3 s vs 6.6 s without GDS; InstantTensor 5.9 s | F2, C12 |
 | E29 | F3 on kernel 7.0 | GDSight would not load (verifier E2BIG, missing kprobe); fixed in fork; F3 holds: 0.30 vs 2.5–2.7 GiB/s | F3, T1 |
 | E30 | Why registration is slower on 7.0 | same per-page loop, ~20% more CPU per page (extra insert_page/set_ptes) | F2 |
+| E31 | GDSight trace of LMCache on kernel 7.0, cuFile 1.13 vs 1.20 | one cuFile I/O thread issues all I/O; 1.20 removes the 70 ms store tail; the remaining 10% gap is 8% less KV retrieved | F4 |
 
 Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
@@ -657,8 +658,9 @@ Raw: `driver615/e22_*`.
   - `0x7`: 430 of 432 are inside the call, and the median call writes 14 MiB inside it;
   - `0xF`: the median call writes 0 MiB inside it.
 
-  The trace shows directly what E19 measured from outside: 1.20 makes `0x7` reads asynchronous, but its writes still
-  run in the calling thread.
+  The trace shows directly what E19 measured from outside: 1.20 makes `0x7` reads asynchronous, but its write calls
+  still wait for their I/O. (Correction, E31: the device commands are issued by cuFile's own I/O thread, not by the
+  calling thread; the call waits for it. An earlier version of this line said "run in the calling thread".)
 - `async_ops.py` attributes no child I/O to the read ops for either flag. On the stream path, both 1.13 and 1.20
   submit through `io_submit` on the data file (strace of an 8-chunk run: 1.13 makes 14 submissions per 14 MiB op,
   1.20 makes one), and the tracer's libc `pread`/`pwrite` probes don't see `io_submit`. The NVMe commands are in the
@@ -934,3 +936,52 @@ loop:
 The per-page cost of F2 therefore grows with the kernel's mm changes, independent of the driver. The batched
 `vm_insert_pages` patch (F2) takes one page-table walk and lock per 512 pages, so it should help more here; not
 re-measured (it needs the module swap again).
+
+## E31. GDSight trace of the LMCache server in the F4 workload on kernel 7.0: cuFile 1.13 vs 1.20
+
+**Question.** E20 found that cuFile 1.20 brings LMCache as shipped (`0x7`) from 14 s to 5.5 s in round 2, still about
+10% behind `0xF`. What does the server do differently, and where does the remaining gap come from?
+
+**Setup.** `workloads/survey/lmc_trace_k70.sh` runs `lmc_trace.sh` under the kernel-7.0 tracer
+(`~/dc-prefix-wheeldmaiter`, link pointed at the cuFile under test) for three variants: cuFile 1.13 `0x7`, 1.20
+`0x7` and 1.20 `0xF`. The analysis tools are `tools/async_inside.py` and `tools/async_threads.py`. Raw:
+`stack620k70/lmc_trace/`.
+
+**A GDSight bug found on the way (fixed).** The first attempt produced 0-byte traces and left the tracer server
+running into the next run:
+- `datacrumbs_run` runs under `set -eo pipefail`;
+- the LMCache server, stopped with SIGINT, exits non-zero, so the script ended before its server-stop step and the
+  trace was never written. A test app that just exits non-zero reproduces it.
+
+Fixes:
+- izzet/datacrumbs `fix/kernel-6.17`: record the app's exit status, always stop the server, then exit with that status;
+- the installed copies on the node were patched the same way;
+- `tools/trace_cmd.sh` now stops a leftover server and refuses an empty trace instead of reporting success.
+
+This most likely went unnoticed because earlier traced apps exited 0. The original 6.8 LMCache trace was written, so
+its server must have exited 0 then.
+
+| traced, kernel 7.0 | cuFile 1.13, `0x7` | cuFile 1.20, `0x7` | cuFile 1.20, `0xF` |
+|---|---|---|---|
+| round 1 / round 2 (client) | 9.50 / 13.58 s | 8.55 / 5.25 s | 8.72 / 4.74 s |
+| store calls (496 × 14 MiB): p50 / p90 | 16.6 / **69.7 ms** | 17.5 / 19.6 ms | 17.1 / 17.2 ms |
+| store write commands issued while a store call runs | 6,425 of 6,987 | 3,989 of 6,983 | 4,928 of 6,982 |
+| …of those, issued by the calling thread | 0 | 0 | 0 |
+| retrieval: `cuFileReadAsync` ops / MiB | 170 / 1,372 | **623 / 5,012** | **678 / 5,460** |
+| retrieval call p50 | 5.7 ms | 3.1 ms | 2.9 ms |
+| round-1 store data still being written during retrieval | 26 MiB | 247 MiB | 350 MiB |
+
+**Results.**
+1. **cuFile's own thread does the I/O; the "async" call waits for it.** Each server has one cuFile I/O thread, which
+   issues every store and retrieval command (6,944 MiB of writes). The caller issues none in any variant, nor in the
+   E22 benchmark traces or the original 6.8 trace. So "blocks" means the call returns only when that thread is done.
+   Only the thread ids in a per-operation trace show this.
+2. **On this drive, stores are drive-bound with either flag.** 14 MiB at the drive's ~0.8 GB/s write rate takes about
+   17 ms, the median store call in all three runs. With `0xF` the call waits on cuFile's queue (backpressure) instead
+   of on its own I/O. What 1.20 removes is 1.13's long tail (p90 70 → 20 ms) and with it ~1 s of round 1.
+3. **The remaining 10% gap is retrieval volume, not blocking.** With `0x7`, round 2 retrieves 8% less KV than with
+   `0xF` (5,012 against 5,460 MiB, 623 against 678 chunk reads), so it recomputes more. Both runs are still writing
+   round-1 data when retrieval starts (247 and 350 MiB), so a store backlog at the drive does not explain the
+   difference. Why fewer chunks are available with `0x7` (for example, when LMCache sees a store as complete) is not
+   yet determined; it needs LMCache-side events in the trace.
+4. **runtime-check would pass all three runs** (direct GDS, P2PDMA). The client sees only the round times.

@@ -5,7 +5,7 @@
 set -u
 OUT=$1; CFG=${2:-}; HERE=$(cd "$(dirname "$0")" && pwd)
 V=$HOME/vllm-venv/bin; C=${CKPT:-/mnt/nvme1/gdsight-survey/ckpt7b}; G=${GDS_DIR:-/mnt/nvme1/gdsight-survey/lmcache-gds}
-export LD_LIBRARY_PATH=/usr/local/cuda-12.8/lib64
+export LD_LIBRARY_PATH=${LMC_LD:-/usr/local/cuda-12.8/lib64}   # LMC_LD: directory the server's libcufile.so resolves from
 [ -n "$CFG" ] && export CUFILE_ENV_PATH_JSON=$CFG
 LOG=${OUT%.pfw.gz}.log
 TIMEOUT=900 bash "$HERE/trace_cmd.sh" -p "${PREFIX:-$HOME/dc-prefix-p2pdma}" -o "$OUT" -- \

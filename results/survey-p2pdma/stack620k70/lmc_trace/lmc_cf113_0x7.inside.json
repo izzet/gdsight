@@ -1,0 +1,30 @@
+{
+ "trace": "lmc_cf113_0x7.pfw.gz",
+ "cuFileWriteAsync": {
+  "ops": 496,
+  "op_MiB_p50": 14.0,
+  "call_ms_p50": 16.59,
+  "call_ms_p90": 69.71,
+  "device_cmds": 6987,
+  "cmds_inside": 6425,
+  "MiB_inside_p50": 13.0,
+  "MiB_inside_p90": 13.02
+ },
+ "cuFileReadAsync": {
+  "ops": 170,
+  "op_MiB_p50": 8.0,
+  "call_ms_p50": 5.66,
+  "call_ms_p90": 9.87,
+  "device_cmds": 59767,
+  "cmds_inside": 1209,
+  "MiB_inside_p50": 7.0,
+  "MiB_inside_p90": 14.0
+ },
+ "backlog": {
+  "retrieval_span_ms": 1092.5,
+  "write_cmds_after_first_read": 26,
+  "write_MiB_after_first_read": 26.0,
+  "last_write_after_first_read_ms": 31.9,
+  "total_write_MiB": 6946.2
+ }
+}

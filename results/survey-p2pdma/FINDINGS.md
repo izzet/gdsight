@@ -392,6 +392,17 @@ What this means for the finding:
 Novelty now: the blocking and the flag dependence are undocumented in every version, and the 1.20 change is
 undocumented too.
 
+**Traced in the real workload on 1.20** (E31, kernel 7.0):
+- One cuFile I/O thread issues all of the server's device I/O; the "async" call only waits for it, and the calling
+  thread issues none.
+- With 1.20, store calls take ~17 ms with either flag, the drive's time for 14 MiB, so on one NVMe drive stores are
+  drive-bound either way. 1.20 removes 1.13's 70 ms p90 store tail.
+- The remaining 10% round-2 gap between `0x7` and `0xF` comes with 8% less KV retrieved (5.0 against 5.5 GB). Why
+  is not yet determined.
+
+GDSight's part: the thread attribution, the per-call wait distribution and the retrieval volume per run. The client
+sees only round times, and runtime-check passes all three runs.
+
 **Repetitions and a larger model** (untraced, `workloads/survey/lmc_runs.sh`, `lmcache/f4_7b.jsonl`,
 `lmcache/f4_14b.jsonl`; flags switched in the installed LMCache file and restored to `0x7` after):
 
