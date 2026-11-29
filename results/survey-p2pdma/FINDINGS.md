@@ -923,3 +923,29 @@ The ACS check itself treats ACS redirect as blocking P2PDMA, but here the kernel
 
 **Fix (gds-diag).** Read the `NVMe P2PDMA` line, or `p2pdma` tokens, in both formats. Make ACS redirect a WARN for
 P2PDMA when the kernel allows the host-bridge path, or confirm it at run time (runtime-check `--kernel-trace`).
+
+---
+
+## N1 (nvidia-fs, candidate). nvidia-fs's DKMS build takes the nvidia driver's symbol versions from the running kernel, so after a kernel upgrade it does not load
+
+**Mechanism** (`EXPERIMENTS.md` E26a). nvidia-fs 2.31.5's `Makefile` calls `./create_nv.symvers.sh` without
+`$(KVER)`, so the script defaults to `uname -r`. It then copies the `nvidia_p2p_*` CRCs from the nvidia DKMS
+`Module.symvers` of the *running* kernel. DKMS builds nvidia-fs for a newly installed kernel before that kernel runs,
+so the module is built with the old kernel's CRCs. After the reboot it is refused: "disagrees about version of
+symbol nvidia_p2p_dma_map_pages", err -22. The CRCs really do differ per kernel build (0x485d6821 vs 0x214a496f).
+
+**Seen twice on this node:** kernel 6.8.0-1051 → 6.8.0-1068, and 6.8.0-1068 → 7.0.0-1025, both with driver
+620.70.10. Reproduced in both directions, and fixed by `@ ./create_nv.symvers.sh $(KVER)`
+(`workloads/survey/patches/nvidia-fs-2.31.5-kver.diff`).
+
+**Checks.**
+- True: ✓ deterministic, cause read in the code, fix verified (correct CRC table chosen for a non-running kernel).
+- Novel: ✓ so far. Same code on NVIDIA/gds-nvidia-fs master (v2.31.5); not in its issues (#45 is a different bug in
+  the same script) or in the GDS release notes, whose "reinstall nvidia-fs-dkms after nvidia.ko" advice only works
+  from the target kernel.
+- Not obvious: ✓ the DKMS build reports success and `dkms status` says installed.
+- Needs GDSight: no. Found while upgrading the stack and running gds-diag, as the user asked: after the reboot,
+  gds-diag's `post-install` and `gdscheck` show nvidia-fs missing.
+
+**Impact.** P2PDMA hosts keep working. Hosts that need nvidia-fs lose direct GDS on the first boot after every kernel
+upgrade, until someone rebuilds nvidia-fs from the new kernel.

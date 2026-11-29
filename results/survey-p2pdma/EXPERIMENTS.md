@@ -38,6 +38,7 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E23 | E19–E21 on driver 620 + kernel 6.8.0-1068 | all unchanged (F2, F4, C6, O5) | F2, F4, C6, O5 |
 | E24 | gds-diag on driver 620, CUDA 12.8 vs 13.5 view | runtime-check right in both; stock mount-check misreads P2PDMA (cuFile ≤1.15) and fails a working route (1.16+) | D1 |
 | E25 | vLLM 0.34 (CUDA 13) loaders on driver 620 | F2 holds (7.7 vs 5.6 s); PyTorch cu130 bundles cuFile 1.15.1 | F2, C12, F4 |
+| E26a | nvidia-fs fails to load after each kernel upgrade | its DKMS build takes symbol CRCs from the running kernel; one-token Makefile fix | N1 |
 
 Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
@@ -766,3 +767,51 @@ slower than with registration off, and no faster than vLLM's non-GDS loader. Ins
 **Also tried.** Running upstream gds-diag `main` (`d53d0360`) on the node was blocked by the session's permission
 policy. Upstream `checks/gds_report.py` (read, not run) has the same `_gdscheck_parse` route logic (line 1188) and the
 same ACS exemption list as the fork, so D1 is expected to be unchanged there.
+
+## Stack C: driver 620.70.10 + kernel 7.0.0-1025-nvidia (HWE), step 2 of 2
+
+**Install.** `linux-image-nvidia-hwe-24.04` and `linux-headers-nvidia-hwe-24.04` (7.0.0-1025.26~24.04.1). The
+HWE meta also pulls Ubuntu's own prebuilt `linux-modules-nvidia-fs-7.0.0-1025-nvidia`; DKMS's copy in `updates/dkms`
+takes precedence ("Original modules exist"). DKMS built nvidia 620.70.10 and nvidia-fs 2.31.5 for 7.0, and I
+force-rebuilt nvidia-fs before rebooting, from the running 6.8.0-1068.
+
+**nvidia-fs failed to load after the reboot again** (`disagrees about version of symbol nvidia_p2p_get_pages_persistent`
+/ `nvidia_p2p_dma_map_pages`, err -22). The forced rebuild had not helped. This time the cause was found.
+
+## E26a. nvidia-fs 2.31.5's DKMS build takes nvidia symbol versions from the running kernel, not the target kernel
+
+**Cause.** nvidia-fs gets the `nvidia_p2p_*` symbol CRCs from `create_nv.symvers.sh`:
+- the script's target kernel is `KVER=${1:-$(uname -r)}`;
+- with a recent nvidia.ko (relative CRCs), it reads them from `find /var/lib/dkms/nvidia -name Module.symvers -path
+  "*/${nv_version}/*" -path "*/${KVER}/*"`;
+- the `Makefile` calls it as `@ ./create_nv.symvers.sh` without `$(KVER)` (line 111), although DKMS passes
+  `KVER=${kernelver}` to make.
+
+So a DKMS build for any kernel other than the running one, which is what every kernel upgrade triggers, takes the
+CRCs of the nvidia module built for the running kernel. The nvidia CRCs differ per kernel (`nvidia_p2p_dma_map_pages`:
+0x485d6821 for 6.8.0-1068, 0x214a496f for 7.0.0-1025), so the module is refused at load after the reboot.
+
+**Reproduced both ways** (build log line "Using nvidia DKMS Module.symvers: …"):
+
+| build for | built while running | symbol table used | loads? |
+|---|---|---|---|
+| 7.0.0-1025 | 6.8.0-1068 | `620.70.10/6.8.0-1068-nvidia/…/Module.symvers` | no (after reboot) |
+| 7.0.0-1025 | 7.0.0-1025 | `620.70.10/7.0.0-1025-nvidia/…` | yes |
+| 6.8.0-1068 | 7.0.0-1025 | `620.70.10/7.0.0-1025-nvidia/…` | no (wrong CRCs) |
+| 6.8.0-1068 | 7.0.0-1025, Makefile fixed | `620.70.10/6.8.0-1068-nvidia/…` (CRC 0x485d6821) | — (correct table) |
+
+The same mechanism explains stack B's failed nvidia-fs load (built for 6.8.0-1068 while 6.8.0-1051 was running).
+
+**Fix (one token):** `@ ./create_nv.symvers.sh $(KVER)` (`workloads/survey/patches/nvidia-fs-2.31.5-kver.diff`).
+It is applied on the node to `/usr/src/nvidia-fs-2.31.5/Makefile` (original saved as
+`~/driver-upgrade/nvidia-fs-2.31.5.Makefile.orig`), and nvidia-fs was rebuilt for 6.8.0-1051, 6.8.0-1068 and
+7.0.0-1025, so every installed kernel has a loadable module.
+
+**Upstream.** NVIDIA/gds-nvidia-fs master (`6a65099b`, v2.31.5, Oct 20, 2026) has the same `Makefile` line. Open issue
+#45 (2024, "Build scripts broken completely") covers the CRC parsing in the same script, not this. NVIDIA's GDS
+release notes tell users to reinstall nvidia-fs-dkms after installing nvidia.ko, which works only while the kernel
+being built for is the one that's running. Not reported; draft only.
+
+**Who it hits.** P2PDMA hosts keep working without nvidia-fs, as this one did. Hosts that need nvidia-fs (NVMe-oF,
+Lustre, other distributed file systems, any non-P2PDMA setup) lose GDS on the first boot after a kernel upgrade, until
+nvidia-fs is rebuilt from the new kernel.
