@@ -13,7 +13,7 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 
 | | Question | Outcome | Ledger |
 |---|---|---|---|
-| E1 | Why the GDS VFD labels host copies device-to-device | HMM: `is_device_pointer()` calls all host memory device memory; harmless for H2D, 4.8× slow for host destinations | F5 |
+| E1 | Why the GDS VFD labels host copies device-to-device | HMM: `is_device_pointer()` calls all host memory device memory; harmless for H2D, 4.6× slower for host destinations | F5 |
 | E2 | Where C9's 7,595 cuFile errors came from | SGLang GDS_MT run (C8), not Makani; C9 corrected | C8, C9 |
 | E3 | Fix F5 with a strided copy request (HDF5 + VFD) | 4 GiB 256² read into GPU 61.1 → 2.1 s | F5 |
 | E4 | Which cuFile config DeepSpeed's GDS handle gets | literal `$PWD` path: own settings never applied, user's replaced; compat mode on P2PDMA-only host | F6 |
