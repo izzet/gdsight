@@ -707,7 +707,9 @@ memory: 1.0 s). **The cache-off path has a VFD-only fix** (E16): HDF5 2.x hands 
 a registered device scratch buffer, then `cudaMemcpy2D` device-to-device), a 4 GiB 256 x 256-chunked read with the
 cache off goes from 514 s to 5.2 s (1024 x 1024: 132 → 2.4 s) on stock HDF5 2.3.0, and to **1.54 s** with the
 chunk reads run on 8 threads (E17; 1024 x 1024: 1.39 s; 3-D (8, 128, 128): 251 → 0.41 s), at the drive's rate, as fast
-as a contiguous read and 2–2.8x faster than the default driver reading into host memory. The VFD pointer fix alone does nothing for GPU
+as a contiguous read and 2–2.8x faster than the default driver reading into host memory. The write-side mirror
+(`write_selection`, E18) makes cache-off `H5Dwrite`s from GPU memory 11–27x faster (256 MiB, 256 x 256: 16.2 → 0.60 s),
+though not faster than buffered host writes on this drive. The VFD pointer fix alone does nothing for GPU
 destinations and most of the work for host destinations (18.8 → 5.0 s). Still open (default-cache path only): the remaining gap to contiguous (each chunk still
 bounces through the host chunk cache). 3-D: with the patch each chunk plane is one request; a 3-D descriptor would
 make it one per chunk. Users: chunk along the slowest dimension only (full-width

@@ -459,3 +459,26 @@ the default driver reading into host memory, and 55–617× faster than the same
 complete for GPU reads without an HDF5 change; the E3 HDF5-side request remains the fix for the default-cache path
 and for writes.
 
+## E18. Write side of the VFD-only fix: `write_selection`
+
+**Change** (local; `workloads/survey/patch_vfd_write_selection.py`, diff `workloads/survey/patches/vfd-gds-1.0.3-selw.diff`,
+on top of E17): `H5FD__gds_write_selection`. Device source: one `cuFileWrite` straight from the source when file and
+memory selections are each one contiguous sequence; when only the file range is contiguous (a whole chunk), the
+strided rows are gathered into a per-worker registered device scratch buffer with `cudaMemcpy2D` and written with one
+`cuFileWrite`; file selections with gaps, host sources and ranges over 256 MiB go through `H5FDwrite_from_selection`,
+so unselected file bytes are never overwritten. 8 worker threads. `h5_gpu_write.c` gained a chunk-cache argument.
+
+**Runs.** 256 MiB (8192²) from GPU memory, chunk cache 0, 3 reps, cold cache, every write verified by reading back
+with the default driver. Raw `legate/e18_h5_write_sel.jsonl`. One-run smoke checks also covered the default cache
+(256²: 4.38 stock vs 4.35 s, the cached path needs E3's HDF5 change), full-width chunks (0.57 vs 0.58 s) and
+contiguous datasets (0.29 vs 0.29 s): no regression.
+
+| 256 MiB from GPU memory, chunk cache off | `H5Dwrite`, stock | `H5Dwrite`, patched | total incl. create + close + fsync: stock / patched | default driver from host: `H5Dwrite` / total |
+|---|---|---|---|---|
+| 256² chunks | 16.18–16.35 s | **0.59–0.62 s** | 17.12 / 1.49 s | 0.096 / 0.48 s |
+| 1024² chunks | 6.59–6.74 s | **0.54–0.56 s** | 7.53 / 1.44 s | 0.088 / 0.47 s |
+
+**Result.** 11–27× faster writes from GPU memory with the cache off, on stock HDF5. Not faster than the host path
+for writes on this drive: the default driver's `H5Dwrite` lands in the page cache (0.1 s, 0.48 s with fsync), while
+the GDS writes run at ~0.45 GB/s O_DIRECT, and creating a file through the GDS VFD costs ~0.9 s of cuFile open (O5).
+
