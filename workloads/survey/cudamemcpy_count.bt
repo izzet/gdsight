@@ -1,0 +1,5 @@
+// cudamemcpy_count.bt — count cudaMemcpy calls in one process tree by size and kind, with their total time.
+// Usage: sudo bpftrace cudamemcpy_count.bt LIBCUDART   (stop with SIGINT)
+uprobe:$1:cudaMemcpy { @calls = count(); @bytes = sum(arg2); @size = hist(arg2); @kind[arg3] = count(); @t[tid] = nsecs; }
+uretprobe:$1:cudaMemcpy /@t[tid]/ { @ns = sum(nsecs - @t[tid]); @lat_us = hist((nsecs - @t[tid]) / 1000); delete(@t[tid]); }
+END { clear(@t); }

@@ -563,3 +563,75 @@ output path. In a PyTorch process the VFD runs on PyTorch's wheel libcufile, not
 the P2PDMA transport, which Makani's public tests do not exercise (no test mentions `gds`). One unexplained
 event: the first GDS run in the new venv logged 7,595 "cuFileBufRegister … already registered" errors; no later
 run (traced or not, 16 runs) logged any.
+
+---
+
+## F5 (candidate, strong). Reading a 2-D chunked HDF5 dataset into GPU memory through the GDS VFD moves it one chunk row at a time; Legate turns that path on by default and reads chunked files 53–60x slower than with GDS off
+
+**Setting.** Legate 26.01 (`legate==26.1.0`, the newest CUDA 12 build; `~/legate-venv`), whose HDF5 reader
+(`legate.io.hdf5.from_file`) reads through its bundled `vfd-gds` (the nv-legate fork, now archived) and bundled
+cuFile 1.14.1. Its runtime option `--io-use-vfd-gds` defaults to `true` (`LEGATE_CONFIG=--help`; the `legate`
+launcher's help says "default: False"), and the manual says Legate enables GDS automatically when it is available.
+The read task opens the file with `H5Pset_fapl_gds(4096, 4096, 16 MiB)` and issues one `H5Dread` of its slice
+into the GPU destination with default dataset access and transfer properties (`read.cc`). With GDS off, a GPU
+task reads into a zero-copy host buffer and does one copy to the GPU. Workload (`workloads/survey/legate_h5.py`):
+the same 4 GiB float32 array (32768 x 32768) as one contiguous and three chunked files, read on one GPU, values
+checked every run.
+
+| Legate 26.01, 1 GPU, 4 GiB, P2PDMA | GDS on (default) | GDS off |
+|---|---|---|
+| contiguous | 2.07–2.15 s | 2.24–2.26 s |
+| 256 x 256 chunks (256 KiB) | **159.7–161.8 s** | 2.71–2.72 s |
+| 1024 x 1024 chunks (4 MiB) | **162.9–163.3 s** | 3.04–3.08 s |
+| 16 x 32768 chunks (2 MiB, full width) | 3.64–3.66 s | 2.20–2.30 s |
+
+h5py on the same files (HDF5 2.0, host memory): 1.9–2.4 s for all three.
+
+**What GDSight shows, and the mechanism.** A traced Legate read of a 256 MiB, 256 x 256-chunked file
+(`legate/legate_small_trace.pfw.gz`): the file I/O is 1,024 `pread`s of 256 KiB (121 ms of a 10.8 s read), and
+the rest of the time comes with 261,070 eight-byte `write` calls, ~255 per chunk, one per chunk row. Counting
+`cudaMemcpy` in the CUDA runtime (`workloads/survey/cudamemcpy_count.bt`): **262,144 calls of exactly 1 KiB**
+(9.0 s inside them) with GDS on, 0 with GDS off (0.45 s). HDF5 reads each chunk into its chunk cache in host
+memory and scatters it into the strided GPU destination row by row, each row through the VFD's memory-copy
+callback, a synchronous `cudaMemcpy` (~35 µs each in Legate). The count is chunks x rows per chunk, i.e. the
+dataset's row count times the number of chunk columns: 4.2 million for the 4 GiB files whatever the chunk size,
+which is why 256 KiB and 4 MiB chunks are equally slow.
+
+It is HDF5 plus the GDS VFD, not Legate's copy of them: a C reader on our HDF5 1.14.5 with the maintained hpc-io
+`vfd-gds` 1.0.3 (`workloads/survey/h5_gpu_read.c`, one `H5Dread` of the whole dataset into `cudaMalloc` memory):
+
+| C reader, 256 MiB, P2PDMA | read | `cudaMemcpy` | device reads |
+|---|---|---|---|
+| default driver, host memory | 0.25 s | 0 | 256 MiB |
+| GDS VFD, 256 x 256 chunks, default cache | 3.68 s | 262,147 (3.06 s) | 256 MiB |
+| same, chunk cache 64 MiB | 3.79 s | 262,147 | 256 MiB |
+| same, **chunk cache 0** | **32.46 s** | 3 | **1.28 GB** |
+| GDS VFD, 64 x 8192 chunks (full width), cache default or 0 | 0.16 s | 3 | 256 MiB |
+
+With the cache off, the scatter happens at the storage end instead: GDSight shows 262,144 `cuFileRead`s of 1 KiB,
+each issued as an `O_DIRECT` `pread64` of 4 or 8 KiB into GPU memory, so the drive reads 5x the data. Full-width
+chunks map each chunk to one contiguous range of the destination and avoid both.
+
+**Checks.**
+- True: ✓ two reps per Legate cell on the 4 GiB files, the 256 MiB file traced and probed, the effect reproduced
+  outside Legate on the maintained VFD and our own HDF5 build, every read verified.
+- Novel: the GDSight paper reports that the default chunk cache host-stages a *1-D* chunked dataset (one copy
+  per chunk, +27% host CPU) and that disabling the cache "engages GDS but is slower". New here: for 2-D data the
+  staging becomes one synchronous copy per chunk row (or one sub-4 KiB device read per row without the cache),
+  which makes the GPU read 15–60x slower than reading to host; and Legate, an NVIDIA product, turns this path on
+  by default. Not found in Legate's or either `vfd-gds`'s issues; Legate's manual says larger chunks improve
+  performance, while here chunk size makes no difference and chunk shape decides.
+- Not obvious: ✓ the option is documented as one that "may dramatically speed up" I/O and is on by default; the
+  reads complete correctly; the drive is idle 99% of the time.
+- Needs GDSight: partly. GDSight showed that file I/O was ~1% of the read and that the cost tracked chunk rows,
+  and it shows the per-row device reads with the cache off; the copies themselves are in the CUDA runtime, which
+  GDSight does not probe (counted here with a bpftrace uprobe on `cudaMemcpy`; a natural probe to add).
+
+**Fix directions.** Legate: for chunked datasets whose chunks do not span the trailing dimensions, read through
+the host bounce path it already has for GDS off (or per-chunk into a staging buffer with one copy per chunk); say
+in the docs that chunk *shape* matters. VFD: batch the scatter (one `cudaMemcpy2D` per chunk instead of one copy
+per row). Users: chunk along the slowest dimension only (full-width chunks), or turn the GDS VFD off.
+
+**Not tested.** Legate 26.06 (CUDA 13 only), HDF5 2.0 with a GDS VFD, filtered datasets, more than one GPU or
+rank, other chunk shapes, the remaining 1.6x of the full-width case (one serial `H5Dread` of unregistered chunks).
+An `LD_PRELOAD` shim to disable the chunk cache inside Legate crashed against its renamed HDF5 and was not pursued.

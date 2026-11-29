@@ -52,5 +52,7 @@ is reported but not explained, and that GDSight can trace on one A100 and one NV
    plugins work on host memory (no GPU-direct path), its file plugins read back from the page cache (fixed upstream
    with `O_DIRECT`), and an intermittent pre-round-2 stall is not storage and stopped reproducing.
 5. Done (FINDINGS C9): HDF5 with GDS in NVIDIA products. Makani's `enable_gds` rollout output works on P2PDMA at
-   the drive's write rate. Next: Legate's HDF5 reader (it bundles the nv-legate `vfd-gds`, now archived; the
-   hpc-io fork is the maintained one).
+   the drive's write rate.
+6. Done (FINDINGS F5): Legate's HDF5 reader. With its default-on GDS VFD, 2-D chunked datasets read 53–60x slower
+   than with GDS off: HDF5 scatters each chunk row into GPU memory with its own `cudaMemcpy` (reproduced on the
+   hpc-io VFD 1.0.3 and our HDF5 1.14.5).
