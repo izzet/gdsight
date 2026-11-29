@@ -944,8 +944,8 @@ symbol nvidia_p2p_dma_map_pages", err -22. The CRCs really do differ per kernel 
   the same script) or in the GDS release notes, whose "reinstall nvidia-fs-dkms after nvidia.ko" advice only works
   from the target kernel.
 - Not obvious: ✓ the DKMS build reports success and `dkms status` says installed.
-- Needs GDSight: no. Found while upgrading the stack and running gds-diag, as the user asked: after the reboot,
-  gds-diag's `post-install` and `gdscheck` show nvidia-fs missing.
+- Needs GDSight: no. Found while upgrading the stack, as the user asked. Whether gds-diag's `post-install`
+  diagnoses this state (module built but refused at load) is to be checked with nvidia-fs unloaded.
 
 **Impact.** P2PDMA hosts keep working. Hosts that need nvidia-fs lose direct GDS on the first boot after every kernel
 upgrade, until someone rebuilds nvidia-fs from the new kernel.
