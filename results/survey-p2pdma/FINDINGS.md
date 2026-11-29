@@ -607,7 +607,13 @@ the rest of the time comes with 261,070 eight-byte `write` calls, ~255 per chunk
 `cudaMemcpy` in the CUDA runtime (`workloads/survey/cudamemcpy_count.bt`): **262,144 calls of exactly 1 KiB**
 (9.0 s inside them) with GDS on, 0 with GDS off (0.45 s). HDF5 reads each chunk into its chunk cache in host
 memory and scatters it into the strided GPU destination row by row, each row through the VFD's memory-copy
-callback, a synchronous `cudaMemcpy` (~35 µs each in Legate). The count is chunks x rows per chunk, i.e. the
+callback, a synchronous `cudaMemcpy` (~35 µs each in Legate). Code path (HDF5 2.3.0): a cached chunk is read as
+compact storage (`H5Dchunk.c`, `cpt_store.compact.buf = chunk`); because the GDS VFD sets `H5FD_FEAT_MEMMANAGE`,
+`H5D__compact_readvv` copies with `H5VM_opvv` and `H5D__compact_iovv_memmanage_cb`, one
+`H5FD_ctl(H5FD_CTL_MEM_COPY)` per contiguous sequence; the caller of every one of the 262,144 `cudaMemcpy` calls is
+`H5FD__gds_ctl` (bpftrace `ustack`, address resolved against the VFD library). The copies are classified
+device-to-device: the VFD's `is_device_pointer()` also reports HDF5's host-side chunk buffer as device memory
+(possibly HMM on this kernel/driver; not investigated). The count is chunks x rows per chunk, i.e. the
 dataset's row count times the number of chunk columns: 4.2 million for the 4 GiB files whatever the chunk size,
 which is why 256 KiB and 4 MiB chunks are equally slow.
 
@@ -641,8 +647,9 @@ chunks map each chunk to one contiguous range of the destination and avoid both.
   and it shows the per-row device reads with the cache off; the copies themselves are in the CUDA runtime, which
   GDSight does not probe (counted here with a bpftrace uprobe on `cudaMemcpy`; a natural probe to add).
 
-**Fix directions.** VFD (hpc-io `vfd-gds`) or HDF5's device-memory copy path: move a chunk with one strided copy
-(`cudaMemcpy2D`/3D) instead of one copy per contiguous row; without the cache, read the chunk once and scatter on
+**Fix directions.** HDF5: give memory-managing drivers one vectored or strided copy request per chunk instead of
+one `H5FD_CTL_MEM_COPY` per sequence. VFD (hpc-io `vfd-gds`): serve it with one `cudaMemcpy2D`/3D, or batch async
+copies with one synchronization per read; without the cache, read the chunk once and scatter on
 the GPU instead of one sub-4 KiB device read per row. Users: chunk along the slowest dimension only (full-width
 chunks), or read to host and copy once. Applications that wrap the VFD for GPU reads should default to the host
 path for chunked layouts (Legate did the opposite; it is end of life).
