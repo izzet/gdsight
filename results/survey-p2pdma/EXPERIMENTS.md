@@ -342,3 +342,17 @@ The three 4-byte D2H copies in both are the reader's own spot checks. Counts mat
 **Consequence.** F5's "needs GDSight" check moves from partial to ✓: one GDSight trace now shows the file reads,
 where they land, and the per-row copies that dominate.
 
+## E14. Freshness and prior-report check of the strong findings against upstream (2026-11-29)
+
+- F4 (LMCache): `_STREAM_REGISTER_FLAGS = 0x7` still on LMCache main in `cufile.py` and `hipfile.py` (`mufile.py`
+  uses `0x1`); latest release v0.5.9rc2 (2026-11-28). No issue mentions `cuFileStreamRegister` or the flags.
+- F5 (HDF5 + vfd-gds): hpc-io/vfd-gds master (last commit 2026-03-25) still tests `devicePointer != NULL` and serves
+  `H5FD_CTL_MEM_COPY` per call; HDF5 develop still issues one `H5FD_CTL_MEM_COPY` per sequence. **Prior report:**
+  hpc-io/vfd-gds #11 (2023, open): chunked netCDF writes copied back through `H5FD__gds_ctl`; maintainer: the
+  chunk-cache path "is not well-adapted for the GDS VFD yet". F5's novelty statement now cites it (the qualitative
+  staging is known; the per-row mechanism, magnitude, HMM misclassification and fix are not).
+- F2 (fastsafetensors / UVM): fastsafetensors latest 0.5.0 (2026-10-17); open-gpu-kernel-modules latest tag
+  620.73.04 (loop unchanged, checked 2026-11-28). No open-gpu-kernel-modules issue mentions `cuFileBufRegister`;
+  #1431 involves `vm_insert_page` but is a context-init OOM on sysmem, unrelated.
+- F6 (DeepSpeed): present in v0.20.2 and master; no issue (E4).
+

@@ -668,8 +668,13 @@ chunks map each chunk to one contiguous range of the destination and avoid both.
   per chunk, +27% host CPU) and that disabling the cache "engages GDS but is slower". New here: for 2-D data the
   staging becomes one synchronous copy per chunk row (or one sub-4 KiB device read per row without the cache),
   which makes the GPU read 15–60x slower than reading to host; and Legate, an NVIDIA product, turns this path on
-  by default. Not found in Legate's or either `vfd-gds`'s issues; Legate's manual says larger chunks improve
-  performance, while here chunk size makes no difference and chunk shape decides.
+  by default. Prior report (found 2026-11-29): hpc-io/vfd-gds #11 (open since 2023), where a user's netCDF writes to
+  chunked variables went through `H5FD__gds_ctl` copies instead of `cuFileWrite`; the maintainer answered that the
+  chunk-cache path "is not well-adapted for the GDS VFD yet and so we currently incur the overhead from the copy
+  back". So the host staging of chunked data is known qualitatively. Not in that issue or elsewhere: that the copy
+  is one synchronous call per chunk row (so chunk shape, not size, decides), its size (15–60x for 2-D, worse for
+  3-D, also for host destinations), the HMM pointer misclassification, and a measured fix. Legate's manual says
+  larger chunks improve performance, while here chunk size makes no difference and chunk shape decides.
 - Not obvious: ✓ the option is documented as one that "may dramatically speed up" I/O and is on by default; the
   reads complete correctly; the drive is idle 99% of the time.
 - Needs GDSight: ✓ (since E13). GDSight showed that file I/O was ~1% of the read and that the cost tracked chunk
