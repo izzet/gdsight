@@ -157,6 +157,11 @@ mapping at `mmap`; and avoid holding the VA-space and `mmap_lock` write locks fo
 registration on P2PDMA (`use_buf_register=False` costs nothing measurable on either transport here), or
 register the next shard off the critical path. In vLLM: expose the setting.
 
+**A loader that avoids it already exists** (C12, `EXPERIMENTS.md` E12): vLLM's `--load-format instanttensor` with
+its CUFILE backend registers one fixed 1 GiB staging buffer and loads the same 7B checkpoint in 5.9 s on P2PDMA
+(5.4 s on nvidia-fs), against 7.9 s for fastsafetensors: the registration cost stays constant instead of growing
+with the model.
+
 **Not tested.** More than one GPU, faster storage (where the same registration is a larger share of the
 load), IOMMU on, a driver newer than 570.211.01 (vLLM 0.34 needs CUDA 13 and a newer driver).
 
@@ -788,3 +793,25 @@ HDF5's GDS VFD on the host, one row per call).
 open makes ~550 more `ioctl`s and ~75 more `mmap`s (bounce-buffer setup through the UVM P2P path, cf. F2).
 zarr-kvikio opens cuFile on the first large GPU read and the HDF5 GDS VFD at file open/create, so short jobs and
 first-request latency carry it (`EXPERIMENTS.md` E9, E10). Not tested with the batched UVM module.
+
+---
+
+## C12 (confirmation; supports F2). InstantTensor's GDS backend avoids F2 by registering one fixed staging buffer; on P2PDMA it is the fastest vLLM loader here
+
+vLLM 0.32 `--load-format instanttensor` (`instanttensor` 0.2.3, the loader ModelExpress prefers for local
+safetensors), 7B checkpoint, cold cache, 3 runs (`EXPERIMENTS.md` E12):
+
+| "Loading weights took" | P2PDMA | nvidia-fs |
+|---|---|---|
+| InstantTensor CUFILE | 5.89–5.94 s | 5.38–5.39 s |
+| fastsafetensors | 7.91–7.92 s | 5.43–5.44 s |
+| vLLM default / InstantTensor URING (its default) / AIO / MMAP | 7.46 / 7.40 / 7.22 / 6.66 s | |
+
+**What GDSight shows.** InstantTensor registers one 1.02 GiB buffer once (0.20 s at F2's ~190 ms/GiB) and streams
+8 MiB `cuFileRead`s through it on 32 threads; fastsafetensors registers each file's buffer, 14.2 GiB in four calls.
+The transport penalty on P2PDMA is 0.5 s for the first and 2.5 s for the second.
+
+**Checks.** True ✓ (3 runs per arm, two traces). Novel: the P2PDMA comparison and the backend ranking are new
+(InstantTensor's source ranks CUFILE last, citing initialization overhead; here it is first by 1.3–1.5 s). Needs
+GDSight ✓ for the registration and read pattern that explains it. Value for the pitch: medium, as evidence that
+F2's cost is avoidable by design and that the right default depends on the transport.

@@ -285,3 +285,39 @@ chunk), 25–28× faster, and 1.7× faster than the host baseline for (1, 256, 2
 are bimodal (0.76 / 1.20 / 1.23 s); with 8 requests per chunk a 3-D descriptor would remove the rest. Full-plane
 chunks are unaffected.
 
+## E12. vLLM weight loading with InstantTensor (GDS and non-GDS backends) vs fastsafetensors (F2)
+
+**Question.** ModelExpress's loading chain prefers InstantTensor (`instanttensor` 0.2.3, vLLM
+`--load-format instanttensor`, `INSTANTTENSOR_BACKEND` = CUFILE / URING / AIO / MMAP) for local safetensors. How do
+its backends compare on P2PDMA, and does its GDS backend pay F2's registration cost?
+
+**Setup.** `~/vllm-venv` (vLLM 0.32.0+cu129, torch 2.13, wheel cuFile 1.14.1.1) + `pip install --no-deps
+instanttensor==0.2.3`. 7B checkpoint (`ckpt7b`, 15.2 GB, 4 files), `workloads/survey/vllm_load.py`, sweep
+`workloads/survey/vllm_it_sweep.sh`, cold cache, 3 reps; P2PDMA (`cfg/base.json`) and nvidia-fs (`cfg/nvfs.json`)
+for the two cuFile arms. Raw `vllm/e12_vllm_it.jsonl`; traces `vllm/e12_trace_{it_cufile,fst}.pfw.gz` (wheel
+tracer pointed at vllm-venv's libcufile for the runs, restored after).
+
+| vLLM 0.32, 7B, "Loading weights took" (3 runs) | P2PDMA | nvidia-fs |
+|---|---|---|
+| InstantTensor CUFILE | **5.89–5.94 s** | 5.38–5.39 s |
+| fastsafetensors (F2) | 7.91–7.92 s | 5.43–5.44 s |
+| vLLM default (safetensors, mmap) | 7.43–7.46 s | |
+| InstantTensor URING (its default) | 7.28–7.44 s | |
+| InstantTensor AIO | 7.17–7.24 s | |
+| InstantTensor MMAP | 6.66 s | |
+
+**What GDSight shows.** InstantTensor CUFILE: one `cuFileBufRegister` of a 1.02 GiB staging buffer (0.20 s,
+195 ms/GiB — F2's per-page cost, paid once), 1,824 `cuFileRead`s of 8 MiB on 32 threads, each split into 1 MiB
+P2PDMA reads, then a device-side copy into owned tensors (`copy=True` in vLLM's iterator). fastsafetensors: four
+`cuFileBufRegister`s covering 14.2 GiB (each file's buffer; 2.65 s under the tracer, ~187 ms/GiB), 910 reads of
+16 MiB on 16 threads.
+
+**Result.** On P2PDMA, InstantTensor's GDS backend is the fastest loader here (25% faster than fastsafetensors and
+than vLLM's default) and pays only 0.5 s more than on nvidia-fs, against 2.5 s for fastsafetensors: registering a
+fixed staging buffer once keeps F2's cost constant instead of proportional to model size, at the price of a D2D copy.
+This is the fix direction F2 proposes, already shipping in another loader. InstantTensor's own guidance ("Prefer
+URING > AIO > CUFILE … CUFILE … high throughput can be offset by cuFile initialization overhead") is wrong for this
+node: its default (URING) is 25% slower than CUFILE, and cuFile's open (O5) is outside the measured weight-load
+time but inside engine start-up, which is still 1.4 s faster with CUFILE (28.5 vs 30.1 s). Confirmation (C12) and
+support for F2.
+
