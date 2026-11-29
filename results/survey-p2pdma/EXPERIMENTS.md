@@ -387,3 +387,41 @@ GPU → host → GPU → NVMe.
 16% slower than its aio mode, because the data crosses PCIe twice before GDS writes it. Observation O6. Whether the
 DeepSpeed engine's own checkpoint path differs (it calls the same `torch.save`) was read in code, not run.
 
+## E16. A VFD-only fix for F5's chunk-cache-off path: `read_selection` in hpc-io vfd-gds
+
+**Question.** With the chunk cache off (or chunks larger than it), HDF5 2.x uses selection I/O when the driver
+implements `read_vector` or `read_selection` (`H5F_has_vector_select_io`, `H5D__chunk_may_use_select_io`): one
+(file selection, memory selection) pair per chunk. vfd-gds 1.0.3 implements neither, so HDF5 issues one driver read
+per chunk row (F5: 1 KiB `cuFileRead`s, 5× device bytes). Can the VFD alone fix this path, on stock HDF5?
+
+**Change** (local; `workloads/survey/patch_vfd_read_selection.py`, diff `workloads/survey/patches/vfd-gds-1.0.3-sel.diff`,
+188 added lines incl. the pointer fix): `H5FD__gds_read_selection`. Device destination: if file and memory
+selections are each one contiguous sequence, one `cuFileRead` straight into the destination; otherwise one
+`cuFileRead` of the selection's bounding file range into a per-file registered device scratch buffer, then the
+pieces copied device-to-device, merged into `cudaMemcpy2D` runs. Host destination, or a bounding range > 4× the
+selected bytes (+1 MiB) or > 256 MiB: HDF5's `H5FDread_from_selection` (previous behaviour). Variant `sel`, built
+against stock HDF5 2.3.0 (`~/vfd-gds-sel`, `h5_gpu_read_sel`).
+
+**Runs.** `h5_m2d_runs.sh` with `RDCC=0` and `RDCC=default`, 3 reps for `sel`, 1 rep for stock with the cache off
+(4 GiB 256² takes 514 s); every element verified; 120 runs, 0 failures. Raw `legate/e16_h5_sel_{cache0,cachedef,cache0_stock}.jsonl`.
+
+| into GPU memory, chunk cache off | stock | `read_selection` | default driver → host |
+|---|---|---|---|
+| 4 GiB, 256² chunks | 514.2 s (1 run) | **5.18 s** (5.16–5.19) | 3.82 s |
+| 4 GiB, 1024² chunks | 132.1 s (1 run) | **2.40 s** (2.39–2.41) | 3.78 s |
+| 4 GiB, 16 × 32768 / contiguous | 2.49 / 1.36 s | 2.50 / 1.37 s | 3.42 / 3.34 s |
+| 256 MiB, 256² chunks | 32.6 s (E3 era) | **0.334 s** | 0.251 s |
+
+With the default cache (chunks fit, so HDF5 keeps the cached path and the selection code is not used) `sel` matches
+stock into GPU memory (256²: 63.6 vs 61.1 s, the cached-path defect needs the HDF5-side patch of E3), and host
+destinations get the pointer fix (18.8 → 5.1 s). A suspected regression on the row-chunked file with the default
+cache (two of three `sel` runs at 3.17 s) did not repeat when stock and `sel` were alternated (1.81–1.83 vs
+1.83–1.84 s); it is the bimodality seen on that file in every variant.
+
+**Result.** On stock HDF5 2.3.0, a VFD-side `read_selection` makes the cache-off path 55–99× faster for 2-D chunks.
+For 1024² chunks it beats reading to host (2.40 vs 3.78 s); for 256² chunks it is still 1.4× slower than the host
+path (5.18 s: 16,384 serial 256 KiB reads at queue depth 1 plus one 2-D copy each; issuing the chunk reads
+concurrently would be the next step). The two prototypes cover the two paths: E3 (HDF5 + VFD) for the default cache,
+E16 (VFD only) for the cache off. Combined with an application or default setting of `rdcc_nbytes = 0` for GPU
+reads, E16 alone fixes F5 without any HDF5 change.
+

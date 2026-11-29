@@ -702,9 +702,11 @@ memory, with no change for the layouts that were already fast. **Writes have the
 (`H5D__compact_writevv`; `EXPERIMENTS.md` E6): one `H5Dwrite` of a 256 MiB 256 x 256-chunked dataset from GPU
 memory takes 4.40 s stock and 0.29 s patched (1024 x 1024: 1.12 → 0.19 s). **3-D chunks are worse and the same patch covers them** (E11): 1 GiB (64, 2048, 2048) with
 (8, 128, 128) chunks, 30.3 s stock vs 1.20 s patched; (1, 256, 256) chunks 15.75 → 0.55 s (default driver into host
-memory: 1.0 s). The VFD pointer fix alone does nothing for GPU
-destinations and most of the work for host destinations (18.8 → 5.0 s). Still open: the chunk-cache-off path (one
-sub-4 KiB device read per row; read the chunk once and scatter on the GPU) and the remaining gap to contiguous (each chunk still
+memory: 1.0 s). **The cache-off path has a VFD-only fix** (E16): HDF5 2.x hands a driver that implements
+`read_selection` one (file, memory) selection pair per chunk; implemented in vfd-gds (one `cuFileRead` per chunk into
+a registered device scratch buffer, then `cudaMemcpy2D` device-to-device), a 4 GiB 256 x 256-chunked read with the
+cache off goes from 514 s to 5.2 s (1024 x 1024: 132 → 2.4 s) on stock HDF5 2.3.0. The VFD pointer fix alone does nothing for GPU
+destinations and most of the work for host destinations (18.8 → 5.0 s). Still open: overlapping the chunk reads of the cache-off fix (they are serial at queue depth 1) and the remaining gap to contiguous (each chunk still
 bounces through the host chunk cache). 3-D: with the patch each chunk plane is one request; a 3-D descriptor would
 make it one per chunk. Users: chunk along the slowest dimension only (full-width
 chunks), or read to host and copy once. Applications that wrap the VFD for GPU reads should default to the host
