@@ -83,6 +83,6 @@ out["nvme"] = {d: dict(cmds=len(c), MiB=round(sum(x["args"].get("size", 0) for x
                        size_top=collections.Counter(x["args"].get("size") for x in c).most_common(4))
                for d, c in (("read", [x for x in nv if int(x["args"].get("op", 0)) == 0]),
                             ("write", [x for x in nv if int(x["args"].get("op", 0)) == 1]))}
-out["p2p_maps"] = sum(1 for e in ev if e.get("name") == "pci_p2pdma_map_segment" and lo <= e["ts"] <= hi + 60e6)
+out["p2p_maps"] = sum(1 for e in ev if e.get("name") in ("pci_p2pdma_map_segment", "__pci_p2pdma_update_state") and lo <= e["ts"] <= hi + 60e6)
 out["span_ms"] = round((max(e["ts"] for e in asyn) - t0) / 1000, 1)
 print(json.dumps(out, indent=1))

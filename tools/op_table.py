@@ -31,7 +31,7 @@ import argparse, bisect, collections, csv, gzip, json, re, subprocess, sys
 SEC, BS, GRID = 512, 4096, 4096
 EXT_RE = re.compile(r'^\s*\d+:\s+(\d+)\.\.\s+\d+:\s+(\d+)\.\.\s+\d+:\s+(\d+):')
 CUFILE_OPS = ("cuFileRead", "cuFileReadAsync", "batchentry")
-P2P_EVENTS = ("pci_p2pdma_map_segment", "nvfs_get_p2p_dma_mapping")
+P2P_EVENTS = ("pci_p2pdma_map_segment", "__pci_p2pdma_update_state", "nvfs_get_p2p_dma_mapping")  # 2nd: kernels 6.17+
 
 
 def thread_of(e):
