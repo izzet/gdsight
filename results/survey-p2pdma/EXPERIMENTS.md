@@ -9,6 +9,35 @@ in this repository and on the node.
 Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/survey/`), node outputs under
 `~/repro/survey/out`, copied to the subdirectory named in each entry.
 
+## Index
+
+| | Question | Outcome | Ledger |
+|---|---|---|---|
+| E1 | Why the GDS VFD labels host copies device-to-device | HMM: `is_device_pointer()` calls all host memory device memory; harmless for H2D, 4.8× slow for host destinations | F5 |
+| E2 | Where C9's 7,595 cuFile errors came from | SGLang GDS_MT run (C8), not Makani; C9 corrected | C8, C9 |
+| E3 | Fix F5 with a strided copy request (HDF5 + VFD) | 4 GiB 256² read into GPU 61.1 → 2.1 s | F5 |
+| E4 | Which cuFile config DeepSpeed's GDS handle gets | literal `$PWD` path: own settings never applied, user's replaced; compat mode on P2PDMA-only host | F6 |
+| E5 | ZeRO-3 NVMe offload, aio vs GDS | GDS 5% faster per step | C10 |
+| E6 | F5 on writes | same defect; 256 MiB write 4.40 → 0.29 s with E3's patch | F5 |
+| E7 | Where a ZeRO-3 step goes (trace) | ~80% drive-bound; write-back is libaio, not GDS | C10 |
+| E8 | Does E4 cost step time | no (compat ≈ P2PDMA on one drive) | F6 |
+| E9 | Zarr v3 GPU read paths | no F5-like defect; zarr-kvikio fastest; a false lead explained | C11 |
+| E10 | cuFile open cost per transport | 0.65 s P2PDMA vs 0.40 s nvidia-fs | O5 |
+| E11 | F5 with 3-D chunks | worse (30 s / GiB); E3 patch covers it (1.2 s) | F5 |
+| E12 | vLLM InstantTensor vs fastsafetensors | InstantTensor CUFILE fastest on P2PDMA (5.9 s); registers one buffer | C12, F2 |
+| E13 | cudaMemcpy probes in the tracer | F5 seen end to end in one GDSight trace | F5 |
+| E14 | Freshness / prior reports | all unfixed upstream; F5 cites vfd-gds #11 | F2, F4, F5, F6 |
+| E15 | DeepSpeed FastPersist aio vs GDS | GDS mode 16% slower (GPU → host → GPU) | O6 |
+| E16 | VFD-only `read_selection` (cache off) | 4 GiB 256² 514 → 5.2 s on stock HDF5 | F5 |
+| E17 | ... with concurrent chunk reads | 514 → 1.54 s; every layout at drive rate, 2–2.8× faster than host path | F5 |
+| E18 | VFD-only `write_selection` (cache off) | 256 MiB write 16.2 → 0.60 s; not faster than buffered host writes | F5 |
+
+Node state after the session: GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
+`/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
+cudart tracer prefixes). New on the node: `libaio-dev`, venvs `~/ds-venv`, `~/zarr-venv`, `~/ds-fix` (patched
+DeepSpeed copy), `instanttensor` in `~/vllm-venv`, HDF5/VFD variants `~/hdf5-2.3-m2d`, `~/vfd-gds-{m2d,ptr,sel,selmt,selw}`,
+tracer prefixes `~/dc-prefix-{pcidma,wheel}cudart`; test data under `/mnt/nvme1/gdsight-survey/{h5_3d,h5w,zarr,ds}`.
+
 ---
 
 ## E1. Why does the GDS VFD label host-to-GPU copies `cudaMemcpyDeviceToDevice` (F5)?
