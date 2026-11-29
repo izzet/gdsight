@@ -321,3 +321,24 @@ node: its default (URING) is 25% slower than CUFILE, and cuFile's open (O5) is o
 time but inside engine start-up, which is still 1.4 s faster with CUFILE (28.5 vs 30.1 s). Confirmation (C12) and
 support for F2.
 
+## E13. GDSight probes for CUDA runtime copies; F5 seen end to end in one trace
+
+**Change** (tracer, user's fork only: izzet/datacrumbs branch `feat/cudart-probes`, commit 9cf9f5a, pushed, no PR;
+the GDSight submodule pin is unchanged). The cuFile plugin gains opt-in uprobes (`GDSIGHT_CUDART_PROBES`) on
+`cudaMemcpy`, `cudaMemcpy2D` and `cudaMemcpyAsync` in `/var/lib/gdsight/libcudart.so` (a link to the process's
+libcudart), recording bytes, copy kind, rows (2-D) and destination. New host configs
+`izzet-gdstrace-node-pcidmacudart` / `-wheelcudart`; node build `~/dc-prefix-pcidmacudart`
+(`chameleon/build_datacrumbs.sh` with `PREFIX`, `HOSTCFG`, `BUILD=build-pcidmacudart`, `SKIP_DFA=1`), link
+pointed at the CUDA 12.8 libcudart.
+
+**Validation.** `h5_gpu_read` of the 256 MiB 256²-chunked file, stock and patched (E3), traced
+(`legate/e13_h5_{h523,m2d}.pfw.gz`; 313,992 and 52,960 events, 0 lost):
+- stock: 1,024 `cuFileRead`s of 256 KiB (each one `pread` into the host chunk buffer), then 262,144 `cudaMemcpy`s of
+  exactly 1,024 B with kind 3, 2,636 ms inside them (read 3.77 s traced vs 3.15–3.74 untraced);
+- patched: the same reads, then 1,024 `cudaMemcpy2D`s of 262,144 B in 256 rows, kind 4 (default), 116 ms (read
+  0.25 s traced).
+The three 4-byte D2H copies in both are the reader's own spot checks. Counts match the bpftrace counts of F5.
+
+**Consequence.** F5's "needs GDSight" check moves from partial to ✓: one GDSight trace now shows the file reads,
+where they land, and the per-row copies that dominate.
+

@@ -672,9 +672,12 @@ chunks map each chunk to one contiguous range of the destination and avoid both.
   performance, while here chunk size makes no difference and chunk shape decides.
 - Not obvious: ✓ the option is documented as one that "may dramatically speed up" I/O and is on by default; the
   reads complete correctly; the drive is idle 99% of the time.
-- Needs GDSight: partly. GDSight showed that file I/O was ~1% of the read and that the cost tracked chunk rows,
-  and it shows the per-row device reads with the cache off; the copies themselves are in the CUDA runtime, which
-  GDSight does not probe (counted here with a bpftrace uprobe on `cudaMemcpy`; a natural probe to add).
+- Needs GDSight: ✓ (since E13). GDSight showed that file I/O was ~1% of the read and that the cost tracked chunk
+  rows, and it shows the per-row device reads with the cache off. The copies are in the CUDA runtime, first counted
+  with a bpftrace uprobe; the tracer now probes `cudaMemcpy`/`cudaMemcpy2D`/`cudaMemcpyAsync` (opt-in,
+  izzet/datacrumbs `feat/cudart-probes`), and one trace shows the whole mechanism: 1,024 `cuFileRead`s of 256 KiB
+  into host chunk buffers followed by 262,144 `cudaMemcpy`s of 1 KiB (kind 3, 2.6 s of the read); with the patch,
+  1,024 `cudaMemcpy2D`s of 256 KiB x 256 rows (0.12 s) (`legate/e13_h5_{h523,m2d}.pfw.gz`).
 
 **Fix, prototyped and measured** (`EXPERIMENTS.md` E3; local patches only, `workloads/survey/patches/`). HDF5
 2.3.0: when the driver sets a new feature bit, `H5D__compact_readvv/_writevv` merge equal-length sequences with
