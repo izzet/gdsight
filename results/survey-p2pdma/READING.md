@@ -1,0 +1,48 @@
+# Reading notes: where GPU storage I/O hurts, and which workloads to survey next
+
+Sources read on 2026-11-28/29 to direct the survey toward workloads that NVIDIA writes about, where a problem
+is reported but not explained, and that GDSight can trace on one A100 and one NVMe drive.
+
+## What NVIDIA is pushing
+
+- **KV-cache offload to storage.** Dynamo's KV Block Manager (KVBM) offloads KV to host memory, local SSD and
+  network storage, with NIXL as the data plane ("How to Reduce KV Cache Bottlenecks with NVIDIA Dynamo",
+  developer blog, Sep 2025). The BlueField-4 CMX context-memory tier (developer blog, 2026) adds a dedicated
+  "G3.5" flash tier for KV. Dynamo's docs list LMCache, SGLang HiCache and FlexKV as offload backends.
+  KVBM's disk-to-device path uses NIXL's `GDS_MT` backend (ai-dynamo/dynamo #6032, #15079).
+- **Model loading and cold start.** Run:ai Model Streamer (developer blog), ModelExpress, which reads local
+  checkpoints "through NIXL's multithreaded GDS backend" (developer blog, Jul 2026), vLLM's fastsafetensors
+  loader.
+- **Checking the data path.** "How to Read Data into GPU Memory in Python with NVIDIA GPUDirect Storage"
+  (Oct 22, 2026) uses cuFile statistics; "How to Check and Configure NVIDIA GPUDirect Storage for Your
+  Platform" (Oct 30, 2026) introduces gds-diag and invites contributions, including checks for
+  "application frameworks". Neither covers P2PDMA or per-operation visibility.
+- **cuFile open-sourced** at FMS 2026 (blogs.nvidia.com, Aug 4, 2026); the linked repository was not
+  reachable.
+- **GPU-initiated storage (SCADA, BaM).** I/O issued from GPU kernels; out of reach for a tracer of
+  cuFile calls.
+
+## Reported problems without an explained cause
+
+| Source | Reported | Cause given | Reachable here |
+|---|---|---|---|
+| uGDS (arXiv 2610.30868, Oct 2026) | GDS stream path at 40.8% of sync bandwidth; LMCache 99.6% blocked in GDS submission | GDS design | **Explained by F4** (stream flags) |
+| uGDS | cuFile batch API: first batch 90.84 ms (read) / 117.65 ms (write) at batch 128; 128 KiB batch writes fall from 2,373 to 502 MiB/s as batch size grows from 16 to 128 | "we suspect cuFile also lazily allocates per-request batch state" | Yes: NIXL's `GDS` backend uses the batch API |
+| uGDS | GDS small sync I/O (4 KiB) 5–6x slower than a user-space path | kernel control path | Known class; not a target |
+| Range (arXiv 2610.21241, Oct 2026) | LMCache cuFile backend: same bytes as 192 objects 2.7 s, as 6,144 objects 3.8 s TTFT | per-object cost | Yes, via LMCache |
+| py-kvcache (arXiv 2609.11744, Sep 2026) | LMCache disk loads 2x slower than a tuned connector | granularity, staging, scheduling | Partly |
+| FlatCake (arXiv 2610.38355, Oct 2026) | Mooncake-GDS tiered KV store: SSD restores scattered by eviction order | layout | SGLang + Mooncake, heavy |
+| PyTorch #147662 | GDS for `dcp.save`/`torch.save` hard to use | UX | Low value |
+| DeepSpeed #7608 | ZeRO-3 NVMe offload via GDS unclear | usage | Possible (DeepNVMe) |
+| LMCache #6889 (Nov 24, 2026) | GDS L1 ignores failed or short transfers, serves garbage as hits | missing check | Correctness, not I/O |
+
+## Next workloads, in order
+
+1. **Dynamo KVBM with a disk tier (vLLM, NIXL `GDS_MT`)**. NVIDIA's own KV-offload engine on the backend whose
+   registration cost F2 measured; check per-op paths, registration at startup, onboarding latency, and whether
+   F4-like serialization appears.
+2. **The cuFile batch API anomaly** (uGDS): reproduce the first-batch penalty and the write collapse on both
+   transports, and find what is deferred to the first submission (kernel profile plus GDSight's batch probes).
+   NIXL's non-MT `GDS` backend is built on it.
+3. **LMCache per-object cost** (Range): many small KV objects through cuFile.
+4. **SGLang HiCache with the NIXL GDS backend**, if time allows.
