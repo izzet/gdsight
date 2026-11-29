@@ -1,6 +1,7 @@
 # Overnight experiment log (2026-11-29 → 2026-11-30)
 
-One entry per experiment, in the order run: question, setup, command, raw-data path, result, and what it means for
+One entry per experiment, in the order run (exact times: file timestamps of the raw data on the node, UTC):
+question, setup, command, raw-data path, result, and what it means for
 `FINDINGS.md`. Times are UTC. Node: liqid07 (A100-PCIE-40GB, PM983 on `/mnt/nvme1`, driver 570.211.01, CUDA 12.8,
 cuFile 1.13.1, PCI P2PDMA transport, stock `nvidia_uvm`). Nothing here has been sent upstream; patches live only
 in this repository and on the node.
@@ -10,7 +11,7 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 
 ---
 
-## E1 (07:50). Why does the GDS VFD label host-to-GPU copies `cudaMemcpyDeviceToDevice` (F5)?
+## E1. Why does the GDS VFD label host-to-GPU copies `cudaMemcpyDeviceToDevice` (F5)?
 
 **Question.** F5's bpftrace counts showed every per-row `cudaMemcpy` with kind 3 (D2D) although the source is the
 host-side chunk-cache buffer. Is `is_device_pointer()` wrong, and does the wrong kind cost time?
@@ -35,7 +36,7 @@ memory through the GDS VFD (`h5_gpu_read ... gdshost`, new mode) takes 1.16 s vs
 (row-chunked file: 0.27 vs 0.24 s), because each chunk row becomes a 2.4 µs `cudaMemcpy` instead of a `memcpy`
 (`legate/e1_gdshost.jsonl`).
 
-## E2 (08:05). Where did C9's 7,595 "already registered" cuFile errors come from?
+## E2. Where did C9's 7,595 "already registered" cuFile errors come from?
 
 **Question.** C9 listed 7,595 `cuFileBufRegister error device pointer already registered` lines as an unexplained
 event of the first Makani GDS run.
@@ -51,7 +52,7 @@ it again per file. **Consequence:** C9's "unexplained event" was a misattributio
 its ~7,800 per-file registrations are wasted. Lesson for the method: cuFile's log is per working directory, not per
 run; trace_cmd.sh should give each run its own `logging.dir`.
 
-## E3 (07:55–08:40). F5 prototype: a strided memory-copy request between HDF5 and the GDS VFD
+## E3. F5 prototype: a strided memory-copy request between HDF5 and the GDS VFD
 
 **Question.** Can F5 be fixed rather than avoided by choosing full-width chunks, and where does the fix belong?
 
@@ -88,7 +89,7 @@ one H2D copy per chunk); not pursued. Noise: the small row-chunked file's GPU re
 every variant. Not covered: the chunk-cache-off path (still one 1 KiB driver read per row), 3-D chunks (the
 patch merges rows within a plane; each plane would be one request), writes (E6).
 
-## E4 (08:05–08:20). DeepSpeed DeepNVMe: which cuFile configuration does its GDS handle get?
+## E4. DeepSpeed DeepNVMe: which cuFile configuration does its GDS handle get?
 
 **Question.** DeepSpeed 0.20.2 (released 2026-11-28; same code on master) `deepspeed_py_gds_handle.cpp` writes
 `local_cufile.json` (queue depth, `max_io_threads` = `max_request_parallelism` = intra-op parallelism, parallel I/O)
@@ -122,7 +123,7 @@ file was not modified. Raw: `deepspeed/e4_*`.
 **Search for prior reports** (2026-11-29): no DeepSpeed issue or PR mentions `local_cufile.json` or
 `CUFILE_ENV_PATH_JSON`; the code carries a TODO about the file location and multi-rank use, not about expansion.
 
-## E5 (08:25–08:45). DeepSpeed ZeRO-3 with parameters offloaded to NVMe: aio vs GDS
+## E5. DeepSpeed ZeRO-3 with parameters offloaded to NVMe: aio vs GDS
 
 **Question.** In DeepSpeed's production GDS path (ZeRO-Infinity parameter swapping, `aio.use_gds`), what does GDS
 buy on P2PDMA, and does E4 matter there?
@@ -145,7 +146,7 @@ and +0.8 GiB of GPU memory (swap buffers on the GPU instead of in pinned host me
 `CUFILE_ENV_PATH_JSON=$PWD/local_cufile.json` (E4): DeepSpeed's own cuFile settings were not in effect; the system
 config carried P2PDMA. Where the step time goes is E7.
 
-## E6 (08:45–09:00). F5 on the write side: H5Dwrite of a 2-D chunked dataset from GPU memory
+## E6. F5 on the write side: H5Dwrite of a 2-D chunked dataset from GPU memory
 
 **Question.** `H5D__compact_writevv` uses the same per-sequence `H5FD_CTL_MEM_COPY`; are writes affected, and does
 the E3 patch fix them?
@@ -168,7 +169,7 @@ and the same patch fixes them, with no change for full-width and contiguous layo
 GDS VFD, `H5Fcreate` + `H5Dcreate` take 0.68–1.47 s against 0.01–0.19 s with the default driver (cuFile driver
 open and, for chunked early allocation, the GDS path's allocation writes); not investigated.
 
-## E7 (08:30–08:50). Where a ZeRO-3 NVMe-offload step goes, with GDS (GDSight trace)
+## E7. Where a ZeRO-3 NVMe-offload step goes, with GDS (GDSight trace)
 
 **Setup.** One E5 GDS run (4 steps) under the wheel tracer (`~/dc-prefix-wheel`, `/var/lib/gdsight/libcufile-wheel.so`
 pointed at ds-venv's `nvidia-cufile-cu12` 1.13.1.3 for the run, restored after). As O4 predicts, DeepSpeed's
@@ -194,7 +195,7 @@ on registration, F3). Trace: `deepspeed/e7_ds_zero_gds.pfw.gz`; tools: `tools/tr
 **Consequence.** Confirmation-type result (C10): with ZeRO-3 + CPU optimizer, DeepSpeed's GDS covers parameter
 swap-in only; the ceiling for GDS on this setup is the read share of the step. Not a defect.
 
-## E8 (08:50–09:15). Does E4 cost anything in a real run? ZeRO-3 on a simulated P2PDMA-only host
+## E8. Does E4 cost anything in a real run? ZeRO-3 on a simulated P2PDMA-only host
 
 **Setup.** Mount namespace as in E4 (shipped `/etc/cufile.json` with P2PDMA off, nvidia-fs hidden), user enables
 P2PDMA with `CUFILE_ENV_PATH_JSON=user_p2p.json`; E5's ZeRO-3 workload with GDS, 6 steps, 2 reps per arm.
@@ -218,7 +219,7 @@ real, silent configuration defect (DeepSpeed never applies its own cuFile settin
 no performance cost was shown on this node. It belongs in the ledger as a low-impact defect, not a performance
 finding; on storage fast enough to make the bounce copy the limit, the outcome could differ (not tested).
 
-## E9 (09:20–10:00). Zarr v3 into GPU memory: zarr's GPU buffers, KvikIO GDSStore, scverse zarr-kvikio
+## E9. Zarr v3 into GPU memory: zarr's GPU buffers, KvikIO GDSStore, scverse zarr-kvikio
 
 **Question.** Zarr is the other chunked-array format GPU users read (climate, imaging). Does any of its GPU read
 paths show an F5-like per-chunk or per-row cost on P2PDMA?
@@ -252,7 +253,7 @@ zarr-kvikio is the fastest GPU path in every layout (sharded: ~2.0 GB/s, ~65% of
 host path; KvikIO's own GDSStore is slower than reading to host for unsharded and compressed arrays (per-chunk
 serial reads, CPU decode). Confirmation (C11); the one-time cuFile open is E10.
 
-## E10 (09:55). cuFile driver open: 0.65 s on P2PDMA vs 0.40 s on nvidia-fs
+## E10. cuFile driver open: 0.65 s on P2PDMA vs 0.40 s on nvidia-fs
 
 **Setup.** `workloads/survey/cufile_open_time.c` (CUDA context first, then time `cuFileDriverOpen` and the first
 `cuFileHandleRegister`), 3 runs per transport; `strace -f -c` of one run each. Raw: `zarr/e10_*`.
@@ -263,4 +264,24 @@ consistent with cuFile mapping its bounce-buffer pool through the UVM P2P path (
 open). Libraries that open cuFile lazily (zarr-kvikio on the first large GPU read, the HDF5 GDS VFD at
 `H5Fcreate`/`H5Fopen`, E6) put this on the first operation. Not tested with the batched UVM module (swapping it
 needs the user's approval again). Observation O5.
+
+## E11. F5 with 3-D chunks (time × lat × lon layouts)
+
+**Setup.** `workloads/survey/h5_make3d.py` (h5py, `~/makani-venv`) writes 1 GiB float32 datasets of shape
+(64, 2048, 2048) with chunks (1, 256, 256), (8, 128, 128) and (1, 2048, 2048) (one full plane per chunk);
+`h5_gpu_read.c` now reads 1-, 2- or 3-D datasets. `workloads/survey/h5_3d_runs.sh`: stock vs patched (E3) into GPU
+memory and into host memory through the GDS VFD, default driver baseline, 3 reps, cold cache, all elements verified
+(45 runs, 0 failures). Raw `legate/e11_h5_3d.jsonl`, table `legate/e11_h5_3d_summary.md`.
+
+| 1 GiB, median of 3 | stock → GPU | patched → GPU | stock → host (GDS VFD) | patched → host | default driver → host |
+|---|---|---|---|---|---|
+| (1, 256, 256) | 15.75 s | **0.55 s** | 4.73 s | 0.98 s | 0.95 s |
+| (8, 128, 128) | 30.32 s | **1.20 s** (0.76–1.23) | 10.78 s | 0.99 s | 1.03 s |
+| (1, 2048, 2048) | 0.40 s | 0.40 s | 0.85 s | 0.84 s | 0.85 s |
+
+**Result.** The defect is worse in 3-D (8 × 128 × 128 chunks: one 512 B copy per chunk row, 2 M copies, 30 s for
+1 GiB) and the E3 patch covers it without a 3-D descriptor: each chunk plane becomes one strided request (8 per
+chunk), 25–28× faster, and 1.7× faster than the host baseline for (1, 256, 256). The (8, 128, 128) patched reads
+are bimodal (0.76 / 1.20 / 1.23 s); with 8 requests per chunk a 3-D descriptor would remove the rest. Full-plane
+chunks are unaffected.
 

@@ -687,11 +687,13 @@ it with one `cudaMemcpy2D`, and classifies pointers by memory type (host→host 
 The patched GPU read of 2-D chunks runs at 2.0–2.2 GB/s, ~1.9x faster than the default driver reading to host
 memory, with no change for the layouts that were already fast. **Writes have the same defect and the same fix**
 (`H5D__compact_writevv`; `EXPERIMENTS.md` E6): one `H5Dwrite` of a 256 MiB 256 x 256-chunked dataset from GPU
-memory takes 4.40 s stock and 0.29 s patched (1024 x 1024: 1.12 → 0.19 s). The VFD pointer fix alone does nothing for GPU
+memory takes 4.40 s stock and 0.29 s patched (1024 x 1024: 1.12 → 0.19 s). **3-D chunks are worse and the same patch covers them** (E11): 1 GiB (64, 2048, 2048) with
+(8, 128, 128) chunks, 30.3 s stock vs 1.20 s patched; (1, 256, 256) chunks 15.75 → 0.55 s (default driver into host
+memory: 1.0 s). The VFD pointer fix alone does nothing for GPU
 destinations and most of the work for host destinations (18.8 → 5.0 s). Still open: the chunk-cache-off path (one
-sub-4 KiB device read per row; read the chunk once and scatter on the GPU), 3-D chunks (one request per plane with
-this patch; a 3-D descriptor would make it one per chunk), and the remaining gap to contiguous (each chunk still
-bounces through the host chunk cache). Users: chunk along the slowest dimension only (full-width
+sub-4 KiB device read per row; read the chunk once and scatter on the GPU) and the remaining gap to contiguous (each chunk still
+bounces through the host chunk cache). 3-D: with the patch each chunk plane is one request; a 3-D descriptor would
+make it one per chunk. Users: chunk along the slowest dimension only (full-width
 chunks), or read to host and copy once. Applications that wrap the VFD for GPU reads should default to the host
 path for chunked layouts (Legate did the opposite; it is end of life).
 

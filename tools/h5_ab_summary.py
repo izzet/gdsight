@@ -26,9 +26,11 @@ for k in sorted(g, key=lambda k: (k[0], k[1], order.get(k[2], 9), vorder.get(k[3
         print(k, "all failed"); continue
     t = sorted(r["read_s"] for r in rs)
     med = statistics.median(t)
-    nbytes = rs[0]["shape"][0] * rs[0]["shape"][1] * 4
+    nbytes = 4
+    for d in rs[0]["shape"]:
+        nbytes *= d or 1
     ok = all(r["check"] for r in rs) and len(rs) == len(g[k])
-    ch = "x".join(map(str, rs[0]["chunk"])) if rs[0]["chunk"][0] else "contig"
+    ch = "x".join(str(c) for c in rs[0]["chunk"] if c) if rs[0]["chunk"][0] else "contig"
     if md:
         print(f"| {k[0]} | {k[1]} | {ch} | {k[2]} | {k[3]} | {len(rs)} | {t[0]:.3f} / {med:.3f} / {t[-1]:.3f} | "
               f"{nbytes / med / 1e9:.2f} | {'yes' if ok else 'NO'} |")
