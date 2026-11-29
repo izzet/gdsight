@@ -218,3 +218,49 @@ real, silent configuration defect (DeepSpeed never applies its own cuFile settin
 no performance cost was shown on this node. It belongs in the ledger as a low-impact defect, not a performance
 finding; on storage fast enough to make the bounce copy the limit, the outcome could differ (not tested).
 
+## E9 (09:20–10:00). Zarr v3 into GPU memory: zarr's GPU buffers, KvikIO GDSStore, scverse zarr-kvikio
+
+**Question.** Zarr is the other chunked-array format GPU users read (climate, imaging). Does any of its GPU read
+paths show an F5-like per-chunk or per-row cost on P2PDMA?
+
+**Setup.** `~/zarr-venv`: zarr 3.4.2, kvikio-cu12 26.10.0, zarr-kvikio 0.1.0 (scverse; nvCOMP 6.0), cupy 14.2,
+wheel cuFile 1.14.1.1. `workloads/survey/zarr_gpu_read.py` makes 1 GiB float32 16384² arrays with 256² chunks:
+plain (4,096 chunk files) or sharded 4096² (16 shard files), uncompressed or zstd level 1; reads the whole array
+(`z[:]`) with `host` (numpy), `zarrgpu` (`zarr.config.enable_gpu()`, LocalStore), `gdsstore`
+(`enable_gpu()` + `kvikio.zarr.GDSStore`), `zk` (`zarr_kvikio.enable()`); every element checked on the device.
+`workloads/survey/zarr_runs.sh`, cold page cache, 3 reps. Raw: `zarr/e9_zarr_warm.jsonl` (with a 64 MiB warm-up
+read first) and the node's `e9_zarr.jsonl` (without).
+
+| 1 GiB, median of 3, warm process, cold cache | host (numpy) | zarrgpu | GDSStore | zarr-kvikio |
+|---|---|---|---|---|
+| 256² chunks, uncompressed | 1.30 s | 2.14 s | 1.70 s | **1.02 s** |
+| 256² chunks, sharded 4096², uncompressed | 1.01 s | 1.35 s | 0.59 s | **0.54 s** |
+| 256² chunks, zstd | 2.03 s | 3.70 s | 3.28 s | **1.08 s** |
+| 256² chunks, sharded, zstd | 1.69 s | 2.65 s | 2.43 s | **0.52 s** |
+
+**A false lead, recorded.** Without a warm-up, zarr-kvikio looked 1.9× slower than GDSStore on the sharded
+uncompressed array (1.28 vs 0.67 s). GDSight traces of both (`zarr/e9_trace_s4096_none_{zk,gdsstore}.pfw.gz`):
+identical I/O (256 `cuFileRead`s of 4 MiB, each four 1 MiB P2PDMA `pread64`s), zarr-kvikio's 8-wide and done in
+0.56 s vs GDSStore's serial 0.66 s; the difference was one 0.75 s `cuFileHandleRegister` (cuFile driver
+initialization) that zarr-kvikio pays inside its first GPU read and GDSStore when the store is opened. A 1-element
+warm-up did not move it (zarr-kvikio reads requests below `kvikio.min_bytes` on the CPU, without cuFile); a 64 MiB
+one did. Also seen: one 216 ms window mid-read in zarr-kvikio with the drive idle and no syscalls of note (GPU-side
+copy or Python between two fetch batches; not visible to GDSight).
+
+**Result.** No F5-like defect: Zarr's GPU paths read whole chunks (or shard ranges) and scatter on the GPU.
+zarr-kvikio is the fastest GPU path in every layout (sharded: ~2.0 GB/s, ~65% of the drive) and 2× faster than the
+host path; KvikIO's own GDSStore is slower than reading to host for unsharded and compressed arrays (per-chunk
+serial reads, CPU decode). Confirmation (C11); the one-time cuFile open is E10.
+
+## E10 (09:55). cuFile driver open: 0.65 s on P2PDMA vs 0.40 s on nvidia-fs
+
+**Setup.** `workloads/survey/cufile_open_time.c` (CUDA context first, then time `cuFileDriverOpen` and the first
+`cuFileHandleRegister`), 3 runs per transport; `strace -f -c` of one run each. Raw: `zarr/e10_*`.
+
+**Result.** `cuFileDriverOpen` 0.647–0.661 s with P2PDMA, 0.403–0.407 s with nvidia-fs (first handle 10 ms either
+way). The P2PDMA open makes 1,590 `ioctl`s (0.94 s summed over threads) vs 1,037 (0.72 s) and 295 vs 221 `mmap`s,
+consistent with cuFile mapping its bounce-buffer pool through the UVM P2P path (the per-page mapping of F2, at
+open). Libraries that open cuFile lazily (zarr-kvikio on the first large GPU read, the HDF5 GDS VFD at
+`H5Fcreate`/`H5Fopen`, E6) put this on the first operation. Not tested with the batched UVM module (swapping it
+needs the user's approval again). Observation O5.
+

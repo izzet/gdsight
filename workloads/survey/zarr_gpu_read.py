@@ -10,7 +10,7 @@ host and copies each chunk to the GPU); gdsstore = enable_gpu() with kvikio.zarr
 chunk into device memory); zk = zarr_kvikio.enable() (scverse zarr-kvikio codec pipeline: contiguous reads into
 device memory, nvCOMP decode).
 """
-import argparse, json, os, sys, time
+import argparse, json, os, subprocess, sys, time
 import numpy as np
 
 
@@ -63,6 +63,13 @@ def read(a):
         from kvikio.zarr import GDSStore
         store = GDSStore(root=a.path)
     z = zarr.open_array(store=store, mode="r")
+    t_warm = None
+    if a.warmup:  # read one chunk first so one-time setup (cuFile driver open, KvikIO handles) is not timed
+        tw = time.perf_counter(); w = min(z.shape[0], 4096); _ = z[:w, :w]  # above zarr-kvikio min_bytes
+        if a.mode != "host":
+            cp.cuda.runtime.deviceSynchronize()
+        t_warm = round(time.perf_counter() - tw, 3)
+        subprocess.run(["sudo", "tee", "/proc/sys/vm/drop_caches"], input=b"3", stdout=subprocess.DEVNULL, check=True)
     t0 = time.perf_counter()
     out = z[:]
     if a.mode != "host":
@@ -72,7 +79,7 @@ def read(a):
     bad = check_values(out, z.shape[0]) if a.check else None
     print(json.dumps(dict(workload="zarr_gpu_read", path=os.path.basename(a.path), mode=a.mode, result=kind,
                           shape=list(z.shape), chunks=list(z.chunks), shards=list(z.shards) if z.shards else None,
-                          nbytes=int(out.nbytes), read_s=round(dt, 3), GB_s=round(out.nbytes / dt / 1e9, 3),
+                          nbytes=int(out.nbytes), warmup_s=t_warm, read_s=round(dt, 3), GB_s=round(out.nbytes / dt / 1e9, 3),
                           bad=bad)), flush=True)
 
 
@@ -85,6 +92,7 @@ def main():
     r = sp.add_parser("read"); r.add_argument("path")
     r.add_argument("--mode", default="host", choices=["host", "zarrgpu", "gdsstore", "zk"])
     r.add_argument("--check", action="store_true")
+    r.add_argument("--warmup", action="store_true")
     a = ap.parse_args()
     make(a) if a.cmd == "make" else read(a)
 

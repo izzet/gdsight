@@ -754,3 +754,35 @@ moves 15.0 GiB in and 8.0 GiB out in 17.5 s, 14.1 s at the drive's rates.
 carry, so GDS is worth ~5% per step and costs 2.5 s and 0.8 GiB of GPU memory up front. Checks: true ✓; novel: no
 (DeepSpeed's own DeepNVMe material reports GDS gains for tensor I/O, not for this path; nothing new beyond the
 numbers); needs GDSight ✓ for the split between cuFile and non-cuFile I/O. Value for the pitch: low, as coverage.
+
+---
+
+## C11 (confirmation). Zarr v3 into GPU memory: no F5-like scatter; scverse zarr-kvikio is the fastest path, KvikIO's GDSStore is often slower than reading to host
+
+**Setting.** zarr 3.4.2, kvikio-cu12 26.10.0, zarr-kvikio 0.1.0, 1 GiB float32 arrays with 256² chunks (plain or
+sharded 4096², uncompressed or zstd), whole-array reads, every element verified (`EXPERIMENTS.md` E9).
+
+| 1 GiB, median of 3 | host | zarr GPU buffers | KvikIO GDSStore | zarr-kvikio |
+|---|---|---|---|---|
+| plain, uncompressed | 1.30 s | 2.14 s | 1.70 s | 1.02 s |
+| sharded, uncompressed | 1.01 s | 1.35 s | 0.59 s | 0.54 s |
+| plain, zstd | 2.03 s | 3.70 s | 3.28 s | 1.08 s |
+| sharded, zstd | 1.69 s | 2.65 s | 2.43 s | 0.52 s |
+
+**What GDSight shows.** Sharded reads by both KvikIO paths are 4 MiB `cuFileRead`s split into 1 MiB P2PDMA reads;
+GDSStore issues them one at a time (0.66 s span), zarr-kvikio 8-wide (0.56 s). An apparent 1.9x zarr-kvikio
+slowdown in the first runs was the one-time cuFile driver open inside its first GPU read (O5), which GDSight put on
+a single 0.75 s `cuFileHandleRegister`.
+
+**Checks.** True ✓. Novel: no defect; the numbers for zarr-kvikio 0.1.0 on P2PDMA are new but not a finding.
+Needs GDSight ✓ for ruling out the false lead. Value: coverage, and a contrast for F5 (Zarr scatters on the GPU,
+HDF5's GDS VFD on the host, one row per call).
+
+---
+
+## O5 (observation). Opening cuFile costs 0.65 s on P2PDMA vs 0.40 s on nvidia-fs, and lazy openers pay it on the first read
+
+`cuFileDriverOpen` after CUDA init: 0.647–0.661 s (P2PDMA) vs 0.403–0.407 s (nvidia-fs), 3 runs each; the P2PDMA
+open makes ~550 more `ioctl`s and ~75 more `mmap`s (bounce-buffer setup through the UVM P2P path, cf. F2).
+zarr-kvikio opens cuFile on the first large GPU read and the HDF5 GDS VFD at file open/create, so short jobs and
+first-request latency carry it (`EXPERIMENTS.md` E9, E10). Not tested with the batched UVM module.
