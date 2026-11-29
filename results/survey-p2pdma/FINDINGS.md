@@ -591,7 +591,7 @@ carry 04:31:03 UTC and the PID of the SGLang GDS_MT run of C8, 26 minutes before
 
 ---
 
-## F5 (candidate, strong; fix prototyped). Reading a 2-D chunked HDF5 dataset into GPU memory through the GDS VFD moves it one chunk row at a time: 15x slower than reading to host memory, 9x worse again with the chunk cache off; a strided copy request makes it 29x faster
+## F5 (candidate, strong; fixes prototyped). Reading a 2-D chunked HDF5 dataset into GPU memory through the GDS VFD moves it one chunk row at a time: 15x slower than reading to host memory, 9x worse again with the chunk cache off; a strided copy request makes it 29x faster
 
 **Stack.** The finding is in HDF5 plus the GDS VFD and holds on the current, maintained versions: HDF5 2.3.0
 (released 2026-11-25) with hpc-io `vfd-gds` 1.0.3 (released 2026-04-03), and on HDF5 1.14.5. It was first seen in
@@ -705,8 +705,10 @@ memory takes 4.40 s stock and 0.29 s patched (1024 x 1024: 1.12 → 0.19 s). **3
 memory: 1.0 s). **The cache-off path has a VFD-only fix** (E16): HDF5 2.x hands a driver that implements
 `read_selection` one (file, memory) selection pair per chunk; implemented in vfd-gds (one `cuFileRead` per chunk into
 a registered device scratch buffer, then `cudaMemcpy2D` device-to-device), a 4 GiB 256 x 256-chunked read with the
-cache off goes from 514 s to 5.2 s (1024 x 1024: 132 → 2.4 s) on stock HDF5 2.3.0. The VFD pointer fix alone does nothing for GPU
-destinations and most of the work for host destinations (18.8 → 5.0 s). Still open: overlapping the chunk reads of the cache-off fix (they are serial at queue depth 1) and the remaining gap to contiguous (each chunk still
+cache off goes from 514 s to 5.2 s (1024 x 1024: 132 → 2.4 s) on stock HDF5 2.3.0, and to **1.54 s** with the
+chunk reads run on 8 threads (E17; 1024 x 1024: 1.39 s; 3-D (8, 128, 128): 251 → 0.41 s), at the drive's rate, as fast
+as a contiguous read and 2–2.8x faster than the default driver reading into host memory. The VFD pointer fix alone does nothing for GPU
+destinations and most of the work for host destinations (18.8 → 5.0 s). Still open (default-cache path only): the remaining gap to contiguous (each chunk still
 bounces through the host chunk cache). 3-D: with the patch each chunk plane is one request; a 3-D descriptor would
 make it one per chunk. Users: chunk along the slowest dimension only (full-width
 chunks), or read to host and copy once. Applications that wrap the VFD for GPU reads should default to the host

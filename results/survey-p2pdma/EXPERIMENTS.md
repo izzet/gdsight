@@ -425,3 +425,37 @@ concurrently would be the next step). The two prototypes cover the two paths: E3
 E16 (VFD only) for the cache off. Combined with an application or default setting of `rdcc_nbytes = 0` for GPU
 reads, E16 alone fixes F5 without any HDF5 change.
 
+## E17. The VFD-only fix with concurrent chunk reads
+
+**Change** (local; `workloads/survey/patch_vfd_read_selection_mt.py`, diff `workloads/survey/patches/vfd-gds-1.0.3-selmt.diff`,
+301 added lines in all): E16's `read_selection`, restructured. The main thread plans every selection of the call
+(HDF5 passes all chunks of an `H5Dread` at once; dataspace calls stay on the main thread), then
+`H5FD_GDS_SEL_THREADS` workers (default 8) run the plans: direct `cuFileRead`, or `cuFileRead` into a per-worker
+registered scratch buffer plus its `cudaMemcpy2D` runs. Variant `selmt`, stock HDF5 2.3.0.
+
+**Thread sweep** (4 GiB, 256² chunks, cache off, one run each): 1 thread 5.11 s, 4 → 1.79 s, 8 → 1.54 s, 16 → 1.54 s.
+
+**Runs.** 3 reps, cold cache, every element verified, 110 runs, 0 failures; 3-D stock with the cache off one run
+each. Raw `legate/e17_h5_selmt_{cache0,cachedef,3d}.jsonl`.
+
+| into GPU memory, chunk cache off (median of 3) | stock | `selmt` | default driver → host |
+|---|---|---|---|
+| 4 GiB, 256² chunks | 514.2 s | **1.54 s** | 3.89 s |
+| 4 GiB, 1024² chunks | 132.1 s | **1.39 s** | 3.83 s |
+| 4 GiB, 16 × 32768 (full width) | 2.49 s | **1.38 s** | 3.42 s |
+| 4 GiB, contiguous | 1.36 s | 1.36 s | 3.35 s |
+| 1 GiB, (1, 256, 256) | 130.1 s | **0.39 s** | 0.95 s (E11) |
+| 1 GiB, (8, 128, 128) | 251.1 s | **0.41 s** | 1.03 s (E11) |
+| 1 GiB, (1, 2048, 2048) | 0.40 s (E11) | 0.35 s | 0.85 s (E11) |
+| 256 MiB, 256² chunks | 32.6 s | **0.10 s** | 0.24 s |
+
+With the default cache, `selmt` equals stock for GPU destinations (cached path; needs E3's HDF5 change) and gets the
+pointer fix for host destinations; host destinations with the cache off keep the per-sequence fallback (9.6 s for
+4 GiB 256², vs 10.7 s stock).
+
+**Result.** On stock HDF5 2.3.0, chunk cache off plus a ~300-line VFD change reads every chunked layout tested into
+GPU memory at 2.6–3.1 GB/s, i.e. at or near this drive's rate and as fast as a contiguous read, 2–2.8× faster than
+the default driver reading into host memory, and 55–617× faster than the same read today. This makes F5's fix
+complete for GPU reads without an HDF5 change; the E3 HDF5-side request remains the fix for the default-cache path
+and for writes.
+
