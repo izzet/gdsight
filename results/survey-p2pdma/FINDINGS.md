@@ -479,3 +479,51 @@ PCIe link can absorb through DRAM, which this node cannot test.
 **Checks.** True ✓ (3–4 runs per arm, two traces). Novel: no (the trade-off is GDS's documented rationale).
 Useful as a measured comparison point for the pitch. Not tested: the run-to-run split of the 4 GB arm (2.2 vs
 3.1–3.7 s; the traced 3.69 s run still had round-1 writes in flight during round 2, which suggests store timing).
+
+---
+
+## C8 (observations). SGLang HiCache with NIXL's GDS plugins: no GPU-direct transfer, page-cache reads, and an unexplained stall
+
+**Setting.** SGLang 0.5.10.post1 (the newest release built for CUDA 12; 0.5.11+ need CUDA 13), NIXL cu12, HiCache
+with a 4 GB host tier (L2), `page_first` layout, write-through, and the NIXL L3 storage tier on the NVMe
+(`SGLANG_HICACHE_NIXL_BACKEND_PLUGIN` = POSIX, GDS_MT or GDS; `workloads/survey/sgl_kv.py`). GPU memory is capped
+(`mem_fraction_static` 0.45) so that L1 + L2 cannot hold the 6.9 GB of KV. All runs: `sglang/sgl_runs.jsonl`.
+
+| 16 x 8,000 tokens, P2PDMA | round 1 | round 2 |
+|---|---|---|
+| plain SGLang (radix cache in GPU only) | 8.56 s | 8.43 s |
+| HiCache, L1 + L2 only | 13.98 s | 11.49 s |
+| HiCache + NIXL L3, any plugin (POSIX, GDS_MT, GDS; 8 runs) | 13.67–13.96 s | 10.77–10.85 s |
+| same, round 2 sent one prompt at a time (all 126,976 tokens from L3) | 13.0–13.96 s | 2.2–35.9 s |
+
+(One 58.8 s round 1 was the first run in a fresh venv, which includes one-time kernel compilation; it did not
+repeat in three POSIX reruns.)
+
+**What GDSight shows** (wheel-libcufile tracer pointed at SGLang's copy, per O4; `tools/trace_summary.py`,
+`tools/read_gaps.py`, `tools/hicache_pause.py`):
+- **No GPU-direct transfer with the GDS plugins.** HiCache registers only its host pool (`"DRAM"`), and every
+  `cuFileWrite`/`cuFileRead` (1.75 MiB, half a 64-token page) contains one `pwrite`/`pread` of the same size from or
+  into host memory. SGLang's NIXL README describes GDS as "direct data movement between storage and GPU memory,
+  bypassing CPU memory copies"; in HiCache it is POSIX I/O on host buffers with extra per-transfer registration
+  (one `cuFileHandleRegister` and one `cuFileBufRegister` per file, ~7,800 each, ~0.3 s in all).
+- **Round-2 "storage" reads come from the page cache.** The plugins open the page files without `O_DIRECT`: all
+  4,000 round-2 reads (6.84 GiB) finish within a 2.0 s span with no NVMe read commands; the kernel writes the
+  dirty pages back in a 3.4 GB burst. On a host with enough DRAM, a local-disk L3 measured this way is a DRAM
+  measurement. With the cache dropped between rounds, round 2 took 8.1–15.5 s for both GDS_MT and POSIX.
+- **With all 16 prompts queued, only one is reused** (SGLang's own `#cached-token` agrees: 7,936 of 126,976): L3
+  data is staged through the 4 GB L2, which cannot hold the queue's prefetches. A policy limit, as in C7 at 1 GB.
+- **An intermittent stall before round 2's first L3 read.** Each prompt's write-through goes out as one burst of
+  250 writes (~48 ms) every ~0.74 s while round 1 runs; in the slow runs the last prompt's burst comes 4.3–9.2 s
+  late, and round 2's reads start only with it (three traced runs: round 2 = 3.7 s + the pause). During the pause no
+  cuFile call is in flight and the drive only writes back earlier pages. py-spy during a stall showed the scheduler
+  polling `HiRadixCache.loading_check` and the prefetch thread opening page files one by one, but the stall
+  stopped reproducing (0 of 7 runs after 04:22 UTC, cold or warm cache, round 2 = 2.2–2.9 s) before a GIL profile
+  of a slow run was taken. Cause open; not storage.
+
+**Checks.** The first two points: true ✓ (traces, NVMe commands, code); needs GDSight for the per-op view ✓
+(the second could also be seen with `iostat`). Novel: mostly ✗ or outdated. SGLang's NIXL roadmap (#26693) lists a
+backend refactor with `O_DIRECT` as done, and #45563 (Oct 2026) says the POSIX plugin now defaults to `O_DIRECT`,
+so the page-cache point applies to 0.5.10, the newest release this CUDA 12 node can run; RFC #32841 documents that
+the backend polls each transfer to completion with one transfer in flight per direction. The host-memory-only GDS
+path and the README wording were not found in issues. The plugin comparison: no difference beyond run-to-run noise.
+The stall: not established. Value for the pitch: low.

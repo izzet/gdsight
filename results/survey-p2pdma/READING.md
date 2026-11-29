@@ -48,4 +48,6 @@ is reported but not explained, and that GDSight can trace on one A100 and one NV
    fixes it. After the F4 fix, LMCache's GDS round 2 is drive-bound (reads ~2.0 GiB/s; two prompts not yet stored).
 3b. Done (FINDINGS C7): vLLM's native filesystem tier against LMCache's GDS tier: same per-byte rate; the
    CPU-staged path needs a DRAM tier sized to the work in flight.
-4. **SGLang HiCache with the NIXL GDS backend**, if time allows.
+4. ~~SGLang HiCache with the NIXL GDS backend~~ Done (FINDINGS C8): only SGLang 0.5.10 runs on CUDA 12; its GDS
+   plugins work on host memory (no GPU-direct path), its file plugins read back from the page cache (fixed upstream
+   with `O_DIRECT`), and an intermittent pre-round-2 stall is not storage and stopped reproducing.
