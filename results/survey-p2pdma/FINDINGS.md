@@ -823,3 +823,17 @@ The transport penalty on P2PDMA is 0.5 s for the first and 2.5 s for the second.
 (InstantTensor's source ranks CUFILE last, citing initialization overhead; here it is first by 1.3–1.5 s). Needs
 GDSight ✓ for the registration and read pattern that explains it. Value for the pitch: medium, as evidence that
 F2's cost is avoidable by design and that the right default depends on the transport.
+
+---
+
+## O6 (observation). DeepSpeed FastPersist's GDS mode on stock PyTorch moves a GPU checkpoint GPU → host → GPU before writing it, and is 16% slower than its aio mode
+
+DeepSpeed 0.20.2 `FastFileWriter` (the FastPersist checkpoint writer; the engine's fast checkpoint engine calls
+`torch.save(state_dict, writer)`), 4 GiB GPU state dict, 4 reps, all verified (`EXPERIMENTS.md` E15): `torch.save`
++ fsync 9.40–9.50 s, FastPersist aio 5.09–5.26 s, FastPersist GDS 5.92–5.98 s. Stock `torch.save` copies CUDA
+storages to host and passes bytes to `writer.write`; the writer's direct `save_torch_storage_object_list` is never
+called. GDSight with the new CUDA-runtime probes shows the extra 1 GiB of H2D copies per GiB saved in GDS mode,
+refilling the GPU I/O buffer before the `cuFileWrite`s. Checks: true ✓ (4 reps, traces); novel: not found in
+DeepSpeed's docs or issues (not searched exhaustively); needs GDSight ✓ (the copy round trip is invisible to
+cuFile counters and to the writer's own statistics). Value for the pitch: low–medium (a GDS mode that pays to use
+GDS); fix direction: hand GPU storages to the writer without the host round trip, or default to aio for GPU state.

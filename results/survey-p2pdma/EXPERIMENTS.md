@@ -356,3 +356,34 @@ where they land, and the per-row copies that dominate.
   #1431 involves `vm_insert_page` but is a context-init OOM on sysmem, unrelated.
 - F6 (DeepSpeed): present in v0.20.2 and master; no issue (E4).
 
+## E15. DeepSpeed FastPersist checkpoint writes: torch.save vs FastFileWriter aio vs GDS
+
+**Question.** DeepSpeed's second GDS user is the FastPersist checkpoint writer (`deepspeed.io.FastFileWriter`,
+`checkpoint.writer.type = FAST` with `aio.use_gds`): `torch.save(state_dict, writer)`; in GDS mode its double I/O
+buffer is a pinned GPU tensor. Stock PyTorch 2.11's `torch.save` never calls the writer's direct
+`save_torch_storage_object_list` (no reference in `torch/serialization.py`); it copies each CUDA storage to host and
+calls `writer.write(bytes)`. What does that cost?
+
+**Setup.** `workloads/survey/ds_fastpersist.py`: 4 GiB GPU state dict (64 bf16 tensors), 1 GiB I/O buffer, 1 MiB
+blocks, QD 32, 8 threads; plain `torch.save` + `fsync`, FastPersist aio, FastPersist GDS; 4 reps, cold cache; every
+save reloaded to GPU and compared exactly. Traces of 1 GiB saves with the wheel CUDA-runtime tracer
+(`~/dc-prefix-wheelcudart`, links pointed at ds-venv's libcudart and libcufile for the runs, restored after).
+Raw `deepspeed/e15_fastpersist.jsonl`, `deepspeed/e15_trace_{gds,aio}.pfw.gz`.
+
+| 4 GiB GPU state dict, P2PDMA | save (4 reps) | FastPersist's own write time |
+|---|---|---|
+| `torch.save` + fsync | 9.40–9.50 s | |
+| FastPersist aio (pinned host buffer) | **5.09–5.26 s** | 0.70–0.78 s |
+| FastPersist GDS (pinned GPU buffer) | 5.92–5.98 s | 1.83–1.84 s |
+
+(A first smoke run had one aio save at 19.4 s while a tracer build ran on other cores; not repeated in 4 reps.)
+
+**What GDSight shows** (1 GiB): both modes have one 1 GiB D2H `cudaMemcpyAsync` set (`torch.save` copying storages
+to host) and one 1 GiB H2D set from the verification reload; GDS mode adds 116 more H2D copies, 1 GiB, refilling the
+GPU I/O buffer before three 1 GiB `cuFileWrite`s (P2PDMA writes from the pinned buffer). The checkpoint goes
+GPU → host → GPU → NVMe.
+
+**Result.** FastPersist is 1.8× faster than `torch.save` + fsync in both modes, but on stock PyTorch its GDS mode is
+16% slower than its aio mode, because the data crosses PCIe twice before GDS writes it. Observation O6. Whether the
+DeepSpeed engine's own checkpoint path differs (it calls the same `torch.save`) was read in code, not run.
+
