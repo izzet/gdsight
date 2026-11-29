@@ -165,13 +165,18 @@ with the model.
 **Not tested.** More than one GPU, faster storage (where the same registration is a larger share of the
 load), IOMMU on, a driver newer than 570.211.01 (vLLM 0.34 needs CUDA 13 and a newer driver).
 
+**On the current stack** (`EXPERIMENTS.md` E21): F2 is unchanged on driver 615.71.09. Registering 4 GiB takes
+0.741–0.744 s on P2PDMA against 0.027 s on nvidia-fs. vLLM 7B loads in 7.97–8.02 s as shipped, 5.60–5.62 s with
+registration off, and 5.43 s on nvidia-fs. The 615 source still maps one page per `vm_insert_page` call
+(`nvidia-uvm/uvm_va_range_device_p2p.c:601`).
+
 **Data.** `fastsafetensors/`, `vllm/`, `registration/`.
 
 ## F3 (GDSight limitation). Uprobe tracing inflates the cost of a P2PDMA registration about tenfold on this kernel
 
 While a registration holds `mmap_lock` for write (F2), every uprobe hit in the process waits for it: on
 kernel 6.8 the uprobe handler takes `mmap_lock` for read to find the probed code (`find_active_uprobe`;
-lock-free lookup came in later kernels). GDSight's cuFile plugin probes `cuFileRead` and libc `pread`, so in a
+see below for newer kernels). GDSight's cuFile plugin probes `cuFileRead` and libc `pread`, so in a
 traced run every reader stalls until the registration ends.
 
 | KvikIO reader (4 threads) while another thread registers 4 GiB, 3 reps | reader during registration | otherwise |
@@ -184,8 +189,16 @@ Off-CPU stacks of the traced run during registration: 5.4 s (thread time) in `rw
 (`registration/regstall_traced_offcpu.txt`); untraced, waits on `mmap_lock` total 2.5 ms
 (`registration/fst_offcpu.txt`). The traced vLLM load took 9.25 s against 7.9–8.2 s untraced with
 registration, and 5.67 s against 5.6 s without. So GDSight's timelines overstate how much reads slow during
-a P2PDMA registration on kernels without lock-free uprobe lookup; the registration windows themselves, and
+a P2PDMA registration; the registration windows themselves, and
 the shards they block, are right. Tracers built on uprobes (bpftrace included) share this.
+
+**Newer kernels do not remove it** (checked 2026-11-29 against Linux master, `kernel/events/uprobes.c` and
+`include/linux/mmap_lock.h`). The speculative lockless uprobe lookup added upstream in late 2024
+(`find_active_uprobe_speculative`) gives up when `mmap_lock` is write-locked: `mmap_lock_speculate_try_begin` says
+"don't bother with the speculative path if mmap_lock is already write-locked and take the slow path, which takes
+the lock". A P2PDMA registration holds it for write for the whole mapping loop (F2), so every probe hit still waits.
+An earlier version of this card said lock-free lookup in later kernels fixes this; that was wrong. Not measured on a
+newer kernel. No change has been made to GDSight for this yet.
 
 ## C1 (confirmation). PyTorch `GdsFile` on a safetensors checkpoint: healthy unregistered; registering per tensor costs what the docs warn
 
@@ -286,7 +299,7 @@ The CUFILE_STATS_LEVEL variable the blog uses is not read by cuFile 1.13 (only `
 `cufile.json`). GDSight and runtime-check observe from outside the process, so none of the four applies to
 them. Data: `cufile-stats/`.
 
-## F4 (candidate, strong). cuFile's stream "async" API blocks until the I/O is done unless all four stream flags are set; LMCache's GDS KV tier runs slower than recomputing because of it
+## F4 (candidate, strong; partly fixed in cuFile 1.20, unannounced). cuFile's stream "async" API blocks until the I/O is done unless all four stream flags are set; LMCache's GDS KV tier runs slower than recomputing because of it
 
 **Setting.** KV-cache offload to local SSD is the main storage use NVIDIA describes for inference (Dynamo
 KVBM, LMCache, BlueField-4 CMX). LMCache 0.5.8 (built from source for CUDA 12, PyTorch 2.13+cu129) runs as an
@@ -352,6 +365,25 @@ the I/O before returning; with `0xF` it returns in ~2 ms and reads also run 1.7x
 
 **Fix.** In LMCache: register streams with `0xF` when inputs are 4 KiB aligned (they are). In cuFile:
 make `0x7` (or unregistered) submissions asynchronous as documented, or document that they block.
+
+**On the current stack (2026-11-29, `EXPERIMENTS.md` E19–E22).** Driver 615.71.09 changes nothing: with cuFile
+1.13, LMCache as shipped again takes 13.4–14.2 s in round 2 against 5.0 s with `0xF`. cuFile 1.15, 1.17 and 1.19 behave
+like 1.13. cuFile **1.20** (GDS 1.20, CUDA 13.5, released Nov 17, 2026) changes it, and its release notes don't say so:
+- with `0x7`, reads now return early, as with `0xF`;
+- writes with `0x7` still run inside the call for about half of their time;
+- LMCache as shipped takes 5.5 s in round 2 (`0xF`: 5.0 s).
+
+GDSight on driver 615 traced cuFile 1.20 without a rebuild and shows the remaining part directly: with `0x7`, 430 of
+432 NVMe write commands are issued while `cuFileWriteAsync` is still running.
+
+What this means for the finding:
+- every deployment on cuFile ≤ 1.19 (all CUDA 12.x and 13.0–13.4 installs, and the PyTorch cu12 wheel's 1.14) still
+  has the full cost;
+- on 1.20 the write side remains;
+- `0xF` is still the fix in LMCache.
+
+Novelty now: the blocking and the flag dependence are undocumented in every version, and the 1.20 change is
+undocumented too.
 
 **Repetitions and a larger model** (untraced, `workloads/survey/lmc_runs.sh`, `lmcache/f4_7b.jsonl`,
 `lmcache/f4_14b.jsonl`; flags switched in the installed LMCache file and restored to `0x7` after):
@@ -451,6 +483,10 @@ system calls. Impact: one-time, ~60 ms per process at batch 128, small for a lon
 groups ops by `corr_id` and links a mapping without one to the NVMe command it follows (~5 µs later) on the
 same thread; before, 614 of 640 direct batch entries were reported as host-staged. Re-run on `kvikio_reg`:
 same result as recorded.
+
+**On the current stack** (`EXPERIMENTS.md` E21, one run each): the first-use penalty shrinks from cuFile 1.17
+(batch of 128 read: first 10.9 ms against 7.2 ms steady) and is gone in 1.20 (7.6 / 7.3 ms). In 1.15.1 it is larger
+(69.7 ms). Steady-state batch-128 reads look ~20% slower from 1.17 on (7.2–7.3 against 6.0 ms; not confirmed).
 
 ---
 
@@ -807,6 +843,10 @@ HDF5's GDS VFD on the host, one row per call).
 open makes ~550 more `ioctl`s and ~75 more `mmap`s (bounce-buffer setup through the UVM P2P path, cf. F2).
 zarr-kvikio opens cuFile on the first large GPU read and the HDF5 GDS VFD at file open/create, so short jobs and
 first-request latency carry it (`EXPERIMENTS.md` E9, E10). Not tested with the batched UVM module.
+
+**On the current stack** (E21): driver 615 with cuFile 1.13 gives the same times (P2PDMA 0.63–0.64 s, nvidia-fs
+0.36–0.40 s). cuFile 1.20 opens faster on both transports (P2PDMA 0.28–0.32 s, nvidia-fs 0.04 s); P2PDMA still costs
+~0.25 s more.
 
 ---
 

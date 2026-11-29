@@ -68,5 +68,6 @@ def run(fn):
 w = run(libcufile.cuFileWriteAsync)
 os.posix_fadvise(fd, 0, 0, os.POSIX_FADV_DONTNEED)
 rd = run(libcufile.cuFileReadAsync)
-print(json.dumps(dict(chunks=a.chunks, chunk_mib=a.chunk_mib, flags=hex(a.flags) if a.flags >= 0 else "unregistered",
+_v = ctypes.c_int(); libcufile.cuFileGetVersion(ctypes.byref(_v))
+print(json.dumps(dict(cufile_version=_v.value, chunks=a.chunks, chunk_mib=a.chunk_mib, flags=hex(a.flags) if a.flags >= 0 else "unregistered",
                       write=w, read=rd)))

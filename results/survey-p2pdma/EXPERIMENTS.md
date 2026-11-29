@@ -2,7 +2,7 @@
 
 One entry per experiment, in the order run (exact times: file timestamps of the raw data on the node, UTC):
 question, setup, command, raw-data path, result, and what it means for
-`FINDINGS.md`. Times are UTC. Node: liqid07 (A100-PCIE-40GB, PM983 on `/mnt/nvme1`, driver 570.211.01, CUDA 12.8,
+`FINDINGS.md`. Times are UTC. Node: liqid07 (A100-PCIE-40GB, PM983 on `/mnt/nvme1`, driver 570.211.01 through E18 and 615.71.09 from E19, CUDA 12.8,
 cuFile 1.13.1, PCI P2PDMA transport, stock `nvidia_uvm`). Nothing here has been sent upstream; patches live only
 in this repository and on the node.
 
@@ -31,8 +31,12 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E16 | VFD-only `read_selection` (cache off) | 4 GiB 256² 514 → 5.2 s on stock HDF5 | F5 |
 | E17 | ... with concurrent chunk reads | 514 → 1.54 s; every layout at drive rate, 2–2.8× faster than host path | F5 |
 | E18 | VFD-only `write_selection` (cache off) | 256 MiB write 16.2 → 0.60 s; not faster than buffered host writes | F5 |
+| E19 | F4 on driver 615 and cuFile 1.15–1.20 (microbenchmark) | unchanged through 1.19; 1.20 makes `0x7` reads return early, writes still block | F4 |
+| E20 | F4 end to end (LMCache) on driver 615 | cuFile 1.13: 13.4–14.2 s (unchanged); 1.20: 5.5 s (`0xF`: 5.0 s) | F4 |
+| E21 | F2, C6, O5 on driver 615 / cuFile 1.20 | F2 unchanged (4 GiB 0.74 s; vLLM 8.0 s); C6 penalty gone from 1.17; O5 gap remains | F2, C6, O5 |
+| E22 | GDSight on driver 615 + cuFile 1.20 | works without a rebuild; shows `0x7` writes still issued inside the call | F4 |
 
-Node state after the session: GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
+Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
 cudart tracer prefixes). New on the node: `libaio-dev`, venvs `~/ds-venv`, `~/zarr-venv`, `~/ds-fix` (patched
 DeepSpeed copy), `instanttensor` in `~/vllm-venv`, HDF5/VFD variants `~/hdf5-2.3-m2d`, `~/vfd-gds-{m2d,ptr,sel,selmt,selw}`,
@@ -511,3 +515,142 @@ contiguous datasets (0.29 vs 0.29 s): no regression.
 for writes on this drive: the default driver's `H5Dwrite` lands in the page cache (0.1 s, 0.48 s with fsync), while
 the GDS writes run at ~0.45 GB/s O_DIRECT, and creating a file through the GDS VFD costs ~0.9 s of cuFile open (O5).
 
+
+## Driver upgrade (2026-11-29, user-approved; MorphLLM parked)
+
+From E19 on, the node runs **driver 615.71.09** (open kernel modules, Ubuntu `nvidia-driver-615-open`, DKMS for
+6.8.0-1051-nvidia) and **nvidia-fs 2.31.5**. Both were loaded by a module reload without a reboot (GPU idle, no
+processes). Installed alongside, with nothing removed:
+- cuFile **1.20.0.107** (`libcufile-13-5`, `libcufile-dev-13-5`, `gds-tools-13-5`, `cuda-nvcc-13-5`, `cuda-cudart-dev-13-5`);
+- for bisecting, `libcufile-13-0` (1.15.1), `-13-2` (1.17.1) and `-13-4` (1.19.1).
+
+The install hit one file conflict (`libnvidia-gl-615` vs `libnvidia-egl-xcb1`/`-xlib1`, over two EGL platform JSON
+files that this headless node doesn't use). It finished with `--force-overwrite`.
+
+The CUDA 13.5 packages switched the `cuda` and `cufile.json` alternatives to 13.5. I set both back by hand
+(`/usr/local/cuda` → 12.8, `/etc/cufile.json` → the 12.8 P2PDMA config), so every earlier script and venv runs
+unchanged. cuFile 1.20 runs use `~/driver-upgrade/cufile-1.20-p2pdma.json` (the 13.5 template with
+`properties.use_pci_p2pdma` and `block.nvme.use_pci_p2pdma` set to true) and
+`LD_LIBRARY_PATH=/usr/local/cuda-13.5/targets/x86_64-linux/lib`. The driver reports CUDA UMD 13.4.
+
+The pre-upgrade package list, DKMS and module state, and the install logs are in `driver615/upgrade_state.tgz`.
+Rollback: `apt install nvidia-driver-570-open=570.211.01-0ubuntu1` (CUDA repo) and `nvidia-fs=2.28.4-1`.
+
+**Transport check for cuFile 1.20.** With the P2PDMA config, cuFile 1.20 no longer sets `CU_FILE_NVME_P2P_SUPPORTED`
+in the `cuFileDriverGetProperties` `dstatusflags` (`cufile_env_probe`: `p2pdma_bit` is 0, against 1 for 1.13). It
+does use P2PDMA:
+- its log says "cuFile enabled with P2PDMA mode";
+- strace shows the data read as `O_DIRECT` `pread64`s on the data file (the P2PDMA pattern), with no data `ioctl`s to
+  `/dev/nvidia-fs*` (`driver615/e21_transport_strace.txt`).
+
+A tool that tells the transports apart by that bit would report a 1.20 P2PDMA process as not using P2PDMA.
+
+## E19. F4's microbenchmark on driver 615, cuFile 1.13 → 1.20
+
+**Setup.** `workloads/survey/drv_stream_runs.sh` runs `stream_async_bench.py`: 64 × 14 MiB `cuFileWriteAsync`, then
+`cuFileReadAsync`, on one registered stream, through the same Python bindings LMCache uses. The script now records
+`cuFileGetVersion`. 3 reps for 1.13 and 1.20, 2 reps for 1.15, 1.17 and 1.19. Raw: `driver615/e19_stream.jsonl`,
+`driver615/e19_stream_bisect.jsonl`.
+
+| driver 615, P2PDMA | write: in calls / total | read: in calls / total (GiB/s) |
+|---|---|---|
+| 1.13, `0x7` | 1.03–1.07 / 1.07–1.10 s | 0.57–0.59 / 0.59–0.61 s (1.43–1.47) |
+| 1.13, unregistered | 1.08–1.10 / 1.12–1.14 s | 0.59–0.62 / 0.62–0.66 s |
+| 1.13, `0xF` | 0.12 / 0.94–0.96 s | 0.21 / 0.36 s (2.40–2.42) |
+| 1.15.1, 1.17.1, 1.19.1, `0x7` | 1.05–1.10 / 1.09–1.13 s | 0.59–0.61 / 0.61–0.63 s |
+| **1.20, `0x7`** | **0.55 / 0.97 s** | **0.20 / 0.36 s (2.40–2.43)** |
+| 1.20, unregistered | 0.89–0.93 / 1.00–1.06 s | 0.34–0.35 / 0.40–0.41 s (2.15–2.22) |
+| 1.20, `0xF` | 0.12 / 0.94–0.96 s | 0.21 / 0.36 s |
+
+**Result.**
+- The new driver changes nothing: cuFile 1.13 on driver 615 matches 1.13 on 570.
+- cuFile 1.15–1.19 behave like 1.13.
+- cuFile 1.20 changes the behaviour (GDS 1.20, CUDA 13.5, release notes dated Nov 17, 2026):
+  - with `0x7`, reads now return as early as with `0xF`;
+  - writes with `0x7` spend half as long inside the call, but that is still about half the write time;
+  - unregistered streams improve less.
+- The 1.20 release notes don't mention this (checked 2026-11-29). They list cuObject changes, static GPU topology,
+  sparse-file P2P compatibility mode on by default, and "Improved reliability, validation, error handling…",
+  and nothing about the stream API.
+
+## E20. F4 end to end: vLLM + LMCache GDS L1 on driver 615, cuFile 1.13 and 1.20
+
+**Setup.** `workloads/survey/lmc_runs.sh`, which now takes `LMC_LD` (the directory the server's `libcufile.so`
+resolves from) and `TAG`. Same workload as F4: 7B, 16 × 8,000 tokens, prefix cache off. 2 reps per arm; flags
+restored to `0x7` afterwards.
+- The `driver` field in this file is empty because of a quoting bug in the node copy of the script. All runs are on
+  615.71.09.
+- For cuFile 1.20 in the server: `LMC_LD=/usr/local/cuda-13.5/targets/x86_64-linux/lib` and the 1.20 P2PDMA config.
+  With that path, the same bindings in the same venv report `cuFileGetVersion` 1200.
+
+Raw: `driver615/e20_lmc.jsonl`.
+
+| driver 615, round 2 (round 1) | cuFile 1.13 | cuFile 1.20 |
+|---|---|---|
+| no LMCache (recompute) | 7.93–7.96 s (8.00–8.07) | — |
+| LMCache GDS L1, `0x7` (as shipped) | **13.43–14.17 s** (9.54–10.55) | **5.51–5.55 s** (8.55–8.89) |
+| LMCache GDS L1, `0xF` | 4.97–5.00 s (8.67–8.70) | 4.99–5.01 s (8.64–8.73) |
+
+**Result.** F4 holds on the current driver with every cuFile version before 1.20. With cuFile 1.20, LMCache as
+shipped recovers most of the loss: 5.5 s against 14 s. It is still 10% behind `0xF` in round 2, and round 1 is
+still 3% slower because the writes still block.
+
+## E21. F2, C6 and O5 on driver 615 (and cuFile 1.20)
+
+**Setup.** `workloads/survey/drv_checks.sh` (steps: reg, vllm, batch, open). Raw: `driver615/e21_*.jsonl`.
+
+**Results.**
+- **F2, registration** (KvikIO `memory_register`, `reg_once.py`, 3 reps): unchanged from driver 570
+  (0.75–0.82 s / 0.03 s).
+  - P2PDMA: 1 GiB 0.194–0.200 s, 4 GiB 0.741–0.744 s.
+  - nvidia-fs: 1 GiB 0.017–0.018 s, 4 GiB 0.027 s.
+  - Driver 615's `uvm_va_range_device_p2p_map_cpu` (`/usr/src/nvidia-615.71.09/nvidia-uvm/uvm_va_range_device_p2p.c:578`)
+    still calls `vm_insert_page` one page at a time (line 601).
+- **F2, vLLM 7B** "Loading weights took" (2 reps): unchanged.
+
+  | | fastsafetensors as shipped | registration off | safetensors |
+  |---|---|---|---|
+  | P2PDMA | 7.97–8.02 s | 5.60–5.62 s | 7.46–7.47 s |
+  | nvidia-fs | 5.43 s | 5.35–5.36 s | 7.44–7.45 s |
+
+- **C6, batch first use** (`batch_bench.py`, batches of 16–128 × 128 KiB, one run each; `e21_batch.jsonl`,
+  `e21_batch_bisect.jsonl`). Batch of 128:
+
+  | | read, first / steady | write, first / steady |
+  |---|---|---|
+  | cuFile 1.13 | 33.7 / 6.0 ms | 35.4 / 16.2 ms |
+  | cuFile 1.15.1 | 69.7 / 6.1 ms | — |
+  | cuFile 1.17.1 | 10.9 / 7.2 ms | — |
+  | cuFile 1.19.1 | 10.7 / 7.2 ms | — |
+  | cuFile 1.20 | 7.6 / 7.3 ms | 16.4 / 16.5 ms |
+
+  The first-use penalty shrinks from 1.17 and is gone in 1.20. From 1.17 on, steady-state reads in batches of 128
+  are about 20% slower (7.2–7.3 against 6.0 ms; one run each, not confirmed).
+- **O5, cuFile open** (`cufile_open_time`, 3 reps): 1.20 opens faster on both transports, and P2PDMA still costs
+  about 0.25 s more than nvidia-fs.
+
+  | | P2PDMA | nvidia-fs |
+  |---|---|---|
+  | cuFile 1.13 (unchanged) | 0.63–0.64 s | 0.36–0.40 s |
+  | cuFile 1.20 | 0.28–0.32 s | 0.04 s |
+
+## E22. GDSight on driver 615 with cuFile 1.20
+
+**Setup.** The wheel tracer prefix (`~/dc-prefix-wheel`) probes libcufile through
+`/var/lib/gdsight/libcufile-wheel.so`. Pointing that link at `libcufile.so.1.20.0` traced cuFile 1.20 with no rebuild;
+the link was restored to the survey-venv wheel afterwards. Traced: `stream_async_bench.py` with flags `0x7` and `0xF`.
+Raw: `driver615/e22_*`.
+
+**Results.**
+- All 64 + 64 async ops were recorded, and the cuFile log says "cuFile enabled with P2PDMA mode".
+- `write_inside.py` counts NVMe write commands issued while the enqueue call is still running
+  (`driver615/e22_write_inside.txt`):
+  - `0x7`: 430 of 432 are inside the call, and the median call writes 14 MiB inside it;
+  - `0xF`: the median call writes 0 MiB inside it.
+
+  The trace shows directly what E19 measured from outside: 1.20 makes `0x7` reads asynchronous, but its writes still
+  run in the calling thread.
+- `async_ops.py` attributes no child I/O to the read ops for either flag. On the stream path, both 1.13 and 1.20
+  submit through `io_submit` on the data file (strace of an 8-chunk run: 1.13 makes 14 submissions per 14 MiB op,
+  1.20 makes one), and the tracer's libc `pread`/`pwrite` probes don't see `io_submit`. The NVMe commands are in the
+  trace. Not fixed.

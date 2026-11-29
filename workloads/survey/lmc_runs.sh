@@ -8,14 +8,16 @@ set -u
 C=$1; OUT=$2; HERE=$(cd "$(dirname "$0")" && pwd)
 V=$HOME/vllm-venv/bin; G=${GDS_DIR:-/mnt/nvme1/gdsight-survey/lmcache-gds}
 F=$HOME/vllm-venv/lib/python3.12/site-packages/lmcache/v1/gpu_connector/gds_backends/cufile.py
-export LD_LIBRARY_PATH=/usr/local/cuda-12.8/lib64
+export LD_LIBRARY_PATH=${LMC_LD:-/usr/local/cuda-12.8/lib64}   # E19: LMC_LD picks the libcufile the server's bindings load
+TAG=${TAG:-}
+DRV=$(grep -oE '[0-9]+\.[0-9]+\.[0-9]+' /proc/driver/nvidia/version | head -1)
 setflags() { sed -i "s/^_STREAM_REGISTER_FLAGS = 0x[0-9A-Fa-f]*$/_STREAM_REGISTER_FLAGS = $1/" "$F"; grep -q "^_STREAM_REGISTER_FLAGS = $1$" "$F"; }
 trap 'setflags 0x7' EXIT
 CLIENT_ARGS="--prompts ${PROMPTS:-16} --gpu-mem ${GPU_MEM:-0.70}"
 for r in $(seq 1 "${REPS:-3}"); do
   for arm in ${ARMS:-none dram gds_0x7 gds_0xF}; do
     sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
-    LOG=$OUT.$arm.r$r
+    LOG=$OUT.$arm$TAG.r$r
     if [ "$arm" = none ]; then
       "$V/python" "$HERE/vllm_kv.py" "$C" --connector none $CLIENT_ARGS > "$LOG.client.log" 2>&1
     else
@@ -31,7 +33,7 @@ for r in $(seq 1 "${REPS:-3}"); do
       "$V/python" "$HERE/vllm_kv.py" "$C" --connector lmcache $CLIENT_ARGS > "$LOG.client.log" 2>&1
       sleep 2; kill -INT "$S" 2>/dev/null; wait "$S" 2>/dev/null
     fi
-    grep -h '"workload"' "$LOG.client.log" | tail -1 | python3 -c "import json,sys; d=json.loads(sys.stdin.read()); d.update(arm='$arm', rep=$r, ckpt='$(basename "$C")'); print(json.dumps(d))" >> "$OUT" \
+    grep -h '"workload"' "$LOG.client.log" | tail -1 | python3 -c "import json,sys; d=json.loads(sys.stdin.read()); d.update(arm='$arm$TAG', rep=$r, driver='$DRV', ckpt='$(basename "$C")'); print(json.dumps(d))" >> "$OUT" \
       || echo "{\"arm\": \"$arm\", \"rep\": $r, \"failed\": true}" >> "$OUT"
     echo "$(date +%T) $arm r$r $(tail -1 "$OUT")"
   done
