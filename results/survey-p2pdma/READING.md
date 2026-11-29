@@ -51,3 +51,6 @@ is reported but not explained, and that GDSight can trace on one A100 and one NV
 4. ~~SGLang HiCache with the NIXL GDS backend~~ Done (FINDINGS C8): only SGLang 0.5.10 runs on CUDA 12; its GDS
    plugins work on host memory (no GPU-direct path), its file plugins read back from the page cache (fixed upstream
    with `O_DIRECT`), and an intermittent pre-round-2 stall is not storage and stopped reproducing.
+5. Done (FINDINGS C9): HDF5 with GDS in NVIDIA products. Makani's `enable_gds` rollout output works on P2PDMA at
+   the drive's write rate. Next: Legate's HDF5 reader (it bundles the nv-legate `vfd-gds`, now archived; the
+   hpc-io fork is the maintained one).

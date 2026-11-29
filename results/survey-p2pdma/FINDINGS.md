@@ -527,3 +527,39 @@ so the page-cache point applies to 0.5.10, the newest release this CUDA 12 node 
 the backend polls each transfer to completion with one transfer in flight per direction. The host-memory-only GDS
 path and the README wording were not found in issues. The plugin comparison: no difference beyond run-to-run noise.
 The stall: not established. Value for the pitch: low.
+
+---
+
+## C9 (confirmation). Makani's GDS rollout output (HDF5 `gds` VFD) works on P2PDMA and runs at the drive's write rate
+
+**Setting.** NVIDIA Makani (commit d611b5ff4b, Nov 27 2026; `~/makani-venv`: PyTorch 2.13 cu129, h5py 3.14 built
+against HDF5 1.14.5, torch-harmonics main) with hpc-io `vfd-gds` 1.0.3 as the `gds` driver (registered with h5py
+via `H5Pset_driver_by_name`; Makani's own GDS image is internal). `workloads/survey/makani_rollout.py` drives
+Makani's `RolloutBuffer` in streaming mode as its inferencer does: one `update()` per lead time writes a
+(1, 1, 73, 721, 1440) float32 GPU tensor (303 MB) into the contiguous `fields` dataset; `enable_gds=True` hands
+`write_direct` a numpy view of the GPU pointer. 2 forecasts x 6 lead times, every slab verified.
+
+| 12 x 303 MB writes, P2PDMA, 3 runs | GB/s | slabs wrong |
+|---|---|---|
+| Makani default (host copy, page cache) | 0.773–0.785 | 0 |
+| `enable_gds` (wheel cuFile 1.14.1.1) | 0.918–0.935 | 0 |
+| `enable_gds` + HDF5 alignment 4096 | 0.911–0.916 | 0 |
+| `enable_gds` + tensor registered with cuFile once | 0.919–0.923 | 0 |
+| `enable_gds` on the toolkit cuFile 1.13.1 (`LD_PRELOAD`) | 0.921–0.929 | 0 |
+
+**GDSight (wheel tracer on makani-venv's libcufile, `makani/makani_gds_trace.pfw.gz`).** Each update is one
+`cuFileWrite` of 303,166,080 B at an unaligned file offset (the dataset starts at 17,168). cuFile splits it into
+1 MiB `O_DIRECT` `pwrite64`s from its GPU bounce buffers on 5 threads, each with a P2PDMA mapping, plus a few
+~290 KB writes and 4 KiB device writes for the unaligned head and tail; no device reads during any write (no
+read-modify-write). The buffer is not registered, so every byte is staged through cuFile's 1 MiB bounce buffers.
+
+**Reading.** On this drive the GDS path is correct and drive-bound (~1 GB/s writes, cf. C6), 18% above the default
+path, whose number also leaves the data in the page cache. Alignment and registration change nothing measurable
+here; they would matter on storage fast enough that the bounce copies or the unaligned edges become the limit.
+Makani's HDF5 *data* backend has no GDS mode (O_DIRECT and ROS3 only), so GDS meets HDF5 in Makani only on this
+output path. In a PyTorch process the VFD runs on PyTorch's wheel libcufile, not the toolkit one it links (O4).
+
+**Checks.** True ✓. Novel: nothing new to report; this is a positive confirmation of a recent NVIDIA feature on
+the P2PDMA transport, which Makani's public tests do not exercise (no test mentions `gds`). One unexplained
+event: the first GDS run in the new venv logged 7,595 "cuFileBufRegister … already registered" errors; no later
+run (traced or not, 16 runs) logged any.
