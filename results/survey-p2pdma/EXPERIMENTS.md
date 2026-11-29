@@ -35,6 +35,8 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E20 | F4 end to end (LMCache) on driver 615 | cuFile 1.13: 13.4–14.2 s (unchanged); 1.20: 5.5 s (`0xF`: 5.0 s) | F4 |
 | E21 | F2, C6, O5 on driver 615 / cuFile 1.20 | F2 unchanged (4 GiB 0.74 s; vLLM 8.0 s); C6 penalty gone from 1.17; O5 gap remains | F2, C6, O5 |
 | E22 | GDSight on driver 615 + cuFile 1.20 | works without a rebuild; shows `0x7` writes still issued inside the call | F4 |
+| E23 | E19–E21 on driver 620 + kernel 6.8.0-1068 | all unchanged (F2, F4, C6, O5) | F2, F4, C6, O5 |
+| E24 | gds-diag on driver 620, CUDA 12.8 vs 13.5 view | runtime-check right in both; stock mount-check misreads P2PDMA (cuFile ≤1.15) and fails a working route (1.16+) | D1 |
 
 Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
@@ -654,3 +656,86 @@ Raw: `driver615/e22_*`.
   submit through `io_submit` on the data file (strace of an 8-chunk run: 1.13 makes 14 submissions per 14 MiB op,
   1.20 makes one), and the tracer's libc `pread`/`pwrite` probes don't see `io_submit`. The NVMe commands are in the
   trace. Not fixed.
+
+## Stack B: driver 620.70.10 + kernel 6.8.0-1068-nvidia (2026-11-29, user-approved, step 1 of 2 toward kernel 7.0)
+
+**Install.** `nvidia-open` (620.70.10 from the CUDA repo, the newest driver offered for this host), plus
+`linux-image`/`linux-headers-6.8.0-1068-nvidia` (the newest 6.8 `-nvidia` kernel; NVIDIA's GDS 1.20 notes recommend
+1065 or later for an unrelated small-I/O issue). There is no `linux-modules-extra` for `-nvidia` kernels.
+
+**One install fault.** During the headers post-install, DKMS tried nvidia-fs 2.31.5 before the 620 driver ("missing
+dependencies: nvidia"). After `dpkg --configure -a`, DKMS listed nvidia-fs as installed for 1068, but after the
+reboot it would not load: `disagrees about version of symbol nvidia_p2p_dma_map_pages`, `Unknown symbol (err -22)`.
+`dkms remove` plus `dkms install` for 1068 fixed it. NVIDIA's release notes describe the same need, though for an
+older change (rebuild nvidia-fs after nvidia.ko when the P2P interface changed at R580.82.05). A one-step upgrade
+that changes driver and kernel together can therefore boot with nvidia-fs silently unloadable, and with only P2PDMA
+left. GDS still worked here because this host uses P2PDMA.
+
+**After the reboot:** `/mnt/nvme1` remounted (`data=ordered`); the P2PDMA modprobe options were still applied
+(`RegistryDwords` as before). `gdscheck` passes for cuFile 1.13 (NVMe P2PDMA Supported) and 1.20 (NVMe: p2pdma,
+compat; with nvidia-fs loaded: p2pdma, nvfs, compat). The driver reports CUDA UMD 13.5.
+
+## E23. The E19–E21 re-checks on stack B
+
+`stack_checks.sh` (node copy at `~/repro/survey/bin`; it runs `drv_stream_runs.sh`, `lmc_runs.sh` × 2 and
+`drv_checks.sh`). Raw: `stack620/`.
+
+| Stack B (620.70.10, 6.8.0-1068) | result | stack A (615, 6.8.0-1051) |
+|---|---|---|
+| F4 benchmark, 1.13 `0x7` write / read in calls | 1.06–1.07 / 0.59 s | same |
+| F4 benchmark, 1.20 `0x7` write / read in calls | 0.55–0.56 / 0.21 s | same |
+| F4 LMCache round 2, `0x7`: cuFile 1.13 / 1.20 | 13.59–14.33 / 5.54–5.56 s | 13.43–14.17 / 5.51–5.55 s |
+| F4 LMCache round 2, `0xF`: cuFile 1.13 / 1.20 | 4.94–5.04 / 4.79–5.02 s | 4.97–5.00 / 4.99–5.01 s |
+| F2 register 1 / 4 GiB, P2PDMA | 0.19 / 0.71–0.72 s | 0.19–0.20 / 0.74 s |
+| F2 register 1 / 4 GiB, nvidia-fs | 0.01–0.02 / 0.03 s | same |
+| F2 vLLM 0.32 7B: as shipped / no registration / safetensors (P2PDMA) | 7.88–7.90 / 5.56 / 7.40–7.41 s | 7.97–8.02 / 5.60–5.62 / 7.46–7.47 s |
+| C6 batch of 128 read, first / steady: cuFile 1.13 / 1.20 | 33.9 / 6.0 ms; 7.7 / 7.3 ms | 33.7 / 6.0; 7.6 / 7.3 ms |
+| O5 open, P2PDMA / nvidia-fs: cuFile 1.13 | 0.60–0.64 / 0.36–0.38 s | 0.63–0.64 / 0.36–0.40 s |
+| O5 open, P2PDMA / nvidia-fs: cuFile 1.20 | 0.27–0.30 / 0.04 s | 0.28–0.32 / 0.04 s |
+
+Driver 620.70.10's `uvm_va_range_device_p2p_map_cpu` (`/usr/src/nvidia-620.70.10/nvidia-uvm/uvm_va_range_device_p2p.c:578`)
+still calls `vm_insert_page` per page (line 601). **Result:** nothing changes between driver 615 and 620, or between
+kernels 6.8.0-1051 and 6.8.0-1068.
+
+## E24. gds-diag on stack B, as a CUDA 12.8 user and as a CUDA 13.5 user
+
+**Setup.** `workloads/survey/gdsdiag_stack.sh`, gds-diag from izzet/nvidia-magnum-io `21328f6` (NVIDIA's gds-diag 1.0.0
+plus the runtime-check prototype). For each view, `/usr/local/cuda` and `/etc/cufile.json` point at that toolkit and at
+a P2PDMA-enabled `cufile.json` (the 12.8 one in use, or the 13.5 template with the same two keys set). Each view runs:
+- the static subcommands `post-install`, `config-audit`, `mount-check`, `all` and `support-matrix --live`;
+- runtime-check on `gdsio` GPU-direct (`-x 0`) and CPU-only (`-x 1`) 1 GiB reads, plain and `--kernel-trace`, 2 reps.
+
+The alternatives were restored to 12.8 afterwards. Raw: `stack620/gdsdiag/`.
+
+| | CUDA 12.8 view (cuFile 1.13) | CUDA 13.5 view (cuFile 1.20) |
+|---|---|---|
+| `post-install`, `config-audit`, `support-matrix` | exit 0 | exit 0 |
+| `mount-check /mnt/nvme1/gdstrace-smoke` | exit 0; P2P DMA/C2C **WARN**, "PCIe ACS redirect (optional — alternate direct path active)" | **exit 1**; P2P DMA/C2C **FAIL**, "PCIe ACS redirect", route "blocked" |
+| `all` | exit 1 (FAIL PCIe ACS redirect; WARN DOCA, ext4 data mode of `/`) | exit 1 (same) |
+| runtime-check `--kernel-trace`, GPU-direct | PASS "Direct GDS in this run" (1,024 `pci_p2pdma_map_segment`), 2/2 | same, 2/2 |
+| runtime-check `--kernel-trace`, CPU-only | WARN "Host-staged reads despite an active direct route", 2/2 | same, 2/2 |
+| runtime-check plain | INFO "not enough evidence" (P2PDMA route active) | same |
+
+**Cause of the `mount-check` difference** (gds-diag source, `checks/gds_report.py`, `_gdscheck_parse` and
+`_mark_alternate_path_exemptions`). gds-diag decides which direct route `gdscheck` reports from one `DRIVER
+CONFIGURATION` line, `NVMe`:
+- cuFile ≤ 1.15 prints `NVMe : Supported` and, on a separate line, `NVMe P2PDMA : Supported`. gds-diag reads the
+  first line as "nvidia-fs active" and never reads the second, so it reports the P2PDMA route inactive and adds
+  "Direct GDS is still available via nvidia-fs/nvfs". On this host every read takes P2PDMA (runtime-check counts 1,024
+  P2PDMA mappings and 0 nvidia-fs mappings).
+- That misreading is also what downgrades the ACS failure: an ACS FAIL in the P2PDMA report is exempted when the
+  native route is active.
+- cuFile 1.16+ prints `NVMe : p2pdma, nvfs, compat`. gds-diag then reads both routes correctly, nothing exempts the ACS
+  FAIL, and `mount-check` exits 1, calling the route "blocked".
+
+**What happens on this host.** The P2PDMA route runs at the drive's rate across that same ACS-redirected path:
+2.9–3.0 GiB/s, 1,024 P2PDMA mappings per 1 GiB, every survey run since 2026-11-27. The kernel allows P2PDMA through
+the host bridge here (AMD EPYC 7763).
+
+**Result: two gds-diag problems.** Neither is in the runtime-check prototype, which gives the right verdict in both
+views.
+1. On cuFile ≤ 1.15, gds-diag's static checks misidentify a P2PDMA host as an nvidia-fs host.
+2. Its ACS check treats ACS redirect as a hard block for P2PDMA. On cuFile 1.16+ output this makes `mount-check` fail
+   (exit 1) on a host where P2PDMA works at full rate; with 1.13 the same failure is hidden only by problem 1.
+
+This is ledger card D1. Draft a report; nothing has been sent.

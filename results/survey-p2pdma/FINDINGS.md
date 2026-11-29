@@ -883,3 +883,43 @@ refilling the GPU I/O buffer before the `cuFileWrite`s. Checks: true ✓ (4 reps
 DeepSpeed's docs or issues (not searched exhaustively); needs GDSight ✓ (the copy round trip is invisible to
 cuFile counters and to the writer's own statistics). Value for the pitch: low–medium (a GDS mode that pays to use
 GDS); fix direction: hand GPU storages to the writer without the host round trip, or default to aio for GPU state.
+
+---
+
+## D1 (gds-diag, candidate). gds-diag's static checks misread a P2PDMA host on cuFile ≤ 1.15, and on cuFile 1.16+ `mount-check` fails a P2PDMA route that works at full rate
+
+**Setting.** gds-diag 1.0.0 (NVIDIA MagnumIO, through izzet/nvidia-magnum-io `21328f6`) on driver 620.70.10, kernel
+6.8.0-1068. It was run as a CUDA 12.8 user (cuFile 1.13) and as a CUDA 13.5 user (cuFile 1.20), both with P2PDMA
+enabled in `cufile.json`. Every read on this host takes P2PDMA:
+- runtime-check `--kernel-trace` counts 1,024 `pci_p2pdma_map_segment` and 0 nvidia-fs mappings per 1 GiB `gdsio` read;
+- reads run at the drive's 2.9–3.0 GiB/s.
+
+(`EXPERIMENTS.md` E24, raw `stack620/gdsdiag/`.)
+
+**What gds-diag reports.**
+
+| | cuFile 1.13 output | cuFile 1.20 output |
+|---|---|---|
+| `gdscheck -p` driver lines | `NVMe P2PDMA : Supported`, `NVMe : Supported` | `NVMe : p2pdma, nvfs, compat` |
+| gds-diag's route reading | nvidia-fs active, P2PDMA **inactive** ("Direct GDS is still available via nvidia-fs/nvfs") | P2PDMA and nvidia-fs active |
+| `mount-check` P2P DMA/C2C | WARN: ACS redirect "optional — alternate direct path active" | **FAIL: ACS redirect, route "blocked", exit 1** |
+
+**Cause** (`checks/gds_report.py`).
+- `_gdscheck_parse` reads only the `NVMe` line. In the ≤ 1.15 format, `Supported` there counts as "native active",
+  and the separate `NVMe P2PDMA` line is never read.
+- `_mark_alternate_path_exemptions` exempts the P2PDMA report's ACS FAIL only when the native route looks active.
+- So with ≤ 1.15 output the ACS FAIL is hidden by a misreading, and with 1.16+ output it becomes a hard failure.
+
+The ACS check itself treats ACS redirect as blocking P2PDMA, but here the kernel routes P2PDMA through the host bridge
+(AMD EPYC 7763) at full rate.
+
+**Checks.**
+- True: ✓ on two views × one host, deterministic, with the cause read in the source. The runtime-check prototype gives
+  the right verdict in both views (PASS for GPU-direct, WARN for CPU-only).
+- Novel: not yet searched (gds-diag issues and docs).
+- Not obvious: ✓. The same host flips from pass to fail with only the CUDA toolkit changed.
+- Needs GDSight: no; found by running gds-diag across a stack change, as the user asked. It supports the pitch's
+  point that static checks can't settle the data path and that run-time observation can.
+
+**Fix (gds-diag).** Read the `NVMe P2PDMA` line, or `p2pdma` tokens, in both formats. Make ACS redirect a WARN for
+P2PDMA when the kernel allows the host-bridge path, or confirm it at run time (runtime-check `--kernel-trace`).
