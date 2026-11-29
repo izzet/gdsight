@@ -146,6 +146,12 @@ that mapping struct pages one by one requires: the page reference and reverse ma
 mapping at registration (map on first use by the I/O path), map in larger units, or reuse mappings across
 registrations of the same memory.
 
+**It reaches NIXL too.** NIXL's `GDS_MT` backend (the GDS path ModelExpress documents for local checkpoints)
+registers through cuFile: `register_memory` of a 4 GiB CUDA tensor takes 0.752–0.753 s on P2PDMA and
+0.034 s on nvidia-fs (nixl-cu12 1.5.2, 2 reps; a 1 GiB read into it then runs at 2.9 GiB/s with matching
+bytes; `registration/nixl_reg.jsonl`). The plain `GDS` backend failed a single 1 GiB transfer
+(`NIXL_ERR_BACKEND`), not investigated.
+
 **What could fix it.** In nvidia-uvm: batch the loop (measured above), or stop populating the whole CPU
 mapping at `mmap`; and avoid holding the VA-space and `mmap_lock` write locks for the whole loop. In fastsafetensors: skip
 registration on P2PDMA (`use_buf_register=False` costs nothing measurable on either transport here), or
@@ -274,3 +280,65 @@ counters. On this stack (cuFile 1.13.1.3, toolkit and wheel copies):
 The CUFILE_STATS_LEVEL variable the blog uses is not read by cuFile 1.13 (only `profile.cufile_stats` in
 `cufile.json`). GDSight and runtime-check observe from outside the process, so none of the four applies to
 them. Data: `cufile-stats/`.
+
+## F4 (candidate, strong). cuFile's stream "async" API blocks until the I/O is done unless all four stream flags are set; LMCache's GDS KV tier runs slower than recomputing because of it
+
+**Setting.** KV-cache offload to local SSD is the main storage use NVIDIA describes for inference (Dynamo
+KVBM, LMCache, BlueField-4 CMX). LMCache 0.5.8 (built from source for CUDA 12, PyTorch 2.13+cu129) runs as an
+MP server with a GDS L1 tier (`--gds-l1-path`, a 16 GiB slab file on the NVMe, `O_DIRECT`), serving vLLM
+0.32 through `LMCacheMPConnector`. Workload (`workloads/survey/vllm_kv.py`): 16 prompts of 8,000 tokens sent
+twice, 1 output token, vLLM's own prefix cache off, so round 2 can only reuse KV from LMCache. KV per 256-token
+chunk: 14 MiB (7B layout). The server's GDS I/O goes through the CUDA toolkit libcufile 1.13.1 (bpftrace
+call counts per library copy; the process also maps PyTorch's wheel libcufile 1.14.1.1).
+
+| 16 x 8,000 tokens, P2PDMA | round 1 | round 2 |
+|---|---|---|
+| no LMCache (recompute) | 7.95 s | 7.97 s |
+| LMCache, DRAM L1 | 8.12 s | **0.63 s** |
+| LMCache, GDS L1 as shipped (5 runs incl. nvidia-fs, `--max-workers` 1 and 4) | 9.5–10.7 s | **13.4–14.5 s** |
+| LMCache, GDS L1 with stream flags `0xF` (2 runs) | 8.4–8.6 s | **4.96–5.03 s** |
+
+As shipped, the GDS tier makes repeated prompts 1.7x slower than recomputing them. LMCache's log shows why at
+the surface: round 1's 126,976 tokens take 20–22 s to store, so when round 2 starts most chunks are not yet in
+the tier and only 25,088 tokens are retrieved; the rest are recomputed while the store backlog runs.
+
+**GDSight (toolkit-libcufile tracer with the new `cuFileWriteAsync` probe; `tools/async_ops.py`,
+`lmcache/lmc_gds_run1.*`).** All 496 store writes are `cuFileWriteAsync` calls of 14 MiB, all 4 KiB aligned,
+issued from one thread. The enqueue call itself takes 17 ms at p50 and 80 ms at p90, 21.2 s of the 22.2 s
+store span; 6,382 of the 6,924 NVMe write commands in that span are issued inside an enqueue call (about
+13 MiB of each 14 MiB chunk). The "async" write completes before it returns, so one thread writes the KV
+strictly one chunk at a time. Round 2's reads are 170 `cuFileReadAsync` (1,372 MiB, matching 1,372 NVMe
+commands of 1 MiB and the nvidia-fs counter on the nvidia-fs run). The LMCache code submits with no sync
+("Stream-ordered, no sync", `gds_context.py`).
+
+**Cause, isolated** (`workloads/survey/stream_async_bench.py`: 64 x 14 MiB on one registered stream, the
+same bindings LMCache uses):
+
+| cuFile stream API | write: in calls / total | read: in calls / total |
+|---|---|---|
+| `cuFileStreamRegister` flags `0x7` (LMCache's) | 1.06 / 1.09 s | 0.60 / 0.62 s (1.42 GiB/s) |
+| stream not registered | 1.08 / 1.12 s | 0.61 / 0.64 s |
+| flags `0xF` (adds "all inputs 4K aligned") | **0.12** / 0.94 s | **0.21** / 0.36 s (2.42 GiB/s) |
+
+Same on nvidia-fs (`0x7`: 1.04 / 1.07 s, `0xF`: 0.12 / 0.91 s) and with cuFile 1.14 (version 1140: `0x7`
+1.05 / 1.08 s, `0xF` 0.12 / 0.93 s). Unless the stream is registered with all four flags, the call performs
+the I/O before returning; with `0xF` it returns in ~2 ms and reads also run 1.7x faster.
+
+**Checks.**
+- True: ✓ six as-shipped LMCache runs on both transports, two patched runs, the microbenchmark on two
+  transports and two cuFile versions; the one-line change is the only difference (`lmcache/lmcache_stream_flags.patch`).
+- Novel: ✓ so far. NVIDIA's cuFile spec says `cuFileReadAsync`/`cuFileWriteAsync` "will not block the host
+  thread for IO completion" (§3.4.3, §3.4.4); for flags it says only that `0xF` "will perform best" (§3.4.1),
+  not that other values make the call blocking. No LMCache issue mentions it; the `0x7` value is in its
+  cuFile, hipFile and muFile backends.
+- Not obvious: ✓ the API is documented as asynchronous, the library's code is written as asynchronous, and
+  the inputs are already page aligned; the only symptom is slow stores and cache misses.
+- Needs GDSight: ✓ the server log shows slow stores; runtime-check would pass the run (direct reads and writes);
+  what shows the cause is the per-op trace of the async ops, with device commands placed inside the enqueue
+  window. This needed a new probe (`cuFileWriteAsync`).
+
+**Fix.** In LMCache: register streams with `0xF` when inputs are 4 KiB aligned (they are). In cuFile:
+make `0x7` (or unregistered) submissions asynchronous as documented, or document that they block.
+
+**Not tested.** GDS 1.17+, other storage, more than one GPU, larger models; whether two prompts still
+missing in round 2 with `0xF` are stores still in flight (likely).
