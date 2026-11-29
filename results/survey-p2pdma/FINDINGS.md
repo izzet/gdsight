@@ -348,8 +348,23 @@ the I/O before returning; with `0xF` it returns in ~2 ms and reads also run 1.7x
 **Fix.** In LMCache: register streams with `0xF` when inputs are 4 KiB aligned (they are). In cuFile:
 make `0x7` (or unregistered) submissions asynchronous as documented, or document that they block.
 
-**Not tested.** GDS 1.17+, other storage, more than one GPU, larger models; whether two prompts still
-missing in round 2 with `0xF` are stores still in flight (likely).
+**Repetitions and a larger model** (untraced, `workloads/survey/lmc_runs.sh`, `lmcache/f4_7b.jsonl`,
+`lmcache/f4_14b.jsonl`; flags switched in the installed LMCache file and restored to `0x7` after):
+
+| round 2 (round 1 in brackets) | 7B, 16 x 8,000 tokens, 3 runs | 14B, 8 x 8,000 tokens, 2 runs |
+|---|---|---|
+| no LMCache (recompute) | 7.96–7.97 s (8.03–8.07) | 8.05 s (8.13–8.15) |
+| LMCache, DRAM L1 | 0.63 s (8.12–8.15) | 1.60–1.61 s (8.25–8.26) |
+| LMCache, GDS L1, `0x7` (as shipped) | 14.18–14.30 s (10.54–10.61) | 17.02–17.46 s (13.21–14.26) |
+| LMCache, GDS L1, `0xF` | 4.76–5.01 s (8.42–8.65) | 11.51–12.19 s (8.45–8.52) |
+
+On 7B the result is as before. On 14B the KV is 3.4x larger per token (196 KB), 12.4 GB for the 8 prompts: `0xF`
+removes the round-1 slowdown (8.5 s against 13.2–14.3 s) and reads twice as fast where it reads (the same 25,088
+retrieved tokens in 3.3 s against 7.2 s), but at this drive's ~1 GB/s write rate the stores are not finished when
+round 2 starts, so both GDS variants retrieve only 25,088 of 63,488 tokens (DRAM: 55,552) and round 2 stays slower
+than recomputing. The flag fix is necessary, not sufficient: with KV this large a single NVMe drive is the limit.
+
+**Not tested.** GDS 1.17+, other storage (faster or several drives), more than one GPU.
 
 ---
 
