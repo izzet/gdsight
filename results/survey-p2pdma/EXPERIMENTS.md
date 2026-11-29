@@ -37,6 +37,7 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E22 | GDSight on driver 615 + cuFile 1.20 | works without a rebuild; shows `0x7` writes still issued inside the call | F4 |
 | E23 | E19–E21 on driver 620 + kernel 6.8.0-1068 | all unchanged (F2, F4, C6, O5) | F2, F4, C6, O5 |
 | E24 | gds-diag on driver 620, CUDA 12.8 vs 13.5 view | runtime-check right in both; stock mount-check misreads P2PDMA (cuFile ≤1.15) and fails a working route (1.16+) | D1 |
+| E25 | vLLM 0.34 (CUDA 13) loaders on driver 620 | F2 holds (7.7 vs 5.6 s); PyTorch cu130 bundles cuFile 1.15.1 | F2, C12, F4 |
 
 Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
@@ -739,3 +740,29 @@ views.
    (exit 1) on a host where P2PDMA works at full rate; with 1.13 the same failure is hidden only by problem 1.
 
 This is ledger card D1. Draft a report; nothing has been sent.
+
+## E25. Current vLLM on stack B: vLLM 0.34.0 (CUDA 13), F2 and InstantTensor
+
+**Setup.** A fresh venv, `~/vllm034-venv`: vLLM 0.34.0, PyTorch 2.14.0+cu130, fastsafetensors 0.5.0, instanttensor
+0.2.3, kvikio-cu13 26.10. It doesn't run on driver 570. PyTorch's bundled cuFile is `nvidia-cufile` **1.15.1.6**, a
+version with F4's blocking stream calls (E19). The PyPI `nvidia-cufile` 1.20.0.107 is not what vLLM 0.34 pins.
+
+Runs: `vllm_load_sweep.sh` and `vllm_it_sweep.sh` with `PY=~/vllm034-venv/bin/python`, 2 reps, cold cache, 7B
+checkpoint. The first engine start took 118 s (one-time compile caches); later starts took ~30 s. Raw:
+`stack620/vllm034/`.
+
+| vLLM 0.34 "Loading weights took" | P2PDMA | nvidia-fs |
+|---|---|---|
+| fastsafetensors, as shipped | **7.69–7.71 s** | 5.41–5.42 s |
+| fastsafetensors, registration off | 5.57–5.59 s | 5.33 s |
+| safetensors (no GDS) | 7.38–7.41 s | 7.39–7.40 s |
+| InstantTensor, CUFILE backend | 5.84–5.88 s | 5.36–5.45 s |
+| InstantTensor, URING backend | 7.17–7.23 s | — |
+
+**Result.** F2 holds on the current vLLM release, driver and kernel. On P2PDMA, fastsafetensors as shipped is 38%
+slower than with registration off, and no faster than vLLM's non-GDS loader. InstantTensor's cuFile backend avoids it
+(C12).
+
+**Also tried.** Running upstream gds-diag `main` (`d53d0360`) on the node was blocked by the session's permission
+policy. Upstream `checks/gds_report.py` (read, not run) has the same `_gdscheck_parse` route logic (line 1188) and the
+same ACS exemption list as the fork, so D1 is expected to be unchanged there.

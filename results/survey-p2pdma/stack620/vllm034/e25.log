@@ -1,0 +1,22 @@
+19:45:54 start
+19:47:56 p2pdma fst r1 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 7.71, "model_loading_s": 10.413811, "engine_ready_s": 118.115, "no_register_patch": false, "transport": "p2pdma", "arm": "fst", "rep": 1}
+19:48:32 p2pdma fst_noreg r1 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.59, "model_loading_s": 8.321944, "engine_ready_s": 31.439, "no_register_patch": true, "transport": "p2pdma", "arm": "fst_noreg", "rep": 1}
+19:49:09 p2pdma safetensors r1 {"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 7.38, "model_loading_s": 10.090352, "engine_ready_s": 33.097, "no_register_patch": false, "transport": "p2pdma", "arm": "safetensors", "rep": 1}
+19:49:47 nvfs fst r1 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.41, "model_loading_s": 8.09573, "engine_ready_s": 30.919, "no_register_patch": false, "transport": "nvfs", "arm": "fst", "rep": 1}
+19:50:23 nvfs fst_noreg r1 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.33, "model_loading_s": 8.070855, "engine_ready_s": 30.992, "no_register_patch": true, "transport": "nvfs", "arm": "fst_noreg", "rep": 1}
+19:51:00 nvfs safetensors r1 {"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 7.4, "model_loading_s": 10.169277, "engine_ready_s": 33.202, "no_register_patch": false, "transport": "nvfs", "arm": "safetensors", "rep": 1}
+19:51:40 p2pdma fst r2 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 7.69, "model_loading_s": 10.503335, "engine_ready_s": 32.565, "no_register_patch": false, "transport": "p2pdma", "arm": "fst", "rep": 2}
+19:52:16 p2pdma fst_noreg r2 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.57, "model_loading_s": 8.30136, "engine_ready_s": 31.323, "no_register_patch": true, "transport": "p2pdma", "arm": "fst_noreg", "rep": 2}
+19:52:53 p2pdma safetensors r2 {"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 7.41, "model_loading_s": 10.230082, "engine_ready_s": 33.417, "no_register_patch": false, "transport": "p2pdma", "arm": "safetensors", "rep": 2}
+19:53:31 nvfs fst r2 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.42, "model_loading_s": 8.09361, "engine_ready_s": 31.104, "no_register_patch": false, "transport": "nvfs", "arm": "fst", "rep": 2}
+19:54:07 nvfs fst_noreg r2 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.33, "model_loading_s": 8.054632, "engine_ready_s": 30.897, "no_register_patch": true, "transport": "nvfs", "arm": "fst_noreg", "rep": 2}
+19:54:45 nvfs safetensors r2 {"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 7.39, "model_loading_s": 10.219602, "engine_ready_s": 33.264, "no_register_patch": false, "transport": "nvfs", "arm": "safetensors", "rep": 2}
+DONE
+19:55:23 p2pdma it_cufile r1 {"workload": "vllm_load", "load_format": "instanttensor", "rc": 0, "loading_weights_s": 5.84, "model_loading_s": 8.744871, "engine_ready_s": 31.839, "no_register_patch": false, "transport": "p2pdma", 
+19:56:00 p2pdma it_uring r1 {"workload": "vllm_load", "load_format": "instanttensor", "rc": 0, "loading_weights_s": 7.17, "model_loading_s": 9.892824, "engine_ready_s": 32.89, "no_register_patch": false, "transport": "p2pdma", "
+19:56:36 nvfs it_cufile r1 {"workload": "vllm_load", "load_format": "instanttensor", "rc": 0, "loading_weights_s": 5.45, "model_loading_s": 8.161868, "engine_ready_s": 31.196, "no_register_patch": false, "transport": "nvfs", "a
+19:57:13 p2pdma it_cufile r2 {"workload": "vllm_load", "load_format": "instanttensor", "rc": 0, "loading_weights_s": 5.88, "model_loading_s": 8.620732, "engine_ready_s": 31.733, "no_register_patch": false, "transport": "p2pdma", 
+19:57:51 p2pdma it_uring r2 {"workload": "vllm_load", "load_format": "instanttensor", "rc": 0, "loading_weights_s": 7.23, "model_loading_s": 10.964055, "engine_ready_s": 34.435, "no_register_patch": false, "transport": "p2pdma",
+19:58:28 nvfs it_cufile r2 {"workload": "vllm_load", "load_format": "instanttensor", "rc": 0, "loading_weights_s": 5.36, "model_loading_s": 8.156692, "engine_ready_s": 31.434, "no_register_patch": false, "transport": "nvfs", "a
+DONE
+E25DONE
