@@ -327,10 +327,18 @@ the I/O before returning; with `0xF` it returns in ~2 ms and reads also run 1.7x
 **Checks.**
 - True: ✓ six as-shipped LMCache runs on both transports, two patched runs, the microbenchmark on two
   transports and two cuFile versions; the one-line change is the only difference (`lmcache/lmcache_stream_flags.patch`).
-- Novel: ✓ so far. NVIDIA's cuFile spec says `cuFileReadAsync`/`cuFileWriteAsync` "will not block the host
-  thread for IO completion" (§3.4.3, §3.4.4); for flags it says only that `0xF` "will perform best" (§3.4.1),
-  not that other values make the call blocking. No LMCache issue mentions it; the `0x7` value is in its
-  cuFile, hipFile and muFile backends.
+- Novel: partly. **The symptom is published; the cause and the fix are not.** uGDS (Wei et al., arXiv
+  2610.30868, Oct 22, 2026) reports that "inside LMCache, time blocked in GDS submission calls accounts for
+  99.6% of wall-clock time" and that on a single stream "GDS retains only 40.8% of its synchronous 16-MiB read
+  bandwidth", and attributes it to GDS's design ("heavy synchronous submission blocking and inefficient
+  single-stream asynchronous dispatch"), answered with a new user-space library. Their GDS stream baseline
+  registers streams with flags 0 (`cuFileStreamRegister(s, 0)`, `test/perf/cufile_bench.cu` in
+  ScaleX-IO/uGDS) and their LMCache baseline uses LMCache's `0x7`: both are the configurations measured here
+  to block. Neither they nor NVIDIA's docs say that the blocking depends on the flags: the cuFile spec says
+  `cuFileReadAsync`/`cuFileWriteAsync` "will not block the host thread for IO completion" (§3.4.3, §3.4.4)
+  and only that `0xF` "will perform best" (§3.4.1). No LMCache issue mentions it; `0x7` is in its cuFile,
+  hipFile and muFile backends. Not found either: LMCache #6889 (failed transfers ignored), the LMCache
+  Phoenix blog (Nov 9, 2026), Range (arXiv 2610.21241), NVIDIA's performance-troubleshooting guide.
 - Not obvious: ✓ the API is documented as asynchronous, the library's code is written as asynchronous, and
   the inputs are already page aligned; the only symptom is slow stores and cache misses.
 - Needs GDSight: ✓ the server log shows slow stores; runtime-check would pass the run (direct reads and writes);
