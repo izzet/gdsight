@@ -49,6 +49,7 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E33 | Nsight follow-ups: NVTX arguments, hand-made kprobe/uprobe, CPU sampling of a registration | cuFile ranges carry no arguments; Nsight records tracefs kprobes/uprobes with arguments; its sampling missed F2's kernel loop (7 samples in 0.89 s) | H1, F2 |
 | E34 | Attach to an already-running GDS service | Nsight (system-wide) records 0 cuFile/KvikIO/CUDA calls of it; GDSight records 3,480 cuFileRead + P2P + NVMe | H1 |
 | E35 | Cold analysts: Nsight+skill pack vs GDSight+gds-diag on F5 and C3 | all four correct with measured fixes in 6–11 min; GDSight deeper on route/device/arguments, Nsight on sampling/latency | H1 |
+| E36 | Screening: 5 blinded workloads (4 known problems + 1 healthy control), no symptom given, Nsight+skill pack vs GDSight+gds-diag | core 18/19 vs 19/19, bonus 0/5 vs 3/5; errors 0 vs 2; both found true problems outside the key; W4 registration barely used (13.1 of 14.2 GiB staged) | H1, F2 |
 
 Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
@@ -1277,3 +1278,42 @@ ranges (E32).
    - Nsight: its own skill pack's helper is unusable out of the box; its one relevant expert rule excludes the copies
      that mattered.
    - GDSight: no quickstart; `op_table` gaps (copy time, speed on large traces); gds-diag's run-level PASS on C3.
+
+## E36. Screening test: no symptom given
+
+**Setup.** Five workloads in `~/screen/w1..w5`: F5, C3, F4, F2 and a healthy control (KvikIO 4 GiB read, 4 threads, drive
+rate). They are stripped of comments and docstrings with neutral names (`workloads/survey/screen/`,
+`screen_strip.py`). The answer key (`h2h/e36/ANSWER_KEY.md`) was committed before any run (`073267f`).
+
+Two fresh analysts screened all five with "find any I/O inefficiencies; not every workload necessarily has one":
+- Nsight Systems 2026.5.2 with NVIDIA's skill pack;
+- GDSight + gds-diag.
+
+Scores and details: `h2h/e36/SCORES.md`.
+
+| | Nsight + skill pack | GDSight + gds-diag |
+|---|---|---|
+| core items found (of 19) | 18 (missed W2's single cuFile thread) | 19 |
+| bonus items (of 5) | 0 | 3 (W1 cache-off trap, W2 staging, W3 cuFile thread) |
+| errors / false alarms | 0 | 2 (claimed 1.20 behaves the same but loaded 1.13; called W4's registered reads direct) |
+| healthy control | correct | correct |
+| time / commands / own code | ~18 min / ~52 / ~140 lines | ~26 min / ~38 / ~90 lines |
+
+**New true findings outside the key.**
+- **W4 (Nsight arm, checked).** With registration on, 13,388 × 1 MiB device-to-device staging copies remain
+  (13.1 GiB of 14.2 GiB), against 14,523 without. So fastsafetensors' registration costs ~1.5 s and is used for at most
+  ~8% of the data; why is not determined. GDSight's `op_table` labels these reads "direct, registered": it classifies
+  by buffer range, and the tracer cannot see cuFile's driver-API copies.
+- **W2 (Nsight arm).** Lazy pinned bounce-buffer allocation stalls all threads at start; warming saves ~37% of the I/O
+  phase.
+- **W1 (GDSight arm).** gds-diag's mitigation hint (the chunk cache) is 9× worse when followed literally.
+
+**Result.**
+1. Unprompted, both analysts screened correctly, with no false alarm on the control.
+2. Neither caught everything.
+3. GDSight's arm caught more of the known items and deeper mechanisms (thread, route, cache-off trap) but made two
+   wrong claims, one rooted in `op_table`'s classifier.
+4. Nsight's arm was faster, made no errors, and its CUDA copy records exposed a registration problem that GDSight
+   mislabeled.
+5. Each arm found things the other missed. So an analyzer's rules should combine both sources: kernel route and
+   per-call arguments from GDSight, CUDA copy and allocation records from Nsight.

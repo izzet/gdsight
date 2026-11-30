@@ -178,6 +178,8 @@ slower than vLLM's non-GDS loader: vLLM 0.32 8.66–8.73 s, vLLM 0.34 8.26–8.2
 
 **Data.** `fastsafetensors/`, `vllm/`, `registration/`, `stack620k70/`.
 
+*E36 (2026-11-30): with registration on, fastsafetensors' load still makes 13,388 of 14,523 one-MiB cuFile staging copies (Nsight CUPTI, `cuMemcpyPeerAsync`), so the ~1.5 s registration is used for at most ~8% of the data. Why is not determined.*
+
 ## F3 (GDSight limitation). Uprobe tracing inflates the cost of a P2PDMA registration about tenfold on this kernel
 
 While a registration holds `mmap_lock` for write (F2), every uprobe hit in the process waits for it: on
@@ -1075,3 +1077,16 @@ kernels that have it (T1).
   - So the earlier claim that Nsight "needs expert assembly" does not hold for these cases.
 - **Neither toolset has I/O analysis built in.** Nsight's expert rules have nothing for I/O, and its one relevant rule
   excludes small host-to-device copies. GDSight's op_table is a per-op table, not a bottleneck detector.
+
+**Screening test (E36).** Given no symptom, both arms screened five blinded workloads correctly and called the
+control healthy.
+
+| | Nsight + skill pack | GDSight + gds-diag |
+|---|---|---|
+| core items (of 19) | 18 | 19 |
+| bonus items (of 5) | 0 | 3 |
+| errors | 0 | 2 |
+| time | ~18 min | ~26 min |
+
+Each found true problems the other missed. Nsight's copy records showed that fastsafetensors' registered buffers are
+barely used (F2), which GDSight's `op_table` mislabeled.

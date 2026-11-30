@@ -1,0 +1,24 @@
+{
+    "RecipeVersion": "2026.11",
+    "RecipeName": "file_access_sum",
+    "DisplayName": "Linux File Access Summary",
+    "Options": {
+        "output": "fas_w2",
+        "force_overwrite": true,
+        "export_dir": null,
+        "input": [
+            "w2_a.nsys-rep"
+        ],
+        "start": null,
+        "end": null,
+        "disable_alignment": false,
+        "filter_time": null,
+        "filter_nvtx": null,
+        "mode": "concurrent"
+    },
+    "StartTime": "2026-11-30 05:21:55.860586",
+    "EndTime": "2026-11-30 05:21:57.240926",
+    "Outputs": {
+        "file_access_stats.ipynb": "Notebook"
+    }
+}
