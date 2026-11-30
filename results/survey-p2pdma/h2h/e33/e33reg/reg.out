@@ -1,0 +1,7 @@
+REG_START 26472.137048182
+REG_END 26473.02558778 dur_s 0.889
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-308f.qdstrm'
+[1/1] [0%                          ] reg.nsys-rep[1/1] [0%                          ] reg.nsys-rep[1/1] [1%                          ] reg.nsys-rep[1/1] [2%                          ] reg.nsys-rep[1/1] [5%                          ] reg.nsys-rep[1/1] [6%                          ] reg.nsys-rep[1/1] [8%                          ] reg.nsys-rep[1/1] [==18%                       ] reg.nsys-rep[1/1] [==19%                       ] reg.nsys-rep[1/1] [==20%                       ] reg.nsys-rep[1/1] [==21%                       ] reg.nsys-rep[1/1] [===================79%      ] reg.nsys-rep[1/1] [======================92%   ] reg.nsys-rep[1/1] [=======================96%  ] reg.nsys-rep[1/1] [========================98% ] reg.nsys-rep[1/1] [========================100%] reg.nsys-rep[1/1] [========================100%] reg.nsys-rep
+Generated:
+	/home/cc/repro/survey/out/e33reg/reg.nsys-rep

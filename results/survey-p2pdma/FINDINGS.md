@@ -1053,3 +1053,13 @@ mappings inside the GPU BAR.
 The tool problems are candidates for the outward drafts (cuFile, Nsight); none was searched for prior reports yet.
 Possible improvement, not tried: `dma:dma_map_phys` as a tracepoint marker for runtime-check and GDSight on
 kernels that have it (T1).
+
+**Follow-ups (E33).**
+- cuFile's NVTX ranges carry no arguments (no size, offset or buffer); KvikIO's carry the request size.
+- Nsight records kprobes and uprobes defined by hand in tracefs, with register arguments: 256 P2PDMA-mapping hits and
+  256 `cuFileRead` records (buffer, size, offset) for a GPU-direct `gdsio` read, 0 for a CPU read. GDSight's eBPF
+  probes differ from that only in what runs inside the probe (filters, entry/exit pairing, state, deep argument reads);
+  E32's cases needed none of it.
+- Nsight's CPU sampling took 7 samples on the registering thread during a 0.89 s P2PDMA registration and none in the
+  per-page loop, so it does not show F2's cause; bpftrace did (E30). The reason it misses that kernel time was not
+  determined.

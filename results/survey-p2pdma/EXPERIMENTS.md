@@ -46,6 +46,7 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E30 | Why registration is slower on 7.0 | same per-page loop, ~20% more CPU per page (extra insert_page/set_ptes) | F2 |
 | E31 | GDSight trace of LMCache on kernel 7.0, cuFile 1.13 vs 1.20 | one cuFile I/O thread issues all I/O; 1.20 removes the 70 ms store tail; the remaining 10% gap is 8% less KV retrieved | F4 |
 | E32 | Head-to-head: same runs under iostat, cuFile stats, strace, Nsight Systems 2026.5.2 (5 configs), runtime-check, GDSight | Nsight at full strength shows every mechanism and, with SQL, the same per-class device numbers; GDSight adds integration, not visibility | H1, C3, F4, F5 |
+| E33 | Nsight follow-ups: NVTX arguments, hand-made kprobe/uprobe, CPU sampling of a registration | cuFile ranges carry no arguments; Nsight records tracefs kprobes/uprobes with arguments; its sampling missed F2's kernel loop (7 samples in 0.89 s) | H1, F2 |
 
 Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
@@ -1129,3 +1130,60 @@ Problems met, each reproduced in every case it was tried:
    checks of C3, F4 and F5 overstated what only GDSight shows; see H1 in `FINDINGS.md`.
 5. **Possible improvement for runtime-check and GDSight (not tried).** `dma:dma_map_phys` is a tracepoint, a steadier
    marker than kprobing internal functions, which changed in 6.17 (T1). Whether it exists on 6.8 was not checked.
+
+## E33. Three follow-ups to E32: NVTX arguments, hand-made probes, CPU sampling
+
+The question: is GDSight's remaining difference that it is programmable? Raw data: `h2h/e33/`; reports on the node in
+`~/repro/survey/out/e33probes`, `e33reg`.
+
+**1. Do cuFile's NVTX ranges carry arguments?** No. In the three E32 reports no cuFile range has a payload: its ranges
+carry a name, a time and a thread, but no size, offset or buffer (`tools/nsys_nvtx_payloads.py`). KvikIO's ranges do
+carry the request size (`uint64Value` 1,048,576 and 3,072).
+
+**2. Does Nsight record probes a user defines by hand?** Yes. `workloads/survey/nsys_custom_probes.sh` creates two
+tracefs dynamic events and records them with `nsys --ftrace=kprobes/...,uprobes/...` during 256 MiB `gdsio` reads,
+then removes them and restores `tracing_on`:
+- a kprobe on `__pci_p2pdma_update_state`;
+- a uprobe on cuFile 1.20's `cuFileRead` that fetches buffer, size and offset from the argument registers.
+
+| `gdsio`, 256 × 1 MiB | kprobe `__pci_p2pdma_update_state` | uprobe `cuFileRead` (buf, size, off) |
+|---|---|---|
+| GPU-direct (`-x 0`) | 256 | 256, e.g. `buf=0x1001e200000 size=1048576 off=1048576` |
+| CPU (`-x 1`) | 0 | 0 (gdsio does not call `cuFileRead` here) |
+
+So someone who knows tracefs can make Nsight record GDSight's key probes, with arguments, and see them on its timeline.
+
+What tracefs probes do not have, and GDSight's eBPF programs do:
+- logic in the kernel: filtering by process, pairing entry with exit, state across events;
+- reading through pointers beyond fixed offsets;
+- capturing a cuFile batch array of up to 256 entries in one event (`cufile.bpf.c`).
+
+None of the three cases in E32 needed these. Appending with `tee -a` to `kprobe_events` was refused with EINVAL on
+this kernel; a shell `>>` works.
+
+**3. Does Nsight's CPU sampling show F2's per-page registration loop?** Not here. A 4 GiB P2PDMA registration
+(`reg_once.py`, KvikIO) was profiled under Nsight, as root with `--run-as`, in three ways:
+- process-tree sampling with DWARF backtraces;
+- system-wide sampling with frame-pointer backtraces;
+- process-tree sampling with the kernel's perf throttle off (`perf_cpu_time_max_percent` 0, restored to 25).
+
+| | registration | samples on the registering thread during it | in `vm_insert_page`/`insert_page` |
+|---|---|---|---|
+| Nsight, process-tree | 0.889 s | 7 | 0 |
+| Nsight, throttle off | 0.885 s | 7 | 0 |
+| Nsight, system-wide | 0.891 s | not windowed; 0 stacks in the loop out of 4,697 samples | 0 |
+| bpftrace `profile` (E30) | 0.88–0.90 s | 2,925–2,968 | `insert_page` in 80–82% |
+
+Other observations from these runs:
+- Nsight's process-tree samples elsewhere were mostly NumPy's OpenBLAS threads spinning (62,296 of 67,927).
+- Its kernel frames are unresolved addresses in the report (resolved here against `/proc/kallsyms`).
+- Process-tree mode records only the kernel leaf frame.
+- Why the registering thread is barely sampled while it runs in the kernel was not determined. So F2's mechanism
+  still came only from bpftrace (and the driver source), not from Nsight or GDSight.
+
+Nsight did not slow the registration (0.885–0.891 s against 0.88–0.90 s untraced), unlike GDSight's uprobes (F3).
+
+**Result.** Nsight can be made to record arbitrary kprobes and uprobes with register and fixed-offset arguments. So
+"programmable" separates GDSight from Nsight only for logic inside the probes (filtering, pairing, state, deep argument
+reads), and none of the E32 cases needed that. For kernel CPU time inside a driver call (F2), neither tool showed the
+cause; bpftrace did.
