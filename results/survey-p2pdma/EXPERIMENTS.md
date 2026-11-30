@@ -47,6 +47,8 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E31 | GDSight trace of LMCache on kernel 7.0, cuFile 1.13 vs 1.20 | one cuFile I/O thread issues all I/O; 1.20 removes the 70 ms store tail; the remaining 10% gap is 8% less KV retrieved | F4 |
 | E32 | Head-to-head: same runs under iostat, cuFile stats, strace, Nsight Systems 2026.5.2 (5 configs), runtime-check, GDSight | Nsight at full strength shows every mechanism and, with SQL, the same per-class device numbers; GDSight adds integration, not visibility | H1, C3, F4, F5 |
 | E33 | Nsight follow-ups: NVTX arguments, hand-made kprobe/uprobe, CPU sampling of a registration | cuFile ranges carry no arguments; Nsight records tracefs kprobes/uprobes with arguments; its sampling missed F2's kernel loop (7 samples in 0.89 s) | H1, F2 |
+| E34 | Attach to an already-running GDS service | Nsight (system-wide) records 0 cuFile/KvikIO/CUDA calls of it; GDSight records 3,480 cuFileRead + P2P + NVMe | H1 |
+| E35 | Cold analysts: Nsight+skill pack vs GDSight+gds-diag on F5 and C3 | all four correct with measured fixes in 6–11 min; GDSight deeper on route/device/arguments, Nsight on sampling/latency | H1 |
 
 Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
@@ -1187,3 +1189,91 @@ Nsight did not slow the registration (0.885–0.891 s against 0.88–0.90 s untr
 "programmable" separates GDSight from Nsight only for logic inside the probes (filtering, pairing, state, deep argument
 reads), and none of the E32 cases needed that. For kernel CPU time inside a driver call (F2), neither tool showed the
 cause; bpftrace did.
+
+## E34. Observing a GDS process that is already running
+
+`workloads/survey/attach_test.sh` starts `svc_reader.py`, a KvikIO loop of 20 × 1 MiB + 200 × 3 KiB reads per round.
+After 5 s it runs each tool for 10 s. Raw: `h2h/e34attach/`.
+- Nsight Systems 2026.5.2, as root, with every system-wide option: `--cuda-trace-scope=system-wide`, NVTX, GDS, OS
+  runtime, `--syscall=pid-namespace`, `--sample=system-wide`, ftrace `block_rq_issue`.
+- GDSight's tracer server (`~/dc-prefix-wheeldmaiter`).
+
+| tool, started after the service | the service's cuFile/KvikIO calls | P2P mappings | NVMe commands | its syscalls |
+|---|---|---|---|---|
+| Nsight | 0 NVTX ranges, 0 CUDA calls | – | (system-wide ftrace only) | 33,210 `pread64` (eBPF) |
+| GDSight | 3,480 `cuFileRead` | 3,480 | 3,480 | 38,700 `pread64` |
+
+Nsight's CUDA, NVTX and GDS tracing covers only processes it launches, or, in system-wide scope, processes launched
+after collection starts ("System-wide CUDA trace … processes … that are launched after collection starts"). Its kernel
+sources (eBPF syscalls, sampling, ftrace) do cover running processes, and so would E33's hand-made tracefs uprobes.
+
+GDSight's probes attach to the library file and to the kernel, so they see a running service with full per-call detail.
+
+Pitfall met: GDSight's `datacrumbs_server_stop.sh` kills every process whose environment carries the server's run id,
+which included the calling script. Starting the server in its own session (`setsid`) avoids it, as `tools/trace_cmd.sh`
+already does.
+
+## E35. Cold analysts: the same problem given to fresh agents with Nsight only or GDSight + gds-diag only
+
+**Why.** In E32 I knew the answers, so "Nsight needs expert assembly" was an impression, not a measurement.
+
+**Setup.** Four fresh agents, run one at a time on the node. Each got only the symptom, the node, one toolset, and a
+ban on reading prior results, the other toolset, bpftrace, perf and strace.
+- **Nsight arm:** Nsight Systems 2026.5.2, NVIDIA's AI skill pack that ships with it
+  (`/opt/nvidia/nsight-systems/2026.5.2/skills/nsight-systems/SKILL.md`, a Preview feature), the online docs, and the
+  `tracing_on` quirk.
+- **GDSight arm:** the GDSight tracer prefix, `trace_cmd.sh` and `op_table.py`, documented only by their script headers
+  (GDSight has no user quickstart), gds-diag with its README, and the probe-link setup note.
+
+Both arms could use non-tracing Linux tools and write their own scripts. The F5 briefs did not say that fix variants
+could be run; the C3 briefs did, for both arms. Raw: `h2h/e35/` (each arm's `log.md`, scripts and summaries).
+
+**F5 (HDF5 chunked read into GPU memory).** Both arms found the main diagnosis: host path through HDF5's chunk cache,
+262,144 one-KiB copies dominating, fix by whole-chunk copies or full-width chunks.
+
+| | Nsight + skill pack | GDSight + gds-diag |
+|---|---|---|
+| time / commands | ~6 min / 24 | ~11 min / 26 |
+| profiled runs / own code | 2 / 41 lines | 4 traced + 2 untraced / ~75 lines |
+| only this arm reported | 92% of CPU samples inside `cudaMemcpy` from `H5FD__gds_ctl` (backtraces); GPU busy 10% | copies requested as device-to-device from host memory (the VFD's pointer misclassification; CUPTI reports the resolved kind, host-to-device); cache-off variant measured (37.8 s, 262,144 direct 1 KiB reads, 5.0× device bytes); chunk offsets not 4 KiB-aligned |
+| fix variants run | none (read the brief as "the given command only") | 3 |
+| friction | skill pack's helper CLI cannot run (bundled Python lacks duckdb/pyarrow/pandas); CPU sampling silently off at `perf_event_paranoid` 4 until run as root; `cuda_memcpy_sync` rule excludes host-to-device copies ≤ 64 KB, so it misses the problem; `file_access_sum` and the GDS counters empty | no quickstart; `op_table` does not count `cudaMemcpy` time and was still running after 6 min on the 262k-op trace; `pkill -f` matched its own shell |
+
+**C3 (KvikIO mixed reads).** Both arms found the 2,000 POSIX reads under KvikIO's 16 KiB threshold, 2.67× device
+bytes from 8 KiB commands, and the 1 MiB reads going direct but staged through cuFile's internal GPU buffer.
+**Both also found two things our C3 card never noted:**
+- all 200 cuFile reads run on one KvikIO worker thread (`KVIKIO_NTHREADS` default 1);
+- about 0.68–0.7 s of the run is cuFile handle registration (consistent with O5).
+
+Both measured the same fix: coalescing plus 8 KvikIO threads, read phase 2.7–2.9× faster, wall time 0.86 → 0.74 s.
+
+| | Nsight + skill pack | GDSight + gds-diag |
+|---|---|---|
+| time / commands | ~11 min / 32 | ~7.5 min / 20 |
+| profiled runs / own code | 6 / ~90 lines | 5 traced / ~90 lines |
+| device bytes per class | hand-written matching of ftrace `block_rq` to `pread` calls | `op_table` output directly |
+| route of the 1 MiB reads | inferred (no host-to-device copies, device-to-device copies, gdscheck) | P2P mapping per op (`p2p=1`) |
+| only this arm reported | device latency per request (`block_rq` issue → complete); breakdown of the handle setup (2 context create/destroy, 1,093 ioctls, a 100 ms usleep) | none beyond the shared findings |
+| gaps | no cuFile arguments; no built-in device attribution; skill helper CLI unusable; GDS counters need cuFile 1.16; storage metrics empty | driver-API copies invisible (cuFile and KvikIO do not use cudart); no NVMe completion events; `openat` flags not recorded; gds-diag alone prints "PASS, no warnings" |
+
+Caveat: `rag_mixed.py`'s docstring names the bypass ("silent read-amplification"), and both C3 agents could read it.
+The GDSight agent said so and grounded every claim in tool output. C3 is therefore a weaker test of discovery than F5.
+
+**Default Nsight, no options** (`h2h/e35/default_nsys/`). `nsys profile` with its defaults (`cuda,nvtx,osrt,opengl`) on C3
+records KvikIO's own NVTX ranges (2,000 "Buffered pread") and 2,200 `pread` OS-runtime calls, without sizes. It records
+no cuFile ranges: KvikIO loads the wheel's cuFile 1.13, which honors `profile.nvtx: false`. cuFile 1.20 always emits its
+ranges (E32).
+
+**Results.**
+1. Cold, both toolsets reached correct diagnoses and measured fixes on both cases, in 6–11 minutes, with 20–32 commands
+   and 41–90 lines of own code each. Nsight with NVIDIA's skill pack is a capable GDS analysis setup in practice. My E32
+   impression that it "needs expert assembly" is not supported for these cases: the agents assembled it themselves.
+2. The differences are in depth and evidence, not in reaching the answer:
+   - GDSight gave per-op device attribution and route evidence directly; Nsight agents wrote ftrace matching or inferred
+     the route.
+   - GDSight's argument capture exposed the VFD's wrong copy kind.
+   - Nsight gave CPU-sampling and backtrace context and device latency, which GDSight does not.
+3. Tool friction recorded for both:
+   - Nsight: its own skill pack's helper is unusable out of the box; its one relevant expert rule excludes the copies
+     that mattered.
+   - GDSight: no quickstart; `op_table` gaps (copy time, speed on large traces); gds-diag's run-level PASS on C3.

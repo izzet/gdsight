@@ -1,0 +1,10 @@
+service pid 156348 (started before both tools)
+SVC_PID 156348
+SVC_DONE rounds 1113 big 22260 small 222600 s 75.1
+NSIGHT (system-wide, started after the service):
+  NVTX ranges of the service: 0 [] | all processes: 0
+  CUDA API calls of the service: 0 | CPU samples of the service: 1691
+  eBPF syscalls of the service: 86642 {'clock_nanosleep': 40752, 'pread64': 33210, 'futex': 12478, 'poll': 202}
+  diag: ['Not all NVTX events might have been collected.', 'No NVTX events collected. Does the process use NVTX?', 'CUDA profiling might have not been started correctly.', 'No CUDA events collected. Does the process use CUDA?']
+GDSIGHT (tracer started after the service): trace found
+  events of the service: 87420 [('pread64', 38700), ('pread', 38280), ('nvme_setup_cmd', 3480), ('__pci_p2pdma_update_state', 3480), ('cuFileRead', 3480)]

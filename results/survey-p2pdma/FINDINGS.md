@@ -1063,3 +1063,15 @@ kernels that have it (T1).
 - Nsight's CPU sampling took 7 samples on the registering thread during a 0.89 s P2PDMA registration and none in the
   per-page loop, so it does not show F2's cause; bpftrace did (E30). The reason it misses that kernel time was not
   determined.
+
+**Attach and cold-analyst tests (E34, E35).**
+- **Attach.** Started after a running KvikIO service, Nsight (system-wide) records none of its cuFile, KvikIO or CUDA
+  calls; GDSight records all of them with P2P mappings and NVMe commands. For long-running services this is a measured
+  difference.
+- **Cold analysts.** Fresh agents given only the symptom solved F5 and C3 with either toolset (Nsight with NVIDIA's own AI
+  skill pack, or GDSight + gds-diag), in 6–11 minutes each.
+  - GDSight's answers carried per-op route and device evidence directly and exposed the VFD's wrong copy kind.
+  - Nsight's carried CPU-sampling, backtrace and device-latency context.
+  - So the earlier claim that Nsight "needs expert assembly" does not hold for these cases.
+- **Neither toolset has I/O analysis built in.** Nsight's expert rules have nothing for I/O, and its one relevant rule
+  excludes small host-to-device copies. GDSight's op_table is a per-op table, not a bottleneck detector.

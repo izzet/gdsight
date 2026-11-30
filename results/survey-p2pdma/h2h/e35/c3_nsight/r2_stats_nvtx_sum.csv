@@ -1,0 +1,36 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+19.9,919475816,2200,417943.6,228520.5,9028,31248322,1617611.7,PushPop,"libkvikio:std::future<long unsigned int> kvikio::FileHandle::pread(void*, std::size_t, std::size_t, std::size_t, std::size_t, bool, kvikio::ThreadPool*)"
+19.5,902957496,2000,451478.7,257295.0,145634,31241058,1689030.0,PushPop,"libkvikio:std::size_t kvikio::detail::posix_device_read(int, const void*, std::size_t, std::size_t, std::size_t, int)"
+15.5,716152971,1,716152971.0,716152971.0,716152971,716152971,0.0,PushPop,"libkvikio:kvikio::CompatModeManager::CompatModeManager(const std::string&, const std::string&, mode_t, kvikio::CompatMode, kvikio::FileHandle*)"
+15.4,714997344,1,714997344.0,714997344.0,714997344,714997344,0.0,PushPop,libkvikio:std::optional<CUfileError> kvikio::CUFileHandleWrapper::register_handle(int)
+10.8,499196181,2000,249598.1,200473.0,112752,686714,127691.0,PushPop,libkvikio:Buffered pread
+4.2,192845237,200,964226.2,646949.0,584692,32398941,2768054.0,PushPop,libkvikio:task
+4.2,192185738,200,960928.7,643242.0,581195,32357312,2765669.6,PushPop,"libkvikio:std::size_t kvikio::FileHandle::read_impl(void*, std::size_t, std::size_t, std::size_t, bool)"
+4.1,190633298,200,953166.5,636008.5,572910,32342304,2764919.0,PushPop,:cuFileRead
+3.8,178078604,200,890393.0,624211.5,558062,32184897,2460081.8,PushPop,:cuFileHandleNVFS
+2.1,97996130,2000,48998.1,2088.5,822,20531554,826137.9,PushPop,libkvikio:kvikio::BounceBufferPool<Allocator>::Buffer kvikio::BounceBufferPool<Allocator>::get() [with Allocator = kvikio::CudaPinnedAllocator]
+0.2,7857989,2000,3929.0,3065.0,1473,33914,3104.9,PushPop,libkvikio:kvikio::BounceBufferPool<Allocator>::Buffer::~Buffer() [with Allocator = kvikio::CudaPinnedAllocator]
+0.1,6029973,2000,3015.0,2294.0,1102,31559,2821.6,PushPop,"libkvikio:void kvikio::BounceBufferPool<Allocator>::put(void*, std::size_t) [with Allocator = kvikio::CudaPinnedAllocator; std::size_t = long unsigned int]"
+0.1,4196342,2000,2098.2,1102.0,611,862987,22141.0,PushPop,libkvikio:static CUstream_st* kvikio::detail::StreamCachePerThreadAndContext::get()
+0.0,2195147,4000,548.8,451.0,111,9037,521.9,PushPop,"libkvikio:std::pair<std::stack<void*>, long unsigned int> kvikio::BounceBufferPool<Allocator>::_ensure_buffer_size() [with Allocator = kvikio::CudaPinnedAllocator]"
+0.0,1489135,4000,372.3,240.0,90,10580,507.1,PushPop,"libkvikio:void kvikio::BounceBufferPool<Allocator>::_deallocate_buffers(std::stack<void*>&, std::size_t) [with Allocator = kvikio::CudaPinnedAllocator; std::size_t = long unsigned int]"
+0.0,1446240,4000,361.6,241.0,80,13155,484.5,PushPop,libkvikio:void* kvikio::BounceBufferPool<Allocator>::Buffer::get() const [with Allocator = kvikio::CudaPinnedAllocator]
+0.0,943479,2000,471.7,341.0,130,8506,526.5,PushPop,libkvikio:static kvikio::BounceBufferPool<Allocator>& kvikio::BounceBufferPool<Allocator>::instance() [with Allocator = kvikio::CudaPinnedAllocator]
+0.0,493240,1,493240.0,493240.0,493240,493240,0.0,PushPop,libkvikio:kvikio::defaults::defaults()
+0.0,400865,2,200432.5,200432.5,6873,393992,273734.5,PushPop,"libkvikio:void kvikio::FileWrapper::open(const std::string&, const std::string&, bool, mode_t)"
+0.0,397790,2,198895.0,198895.0,5761,392029,273132.7,PushPop,"libkvikio:int kvikio::open_fd(const std::string&, const std::string&, bool, mode_t)"
+0.0,41989,6,6998.2,356.0,100,40306,16319.2,PushPop,libkvikio:void kvikio::FileHandle::close()
+0.0,24358,24,1014.9,105.5,90,12373,2805.4,PushPop,libkvikio:void kvikio::FileWrapper::close()
+0.0,20239,12,1686.6,110.0,91,18615,5331.7,PushPop,libkvikio:void kvikio::CUFileHandleWrapper::unregister_handle()
+0.0,8206,14,586.1,335.5,271,2896,696.7,PushPop,libkvikio:kvikio::FileWrapper::~FileWrapper()
+0.0,7965,1,7965.0,7965.0,7965,7965,0.0,PushPop,:cuFileHandleDeregister
+0.0,5680,1,5680.0,5680.0,5680,5680,0.0,PushPop,"libkvikio:kvikio::FileHandle::FileHandle(const std::string&, const std::string&, mode_t, kvikio::CompatMode)"
+0.0,2185,3,728.3,401.0,321,1463,637.5,PushPop,libkvikio:kvikio::FileHandle::~FileHandle()
+0.0,1594,1,1594.0,1594.0,1594,1594,0.0,PushPop,libkvikio:static unsigned int kvikio::defaults::get_num_threads_from_env()
+0.0,992,1,992.0,992.0,992,992,0.0,PushPop,libkvikio:kvikio::ThreadPool* kvikio::{anonymous}::get_thread_pool_per_block_device(const std::string&)
+0.0,872,4,218.0,235.5,150,251,46.1,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view, T) [with T = bool; std::string_view = std::basic_string_view<char>]"
+0.0,662,1,662.0,662.0,662,662,0.0,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view, T) [with T = std::vector<int>; std::string_view = std::basic_string_view<char>]"
+0.0,661,2,330.5,330.5,260,401,99.7,PushPop,"libkvikio:int kvikio::open_fd_parse_flags(const std::string&, bool)"
+0.0,631,1,631.0,631.0,631,631,0.0,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view, T) [with T = CompatMode; std::string_view = std::basic_string_view<char>]"
+0.0,280,1,280.0,280.0,280,280,0.0,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view, T) [with T = RemoteReactorDispatch; std::string_view = std::basic_string_view<char>]"
+0.0,241,1,241.0,241.0,241,241,0.0,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view, T) [with T = RemoteIOBackend; std::string_view = std::basic_string_view<char>]"

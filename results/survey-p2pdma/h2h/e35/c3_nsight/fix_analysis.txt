@@ -1,0 +1,30 @@
+####### r5_nt8_coal16k
+== block requests on nvme1n1 attributed to the enclosing syscall on the issuing thread
+pread64 ret=16384: reqs=375 dev_bytes=6144000 (5.86 MiB) sizes_KiB={16: 375} dev_lat_us mean=613.1 med=827.5 max=1324.8
+pread64 ret=1048576: reqs=200 dev_bytes=209715200 (200.00 MiB) sizes_KiB={1024: 200} dev_lat_us mean=1086.3 med=1131.4 max=1388.6
+== syscalls (OSRT) and bytes returned (OSRT file access)
+pread64 ret=16384: calls=375 mean_us=639.8 med_us=852.3 sum_ms=239.9
+pread64 ret=1048576: calls=200 mean_us=1162.7 med_us=1204.4 sum_ms=232.5
+== per-op NVTX ranges (kvikio/cuFile) and CUDA copies nested in them
+:cuFileRead: n=575 mean_us=896.3 med_us=951.9 p95_us=1374.9 sum_thread_ms=515.4 copies(kind,n,bytes)=[(8, 575, 215859200)]
+  std::optional<CUfileError> kvikio::CUFileHandleWrapper::register_handl start=+     5.9ms dur=   711.9ms tid=168209
+  void kvikio::CUFileHandleWrapper::unregister_handle()                  start=+   717.8ms dur=     0.0ms tid=168209
+read phase (first pread start .. last pread end): +720.8ms .. +805.3ms = 84.5 ms
+CUDA driver API inside register_handle window (any thread):
+OSRT on the registering thread inside register_handle window:
+cuFileRead threads=8 busy/span=6.21
+####### r6_nt8_thr0
+== block requests on nvme1n1 attributed to the enclosing syscall on the issuing thread
+pread64 ret=8192: reqs=2000 dev_bytes=16384000 (15.62 MiB) sizes_KiB={8: 2000} dev_lat_us mean=216.2 med=111.0 max=1396.3
+pread64 ret=1048576: reqs=200 dev_bytes=209715200 (200.00 MiB) sizes_KiB={1024: 200} dev_lat_us mean=614.3 med=544.3 max=1395.5
+== syscalls (OSRT) and bytes returned (OSRT file access)
+pread64 ret=8192: calls=2000 mean_us=239.3 med_us=135.0 sum_ms=478.7
+pread64 ret=1048576: calls=200 mean_us=693.0 med_us=622.7 sum_ms=138.6
+== per-op NVTX ranges (kvikio/cuFile) and CUDA copies nested in them
+:cuFileRead: n=2200 mean_us=338.5 med_us=201.2 p95_us=781.4 sum_thread_ms=744.7 copies(kind,n,bytes)=[(8, 2200, 215859200)]
+  std::optional<CUfileError> kvikio::CUFileHandleWrapper::register_handl start=+     5.8ms dur=   708.5ms tid=168367
+  void kvikio::CUFileHandleWrapper::unregister_handle()                  start=+   714.4ms dur=     0.0ms tid=168367
+read phase (first pread start .. last pread end): +717.3ms .. +885.3ms = 168.0 ms
+CUDA driver API inside register_handle window (any thread):
+OSRT on the registering thread inside register_handle window:
+cuFileRead threads=8 busy/span=4.47

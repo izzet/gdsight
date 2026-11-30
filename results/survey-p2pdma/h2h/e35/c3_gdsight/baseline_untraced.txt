@@ -1,0 +1,6 @@
+RAG_MIXED na=200 sa=1048576 nb=2000 sb=3072 threads=8 ops=2200 in 0.866s
+read_ios 2205 merges 1 sectors 441648 MiB 215.6484375
+RAG_MIXED na=200 sa=1048576 nb=2000 sb=3072 threads=8 ops=2200 in 0.855s
+read_ios 2205 merges 1 sectors 441648 MiB 215.6484375
+RAG_MIXED na=200 sa=1048576 nb=2000 sb=3072 threads=8 ops=2200 in 0.888s
+read_ios 2205 merges 1 sectors 441648 MiB 215.6484375
