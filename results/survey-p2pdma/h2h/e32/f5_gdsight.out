@@ -1,0 +1,3 @@
+/home/cc/repro/survey/bin/trace_cmd.sh: line 33: 138867 Killed                  setsid timeout "${TIMEOUT:-600}" datacrumbs_run --app "$app" > "$LOG" 2>&1 < /dev/null
+log /home/cc/repro/survey/out/e32/f5_gdsight.log
+trace /home/cc/repro/survey/out/e32/f5_gdsight.pfw.gz

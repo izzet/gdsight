@@ -1,0 +1,89 @@
+{
+  "tool": {
+    "name": "gds-diag",
+    "version": "1.0.0",
+    "git_commit": "3568fac6197a"
+  },
+  "mode": "runtime-check",
+  "path": "/mnt/nvme1",
+  "fs_type": "ext4",
+  "device": "nvme1n1",
+  "platform_routes": {
+    "native": true,
+    "p2pdma": true,
+    "detail": "NVMe: Supported"
+  },
+  "observation": {
+    "command": "/home/cc/survey-venv/bin/python /home/cc/repro/survey/bin/rag_mixed.py --threads 8",
+    "exit_code": 0,
+    "seconds": 3.25,
+    "device_read_mib": 215.64453125,
+    "nvfs_stats_enabled": true,
+    "nvfs_reads": 0,
+    "nvfs_read_mib": 0,
+    "kernel_counts": {
+      "__pci_p2pdma_update_state": 200,
+      "nvfs_get_p2p_dma_mapping": 0,
+      "filemap_read": 2930,
+      "iomap_dio_rw": 200
+    },
+    "kernel_trace_note": null
+  },
+  "sections": {
+    "Workload": [
+      {
+        "check": "Workload exit status",
+        "status": "PASS",
+        "finding": "The workload exited 0 after 3.2 s.",
+        "mitigation": null,
+        "evidence": "/home/cc/survey-venv/bin/python /home/cc/repro/survey/bin/rag_mixed.py --threads 8"
+      }
+    ],
+    "Observed Data Path": [
+      {
+        "check": "nvidia-fs reads",
+        "status": "INFO",
+        "finding": "No reads were served by nvidia-fs during the run.",
+        "mitigation": null,
+        "evidence": "/proc/driver/nvidia-fs/stats: Reads n= delta 0"
+      },
+      {
+        "check": "PCI P2PDMA mappings",
+        "status": "INFO",
+        "finding": "200 scatter-gather segments were mapped to GPU memory by the kernel P2PDMA path.",
+        "mitigation": null,
+        "evidence": "__pci_p2pdma_update_state: 200 calls (system-wide)"
+      },
+      {
+        "check": "nvidia-fs P2P mappings",
+        "status": "INFO",
+        "finding": "nvidia-fs mapped no GPU buffer for P2P DMA.",
+        "mitigation": null,
+        "evidence": "nvfs_get_p2p_dma_mapping: 0 calls (system-wide)"
+      },
+      {
+        "check": "Host read path",
+        "status": "INFO",
+        "finding": "Buffered reads through the page cache: 2930 calls; direct-I/O calls: 200. Both are system-wide counts.",
+        "mitigation": null,
+        "evidence": "filemap_read=2930, iomap_dio_rw=200"
+      },
+      {
+        "check": "Device reads",
+        "status": "INFO",
+        "finding": "215.6 MiB were read from nvme1n1 during the run (all processes using the device).",
+        "mitigation": null,
+        "evidence": "/sys/class/block/nvme1n1/stat sectors-read delta"
+      }
+    ],
+    "Diagnosis": [
+      {
+        "check": "Direct GDS in this run",
+        "status": "PASS",
+        "finding": "Reads reached GPU memory directly through PCI P2PDMA. Some reads may still have taken the host path; this check counts the run as a whole.",
+        "mitigation": null,
+        "evidence": null
+      }
+    ]
+  }
+}

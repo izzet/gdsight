@@ -1,0 +1,50 @@
+01:37:55 c3 base rc=0 wall=3.32
+01:43:07 c3 stats rc=0 wall=311.32
+01:43:31 c3 strace rc=0 wall=4.49
+01:43:41 c3 nsys rc=139 wall=9.36
+01:43:42 c3 rc rc=1 wall=0.01
+01:44:10 c3 gdsight rc=0 wall=26.87
+01:44:17 f5 base rc=0 wall=5.76
+# restart with fixed stats capture and absolute OUTDIR
+01:47:23 c3 stats rc=0 wall=3.89
+01:47:32 c3 rc rc=0 wall=7.71
+01:47:32 DONE
+01:47:39 f5 base rc=0 wall=5.65
+01:47:46 f5 stats rc=0 wall=5.87
+01:47:53 f5 strace rc=0 wall=6.15
+01:48:07 f5 nsys rc=139 wall=13.11
+01:48:18 f5 rc rc=0 wall=9.75
+01:48:48 f5 gdsight rc=0 wall=29.03
+01:48:56 f4 base rc=0 wall=6.96
+01:49:05 f4 stats rc=0 wall=7.84
+01:49:15 f4 strace rc=0 wall=8.33
+01:49:31 f4 nsys rc=139 wall=15.31
+01:49:44 f4 rc rc=0 wall=11.06
+01:50:15 f4 gdsight rc=0 wall=30.14
+01:50:15 DONE
+# nsys ablations
+01:51:05 c3 nsys_nogdsm rc=0 wall=9.14
+01:51:12 c3 nsys_gdsonly rc=0 wall=5.76
+01:51:24 c3 nsys_deep rc=139 wall=11.54
+01:51:39 f5 nsys_nogdsm rc=0 wall=13.57
+01:51:49 f5 nsys_gdsonly rc=0 wall=8.02
+01:52:04 f5 nsys_deep rc=139 wall=14.52
+01:52:21 f4 nsys_nogdsm rc=0 wall=15.34
+01:52:31 f4 nsys_gdsonly rc=0 wall=9.46
+01:52:52 f4 nsys_deep rc=139 wall=19.54
+01:52:52 DONE
+# nsys_max
+01:57:11 c3 nsys_max rc=139 wall=13.05
+01:57:29 f5 nsys_max rc=139 wall=17.16
+01:57:51 f4 nsys_max rc=139 wall=20.83
+01:57:51 DONE
+# nsys_max rerun after resetting trace_clock=local, set_event empty
+01:59:12 c3 nsys_max rc=139 wall=12.97
+01:59:31 f5 nsys_max rc=139 wall=17.72
+01:59:52 f4 nsys_max rc=139 wall=20.76
+01:59:52 DONE
+# nsys_max rerun with tracing_on=0 (nsys reads tracing_on=1 as ftrace in use)
+02:01:02 c3 nsys_max rc=139 wall=13.05
+02:01:22 f5 nsys_max rc=139 wall=18.2
+02:01:44 f4 nsys_max rc=139 wall=20.78
+02:01:44 DONE

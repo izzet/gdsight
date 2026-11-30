@@ -1,0 +1,42 @@
+
+Installing required Python packages ... (date: [2026-11-30 01:55:05)
+Using dependency install lock: "/home/cc/.nsightsystems/venv.install.lock"
+Running install.py command: /opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/python/bin/python /opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/python/packages/nsys_recipe/install.py --no-jupyter --no-dask --recipe file_access_sum --venv /home/cc/.nsightsystems/venv 
+Requirement already satisfied: pip in /home/cc/.nsightsystems/venv/lib/python3.12/site-packages (26.0.1)
+Collecting pip
+  Using cached pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+Using cached pip-26.3-py3-none-any.whl (2.0 MB)
+Installing collected packages: pip
+  Attempting uninstall: pip
+    Found existing installation: pip 26.0.1
+    Uninstalling pip-26.0.1:
+      Successfully uninstalled pip-26.0.1
+Successfully installed pip-26.3
+Collecting numpy>=2.0.0 (from -r /opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/python/packages/nsys_recipe/requirements/common.txt (line 1))
+  Using cached numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Collecting pandas>=2.1.0 (from -r /opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/python/packages/nsys_recipe/requirements/common.txt (line 2))
+  Using cached pandas-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (16 kB)
+Collecting psutil>=7.0.0 (from -r /opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/python/packages/nsys_recipe/requirements/common.txt (line 3))
+  Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Collecting pyarrow>=22.0.0 (from -r /opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/python/packages/nsys_recipe/requirements/common.txt (line 4))
+  Using cached pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (3.0 kB)
+Collecting python-dateutil>=2.9.0 (from pandas>=2.1.0->-r /opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/python/packages/nsys_recipe/requirements/common.txt (line 2))
+  Using cached python_dateutil-4.0.0-py3-none-any.whl.metadata (7.3 kB)
+Collecting tzdata (from python-dateutil>=2.9.0->pandas>=2.1.0->-r /opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/python/packages/nsys_recipe/requirements/common.txt (line 2))
+  Using cached tzdata-2026.6-py2.py3-none-any.whl.metadata (1.4 kB)
+Using cached numpy-2.5.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (15.7 MB)
+Using cached pandas-3.1.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (12.0 MB)
+Using cached psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Using cached pyarrow-26.0.1-cp312-cp312-manylinux_2_28_x86_64.whl (55.0 MB)
+Using cached python_dateutil-4.0.0-py3-none-any.whl (92 kB)
+Using cached tzdata-2026.6-py2.py3-none-any.whl (348 kB)
+Installing collected packages: tzdata, pyarrow, psutil, numpy, python-dateutil, pandas
+
+Successfully installed numpy-2.5.5 pandas-3.1.1 psutil-7.2.2 pyarrow-26.0.1 python-dateutil-4.0.0 tzdata-2026.6
+Recipe file_access_sum has no additional requirements
+Using Python from '/home/cc/.nsightsystems/venv/bin/python3'.
+Success: Packages were installed in the venv '/home/cc/.nsightsystems/venv'.
+Activate the venv with this command before running 'nsys recipe':
+source '/home/cc/.nsightsystems/venv/bin/activate'
+install.py command result exit code: 0
+Dependency installation succeeded.

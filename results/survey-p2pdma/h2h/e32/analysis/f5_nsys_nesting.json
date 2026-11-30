@@ -1,0 +1,62 @@
+{
+ "cuFileRead": {
+  "n": 1051,
+  "dur_ms_p50": 0.053,
+  "dur_ms_p90": 0.132,
+  "dur_ms_sum": 72.9,
+  "threads": 1,
+  "nvtx_same_thread": [
+   [
+    "cufile_posix_read",
+    1051
+   ]
+  ],
+  "nvtx_other_threads": [],
+  "syscall_same_thread": [
+   [
+    "pread64",
+    1049
+   ],
+   [
+    "futex",
+    95
+   ],
+   [
+    "gettid",
+    4
+   ]
+  ],
+  "syscall_other_threads": [
+   [
+    "clock_nanosleep",
+    421
+   ],
+   [
+    "futex",
+    39
+   ],
+   [
+    "mmap",
+    6
+   ],
+   [
+    "munmap",
+    5
+   ],
+   [
+    "poll",
+    4
+   ],
+   [
+    "fallocate",
+    3
+   ],
+   [
+    "fstat",
+    1
+   ]
+  ],
+  "cuda_api_same_thread": [],
+  "cuda_api_other_threads": []
+ }
+}

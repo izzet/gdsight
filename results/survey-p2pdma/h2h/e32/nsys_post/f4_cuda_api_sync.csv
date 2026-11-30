@@ -1,0 +1,4 @@
+Duration (ns),Start (ns),PID,TID,API Name
+424939657,4561067155,144993,144993,cudaStreamSynchronize_v3020
+156051982,5186957757,144993,144993,cudaStreamSynchronize_v3020
+8126,3622415619,144993,144993,cudaDeviceSynchronize_v3020

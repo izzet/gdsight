@@ -255,6 +255,8 @@ Matches the paper's nvidia-fs numbers (2.67x, 91% of ops bypassed). On P2PDMA th
 `op_table.py`'s rule that a pread nested in a cuFileRead is part of it; the POSIX reads here are outside
 any cuFileRead. runtime-check passes both runs; per-op attribution names the 2,000 reads, the cause
 (below the GDS threshold), the cost, and that the fix moves exactly them onto the direct path.
+*Revised by H1 (E32): Nsight Systems also names the 2,000 reads (KvikIO's NVTX ranges), and its ftrace records joined
+to them give the same 15.62 MiB / 2.67×; what GDSight adds is doing that join itself.*
 Data: `kvikio-ragmix/`.
 
 ## C4 (confirmation). The paper's NIXL case holds on P2PDMA
@@ -369,6 +371,8 @@ the I/O before returning; with `0xF` it returns in ~2 ms and reads also run 1.7x
 - Needs GDSight: ✓ the server log shows slow stores; runtime-check would pass the run (direct reads and writes);
   what shows the cause is the per-op trace of the async ops, with device commands placed inside the enqueue
   window. This needed a new probe (`cuFileWriteAsync`).
+  *Revised by H1 (E32): Nsight Systems shows the waiting call and the I/O on cuFile's threads too (cuFile NVTX ranges,
+  syscall trace); the check holds against the server log and runtime-check, not against Nsight.*
 
 **Fix.** In LMCache: register streams with `0xF` when inputs are 4 KiB aligned (they are). In cuFile:
 make `0x7` (or unregistered) submissions asynchronous as documented, or document that they block.
@@ -737,6 +741,9 @@ chunks map each chunk to one contiguous range of the destination and avoid both.
   izzet/datacrumbs `feat/cudart-probes`), and one trace shows the whole mechanism: 1,024 `cuFileRead`s of 256 KiB
   into host chunk buffers followed by 262,144 `cudaMemcpy`s of 1 KiB (kind 3, 2.6 s of the read); with the patch,
   1,024 `cudaMemcpy2D`s of 256 KiB x 256 rows (0.12 s) (`legate/e13_h5_{h523,m2d}.pfw.gz`).
+  *Revised by H1 (E32): Nsight Systems shows the whole mechanism as well (`cufile_posix_read` in every `cuFileRead`,
+  262,144 one-KiB host-to-device copies in `cuda_gpu_mem_size_sum`), though its `cuda_memcpy_sync` rule does not flag
+  them. runtime-check's WARN plus Nsight would find F5 without GDSight.*
 
 **Fix, prototyped and measured** (`EXPERIMENTS.md` E3; local patches only, `workloads/survey/patches/`). HDF5
 2.3.0: when the driver sets a new feature bit, `H5D__compact_readvv/_writevv` merge equal-length sequences with
@@ -989,3 +996,60 @@ block I/O with the DMA iterator API and have no `pci_p2pdma_map_segment`, the fu
 instead of misreporting. A tracer for this stack needs a check per kernel line; GDSight now has one for 6.8 and 7.0.
 Not yet done: choosing the variant at run time, and checking the `bpf_loop` change on 6.8 (bpf_loop exists since 5.17;
 not run there yet).
+
+## H1 (comparison). With Nsight Systems at full strength, GDSight's advantage on C3, F4 and F5 is integration, not visibility
+
+`EXPERIMENTS.md` E32 ran C3, F5 and F4 on cuFile 1.20 under each of these tools, on the same cold-cache runs:
+- iostat, `/proc/diskstats` and the nvidia-fs counters;
+- cuFile statistics;
+- strace;
+- runtime-check;
+- GDSight;
+- Nsight Systems 2026.5.2 (the newest) in five configurations, up to every storage-related option. That means:
+  - the `gds` and syscall traces;
+  - GDS counters, storage metrics and GPU metrics;
+  - OS-runtime file access;
+  - ftrace on the NVMe and block tracepoints;
+  - backtraces.
+
+  The reports also went through Nsight's stats reports, expert rules and storage recipes.
+
+**What Nsight showed.** cuFile 1.20 emits NVTX ranges whenever a profiler is attached, and KvikIO has its own.
+- **C3:** the 2,000 KvikIO POSIX reads by name, and that each 1 MiB `cuFileRead` ends in a device-to-device copy from
+  cuFile's GPU buffer.
+- **F5:** that every `cuFileRead` took cuFile's POSIX path (`cufile_posix_read`), and the 262,144 one-KiB
+  host-to-device copies.
+- **F4:** that each `cuFileWriteAsync` waits about 15 ms while other threads do the I/O.
+
+Joining Nsight's `block_rq_issue` records to those ranges by thread and time reproduces GDSight's per-class device
+numbers: C3's 2,000 × 8 KiB, 15.62 MiB, 2.67×; F5's 256 MiB. Its `dma:dma_map_phys` ftrace records show GPU-direct
+mappings inside the GPU BAR.
+
+**What remains GDSight's and gds-diag's.**
+- GDSight's analysis does the per-operation join itself and reports route, device commands and cost per operation
+  in one step. In Nsight that join is custom code (about 70 lines here).
+- GDSight's route evidence is the kernel's P2P mapping on by default. Nsight's default route evidence is cuFile's own
+  labels, which read "NVFS" on P2PDMA; its kernel-level evidence needs a non-default tracepoint and the BAR address.
+- runtime-check gives a run-level verdict with a mitigation in one command, without a profiler.
+- Nsight sees what GDSight does not: driver-API copies, CUDA stream operations, backtraces, GPU metrics.
+- Overheads on these runs were similar and small for both.
+
+**Tool problems recorded on the way** (each reproduced in every case tried):
+- `nsys --gds-metrics` makes the workload exit with SIGSEGV after it finishes. Its counters log "nvidia-fs driver is
+  not loaded" on P2PDMA, though they still record throughput and latency.
+- `nsys --ftrace` is refused while `tracing_on` is 1.
+- `gds_stats` 1.20 reports 0 MiB for 224 MiB moved, crashes at every level, and loops writing blank lines once its
+  target exits.
+
+**Checks.**
+- True: ✓, from each tool's own output.
+- Novel and not obvious: not applicable (a comparison).
+
+**What this changes:**
+- the "Needs GDSight" checks of C3, F4 and F5 (annotated there);
+- E31 result 1;
+- the pitch's framing, which moves from "only GDSight + gds-diag can see this" to "they put it together".
+
+The tool problems are candidates for the outward drafts (cuFile, Nsight); none was searched for prior reports yet.
+Possible improvement, not tried: `dma:dma_map_phys` as a tracepoint marker for runtime-check and GDSight on
+kernels that have it (T1).
