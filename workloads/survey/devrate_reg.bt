@@ -1,0 +1,12 @@
+// devrate_reg.bt — device read bytes per 50 ms bin and cuFileBufRegister windows, with no probes on the
+// reading threads (block tracepoints only, plus the registration call itself). Times are ms from the
+// first registration or the first large read, whichever comes first.
+// Usage: sudo -E bpftrace devrate_reg.bt DEV -c "<command>"   (DEV = (major << 20) | minor of the data drive)
+uprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == cpid/ {
+  if (@t0 == 0) { @t0 = nsecs; } printf("REG_START %d\n", (nsecs - @t0) / 1000000); }
+uretprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == cpid/ { printf("REG_END %d\n", (nsecs - @t0) / 1000000); }
+tracepoint:block:block_rq_issue /args.dev == $1 && args.bytes >= 65536 && strncmp(args.rwbs, "R", 1) == 0/ {
+  if (@t0 == 0) { @t0 = nsecs; }
+  @mib[(nsecs - @t0) / 50000000] = sum(args.bytes / 1048576);
+}
+END { clear(@t0); }

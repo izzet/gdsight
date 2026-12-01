@@ -1,0 +1,74 @@
+######## r3_coal16k
+== per-op NVTX ranges (kvikio/cuFile) and CUDA copies nested in them
+:cuFileRead: n=575 mean_us=326.0 med_us=170.5 p95_us=640.2 sum_thread_ms=187.4 copies(kind,n,bytes)=[(8, 575, 215859200)]
+Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),Style,Range
+695171907,1,695171907.0,695171907.0,695171907,695171907,PushPop,"libkvikio:kvikio::CompatModeManager::CompatModeManager(const std::string&
+693862229,1,693862229.0,693862229.0,693862229,693862229,PushPop,libkvikio:std::optional<CUfileError> kvikio::CUFileHandleWrapper::register_handle(int)
+191335514,575,332757.4,177755.0,149551,2644654,PushPop,libkvikio:task
+190386300,575,331106.6,175802.0,148149,2583198,PushPop,"libkvikio:std::size_t kvikio::FileHandle::read_impl(void*
+187428917,575,325963.3,170541.0,143651,2571777,PushPop,:cuFileRead
+182466339,575,317332.8,161975.0,135786,2406425,PushPop,:cuFileHandleNVFS
+11216235,575,19506.5,15819.0,9507,873927,PushPop,"libkvikio:std::future<long unsigned int> kvikio::FileHandle::pread(void*
+405443,2,202721.5,202721.5,7624,397819,PushPop,"libkvikio:void kvikio::FileWrapper::open(const std::string&
+400866,2,200433.0,200433.0,6753,394113,PushPop,"libkvikio:int kvikio::open_fd(const std::string&
+29084,6,4847.3,476.0,100,24055,PushPop,libkvikio:void kvikio::FileHandle::close()
+12555,12,1046.3,195.5,91,10630,PushPop,libkvikio:void kvikio::CUFileHandleWrapper::unregister_handle()
+5620,1,5620.0,5620.0,5620,5620,PushPop,"libkvikio:kvikio::FileHandle::FileHandle(const std::string&
+4539,1,4539.0,4539.0,4539,4539,PushPop,:cuFileHandleDeregister
+1404,4,351.0,321.0,291,471,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+892,1,892.0,892.0,892,892,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+832,2,416.0,416.0,261,571,PushPop,"libkvikio:int kvikio::open_fd_parse_flags(const std::string&
+822,1,822.0,822.0,822,822,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+341,1,341.0,341.0,341,341,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+331,1,331.0,331.0,331,331,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+Total Time (ns),Num Calls,Avg (ns),Med (ns),Min (ns),Max (ns),Name
+301982999,2,150991499.5,150991499.5,144141615,157841384,cuCtxCreate_v2
+182493876,2,91246938.0,91246938.0,89417530,93076346,cuCtxDestroy_v2
+174350337,16,10896896.1,3371.5,1613,173935606,cudaMalloc
+11810068,1150,10269.6,10980.5,4608,162777,cuStreamSynchronize
+6965458,575,12113.8,11141.0,9428,314743,cuMemcpyPeerAsync
+432996,1,432996.0,432996.0,432996,432996,cuMemHostRegister_v2
+302309,3,100769.7,121008.0,49483,131818,cuMemAlloc_v2
+230003,2,115001.5,115001.5,103856,126147,cuMemFree_v2
+48251,1,48251.0,48251.0,48251,48251,cuStreamCreateWithPriority
+8817,2,4408.5,4408.5,3527,5290,cuInit
+3146,1,3146.0,3146.0,3146,3146,cuModuleGetLoadingMode
+Count,Avg (MB),Med (MB),Min (MB),Max (MB),StdDev (MB)
+575,0.375,0.016,0.016,1.049,0.492
+######## r4_thr0
+== per-op NVTX ranges (kvikio/cuFile) and CUDA copies nested in them
+:cuFileRead: n=2200 mean_us=199.4 med_us=161.0 p95_us=613.7 sum_thread_ms=438.6 copies(kind,n,bytes)=[(8, 2200, 215859200)]
+Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),Style,Range
+703842457,1,703842457.0,703842457.0,703842457,703842457,PushPop,"libkvikio:kvikio::CompatModeManager::CompatModeManager(const std::string&
+702588805,1,702588805.0,702588805.0,702588805,702588805,PushPop,libkvikio:std::optional<CUfileError> kvikio::CUFileHandleWrapper::register_handle(int)
+449764207,2200,204438.3,165883.0,141646,1915640,PushPop,libkvikio:task
+446662592,2200,203028.5,164545.0,140415,1878992,PushPop,"libkvikio:std::size_t kvikio::FileHandle::read_impl(void*
+438629898,2200,199377.2,161008.5,137048,1866057,PushPop,:cuFileRead
+423332608,2200,192423.9,154631.0,130746,1727576,PushPop,:cuFileHandleNVFS
+25239016,2200,11472.3,10319.0,7925,675152,PushPop,"libkvikio:std::future<long unsigned int> kvikio::FileHandle::pread(void*
+391278,2,195639.0,195639.0,7013,384265,PushPop,"libkvikio:void kvikio::FileWrapper::open(const std::string&
+387971,2,193985.5,193985.5,5861,382110,PushPop,"libkvikio:int kvikio::open_fd(const std::string&
+32431,6,5405.2,426.0,200,30588,PushPop,libkvikio:void kvikio::FileHandle::close()
+19606,12,1633.8,220.5,90,17243,PushPop,libkvikio:void kvikio::CUFileHandleWrapper::unregister_handle()
+7524,1,7524.0,7524.0,7524,7524,PushPop,"libkvikio:kvikio::FileHandle::FileHandle(const std::string&
+4068,1,4068.0,4068.0,4068,4068,PushPop,:cuFileHandleDeregister
+1191,4,297.8,275.0,260,381,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+952,1,952.0,952.0,952,952,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+931,2,465.5,465.5,451,480,PushPop,"libkvikio:int kvikio::open_fd_parse_flags(const std::string&
+762,1,762.0,762.0,762,762,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+400,1,400.0,400.0,400,400,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+381,1,381.0,381.0,381,381,PushPop,"libkvikio:T kvikio::getenv_or(std::string_view
+Total Time (ns),Num Calls,Avg (ns),Med (ns),Min (ns),Max (ns),Name
+308102310,2,154051155.0,154051155.0,148801516,159300794,cuCtxCreate_v2
+187179214,2,93589607.0,93589607.0,89475208,97704006,cuCtxDestroy_v2
+169936622,16,10621038.9,5325.5,1583,169486951,cudaMalloc
+39099225,4400,8886.2,11166.0,3938,166665,cuStreamSynchronize
+27841502,2200,12655.2,12012.0,10349,72426,cuMemcpyPeerAsync
+299665,4,74916.3,80497.0,1924,136747,cuMemAlloc_v2
+281881,1,281881.0,281881.0,281881,281881,cuMemHostRegister_v2
+207852,3,69284.0,96973.0,13846,97033,cuMemFree_v2
+52970,1,52970.0,52970.0,52970,52970,cuStreamCreateWithPriority
+6452,2,3226.0,3226.0,2595,3857,cuInit
+2114,1,2114.0,2114.0,2114,2114,cuModuleGetLoadingMode
+Count,Avg (MB),Med (MB),Min (MB),Max (MB),StdDev (MB)
+2200,0.098,0.003,0.003,1.049,0.301

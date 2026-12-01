@@ -1,0 +1,61 @@
+{
+ "cuFileWriteAsync": {
+  "ops": 496,
+  "MiB": 6944.0,
+  "caller_threads": 1,
+  "cmds_inside_by_caller": 0,
+  "cmds_inside_by_other_threads": 3989,
+  "issuing_threads_top": [
+   [
+    123733,
+    6944
+   ],
+   [
+    3560,
+    16
+   ],
+   [
+    72773,
+    12
+   ],
+   [
+    4256,
+    11
+   ]
+  ]
+ },
+ "cuFileReadAsync": {
+  "ops": 623,
+  "MiB": 5012.0,
+  "caller_threads": 1,
+  "cmds_inside_by_caller": 0,
+  "cmds_inside_by_other_threads": 4100,
+  "issuing_threads_top": [
+   [
+    123245,
+    58109
+   ],
+   [
+    123733,
+    5012
+   ],
+   [
+    122913,
+    274
+   ],
+   [
+    123039,
+    8
+   ]
+  ]
+ },
+ "rounds": {
+  "round1_store_ops": 496,
+  "round1_store_MiB": 6944.0,
+  "round2_store_ops": 0,
+  "round2_store_MiB": 0.0,
+  "retrieved_MiB": 5012.0,
+  "last_round1_store_call_end_to_first_read_ms": 14.6,
+  "round1_write_cmds_after_first_read": 249
+ }
+}

@@ -1,0 +1,32 @@
+diff -ru vfd-gds-hpcio-1.0.3/src/H5FDgds.c vfd-gds-hpcio-1.0.3-ptr/src/H5FDgds.c
+--- vfd-gds-hpcio-1.0.3/src/H5FDgds.c	2026-11-27 02:56:43.358131336 +0000
++++ vfd-gds-hpcio-1.0.3-ptr/src/H5FDgds.c	2026-11-29 07:50:25.068644295 +0000
+@@ -807,9 +807,14 @@
+ bool
+ is_device_pointer(const void *ptr)
+ {
++    /* Prototype: classify by memory type. Under HMM (pageable memory access) every host pointer has a
++     * devicePointer, so devicePointer != NULL calls all memory device memory. */
+     struct cudaPointerAttributes attributes;
+-    cudaPointerGetAttributes(&attributes, ptr);
+-    return (attributes.devicePointer != NULL);
++    if (cudaPointerGetAttributes(&attributes, ptr) != cudaSuccess) {
++        cudaGetLastError();
++        return false;
++    }
++    return attributes.type == cudaMemoryTypeDevice || attributes.type == cudaMemoryTypeManaged;
+ }
+ 
+ /*-------------------------------------------------------------------------
+@@ -1164,7 +1169,10 @@
+             else
+                 cpyKind = cudaMemcpyHostToHost;
+ 
+-            check_cudaruntimecall(cudaMemcpy(dst, src, copy_args->len, cpyKind))
++            if (cpyKind == cudaMemcpyHostToHost)
++                memcpy(dst, src, copy_args->len);
++            else
++                check_cudaruntimecall(cudaMemcpy(dst, src, copy_args->len, cpyKind))
+ 
+             break;
+         }

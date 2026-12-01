@@ -1,0 +1,1 @@
+RAG_MIXED na=200 sa=1048576 nb=2000 sb=3072 threads=8 ops=2200 in 0.538s

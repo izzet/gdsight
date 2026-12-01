@@ -1,0 +1,158 @@
+[32;20m[2026-11-29 00:10:50,143] LMCache INFO:[0m torch_dev=<module 'torch.cuda' from '/home/cc/vllm-venv/lib/python3.12/site-packages/torch/cuda/__init__.py'>, torch_device_type=cuda [3m(_device_detect.py:311:lmcache.v1.platform._device_detect)[0m
+[32;20m[2026-11-29 00:10:50,145] LMCache INFO:[0m Auto-selected backend [cuda] for accelerator 'cuda' from candidate backends [cuda, rocm]. [3m(__init__.py:160:lmcache.v1.platform)[0m
+
+ _     __  __    ____           _          
+| |   |  \/  |  / ___|__ _  ___| |__   ___      LMCache v0.5.8
+| |   | |\/| | | |   / _` |/ __| '_ \ / _ \     Website:  https://lmcache.ai/
+| |___| |  | | | |__| (_| | (__| | | |  __/     Recipes:  https://docs.lmcache.ai/recipes
+|_____|_|  |_|  \____\__,_|\___|_| |_|\___|     LinkedIn: https://www.linkedin.com/company/lmcache-lab
+Set LMCACHE_DISABLE_BANNER=1 to hide this banner.
+
+/home/cc/vllm-venv/lib/python3.12/site-packages/google/auth/transport/grpc.py:43: FutureWarning: grpcio < 1.83.0 does not support Post-Quantum Cryptography (PQC). Support for non-PQC environments is deprecated. In April 2027, google-auth will raise its minimum requirements to enforce grpcio >= 1.83.0. For more details on Google Cloud's post-quantum security migration, visit: https://cloud.google.com/security/resources/post-quantum-cryptography
+  warnings.warn(
+[32;20m[2026-11-29 00:10:51,724] LMCache INFO:[0m Discovered API module: cache_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,726] LMCache INFO:[0m Discovered API module: env_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,727] LMCache INFO:[0m Discovered API module: loglevel_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,728] LMCache INFO:[0m Discovered API module: metrics_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,730] LMCache INFO:[0m Discovered API module: periodic_thread_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,731] LMCache INFO:[0m Discovered API module: run_script_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,732] LMCache INFO:[0m Discovered API module: thread_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,734] LMCache INFO:[0m Discovered API module: common_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,735] LMCache INFO:[0m Discovered API module: config_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,737] LMCache INFO:[0m Discovered API module: info_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,740] LMCache INFO:[0m Discovered API module: l1_reconfigure_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,742] LMCache INFO:[0m Discovered API module: quota_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,745] LMCache INFO:[0m Discovered API module: reconfigure_api [3m(router_discovery.py:53:lmcache.v1.utils.router_discovery)[0m
+[32;20m[2026-11-29 00:10:51,772] LMCache INFO:[0m CudaPinMemoryBackend: using torch cudart [3m(pin_memory.py:91:lmcache.v1.platform.devices.cuda.pin_memory)[0m
+[32;20m[2026-11-29 00:10:51,774] LMCache INFO:[0m Starting LMCache HTTP server on http://127.0.0.1:8080 [3m(http_server.py:356:lmcache.v1.multiprocess.http_server)[0m
+INFO:     Started server process [193067]
+INFO:     Waiting for application startup.
+[32;20m[2026-11-29 00:10:51,805] LMCache INFO:[0m Starting LMCache HTTP server... (accelerator available: True) [3m(http_server.py:148:lmcache.v1.multiprocess.http_server)[0m
+[32;20m[2026-11-29 00:10:51,809] LMCache INFO:[0m OTel MeterProvider initialised with Prometheus fallback (standalone metrics HTTP server disabled; /metrics must be exposed by the caller), resource={'telemetry.sdk.language': 'python', 'telemetry.sdk.name': 'opentelemetry', 'telemetry.sdk.version': '1.40.0', 'service.instance.id': 'b5a242c0-cf95-4f2c-a2a9-aebf82c9557f', 'service.name': 'unknown_service'} [3m(otel_init.py:157:lmcache.v1.mp_observability.otel_init)[0m
+[32;20m[2026-11-29 00:10:52,619] LMCache INFO:[0m GDSContext: cufile slab opened at /mnt/nvme1/gdsight-survey/lmcache-gds/lmcache_gds_slab.bin (16.0 GiB) [3m(gds_context.py:217:lmcache.v1.gpu_connector.gds_context)[0m
+[32;20m[2026-11-29 00:10:52,619] LMCache INFO:[0m GdsL1Manager: GDS L1 tier enabled; CPU pinned-DRAM L1 disabled [3m(gds.py:59:lmcache.v1.distributed.l1_manager.gds)[0m
+[32;20m[2026-11-29 00:10:52,619] LMCache INFO:[0m Starting L1EvictionController... [3m(eviction_controller.py:53:lmcache.v1.distributed.storage_controllers.eviction_controller)[0m
+[32;20m[2026-11-29 00:10:52,620] LMCache INFO:[0m Starting L2EvictionController... [3m(eviction_controller.py:250:lmcache.v1.distributed.storage_controllers.eviction_controller)[0m
+[32;20m[2026-11-29 00:10:52,620] LMCache INFO:[0m Starting StoreController... [3m(store_controller.py:346:lmcache.v1.distributed.storage_controllers.store_controller)[0m
+[32;20m[2026-11-29 00:10:52,621] LMCache INFO:[0m Starting PrefetchController... [3m(prefetch_controller.py:870:lmcache.v1.distributed.storage_controllers.prefetch_controller)[0m
+[32;20m[2026-11-29 00:10:52,621] LMCache INFO:[0m Using blake3 hash function [3m(token_hasher.py:109:lmcache.v1.common.token_hasher)[0m
+[32;20m[2026-11-29 00:10:52,624] LMCache INFO:[0m Computed NONE_HASH=b"~>\xff\x9e\xf7a:P4\x0e\xb1&w\xee\x03\xb8:\xc7Y\xfc\xba\x9b\xb3'\x05\xf0rH\xd5mG;" using hash function [3m(token_hasher.py:210:lmcache.v1.common.token_hasher)[0m
+[32;20m[2026-11-29 00:10:52,625] LMCache INFO:[0m TokenHasher initialized: chunk_size=256, hash_algorithm=blake3 [3m(token_hasher.py:97:lmcache.v1.common.token_hasher)[0m
+[32;20m[2026-11-29 00:10:52,625] LMCache INFO:[0m PeriodicThread SessionManager-cleanup-thread-7d4b98dd8d40 entering main loop (interval=60.0s) [3m(periodic_thread.py:312:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:10:52,625] LMCache INFO:[0m Started PeriodicThread: SessionManager-cleanup-thread-7d4b98dd8d40 (level=medium, interval=60.0s, init_wait=0.0s) [3m(periodic_thread.py:254:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:10:52,649] LMCache INFO:[0m PeriodicThread DeviceHostFuncDispatcher entering main loop (interval=0.0s) [3m(periodic_thread.py:312:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:10:52,649] LMCache INFO:[0m Started PeriodicThread: DeviceHostFuncDispatcher (level=high, interval=0.0s, init_wait=0.0s) [3m(periodic_thread.py:254:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:10:52,650] LMCache INFO:[0m LMCache fd channel listening on /dev/shm/lmcache_fd_5555.sock [3m(fd_channel.py:107:lmcache.v1.platform.fd_channel)[0m
+[32;20m[2026-11-29 00:10:52,650] LMCache INFO:[0m LMCache KV load policy: DEFAULT [3m(kv_load_policy.py:144:lmcache.v1.multiprocess.kv_load_policy)[0m
+[32;20m[2026-11-29 00:10:52,650] LMCache INFO:[0m PeriodicThread lmcache-mp-worker-reaper entering main loop (interval=30.0s) [3m(periodic_thread.py:312:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:10:52,650] LMCache INFO:[0m Started PeriodicThread: lmcache-mp-worker-reaper (level=medium, interval=30.0s, init_wait=0.0s) [3m(periodic_thread.py:254:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:10:52,651] LMCache INFO:[0m Composed 5 engine modules: lmcache_driven_transfer(dependencies=[]); lookup(dependencies=[]); p2p_controller(dependencies=[]); kv_events(dependencies=[lmcache_driven_transfer, engine_driven_transfer]); management(dependencies=[]) [3m(server.py:292:lmcache.v1.multiprocess.server)[0m
+[32;20m[2026-11-29 00:10:52,651] LMCache INFO:[0m Initializing MP usage context. [3m(mp.py:93:lmcache.usage_telemetry.mp)[0m
+[32;20m[2026-11-29 00:10:52,652] LMCache INFO:[0m Initializing MP continuous usage reporting. [3m(mp_continuous.py:228:lmcache.usage_telemetry.mp_continuous)[0m
+[32;20m[2026-11-29 00:10:52,653] LMCache INFO:[0m Started PeriodicThread: lmcache-usage-continuous (level=low, interval=600.0s, init_wait=600.0s) [3m(periodic_thread.py:254:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:10:52,653] LMCache INFO:[0m Initializing L2 connector usage reporting. [3m(l2_usage.py:243:lmcache.usage_telemetry.l2_usage)[0m
+[32;20m[2026-11-29 00:10:52,653] LMCache INFO:[0m Started PeriodicThread: lmcache-usage-l2 (level=low, interval=600.0s, init_wait=600.0s) [3m(periodic_thread.py:254:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:10:52,653] LMCache INFO:[0m Initializing L1 usage reporting. [3m(l1_usage.py:154:lmcache.usage_telemetry.l1_usage)[0m
+[32;20m[2026-11-29 00:10:52,654] LMCache INFO:[0m Started PeriodicThread: lmcache-usage-l1 (level=low, interval=600.0s, init_wait=600.0s) [3m(periodic_thread.py:254:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:10:52,665] LMCache INFO:[0m Created AffinityThreadPool 'affinity-pool-0' with 1 worker slots: up to 1 distinct affinity keys each bind to their own thread before slots are shared. Compare this against the number of clients expected to connect to confirm routing. [3m(affinity_pool.py:93:lmcache.v1.multiprocess.affinity_pool)[0m
+[32;20m[2026-11-29 00:10:52,665] LMCache INFO:[0m LMCache zmq cache server is running on localhost:5555 [3m(server.py:495:lmcache.v1.multiprocess.server)[0m
+[32;20m[2026-11-29 00:10:52,666] LMCache INFO:[0m LMCache cache server is running... [3m(server.py:514:lmcache.v1.multiprocess.server)[0m
+[32;20m[2026-11-29 00:10:52,666] LMCache INFO:[0m LMCache HTTP server initialized [3m(http_server.py:240:lmcache.v1.multiprocess.http_server)[0m
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8080 (Press CTRL+C to quit)
+[32;20m[2026-11-29 00:11:29,833] LMCache INFO:[0m Engine KV Format: EngineKVFormat.NL_X_NB_BS_NH_CS NL x [NB, BS, NH, CS] [3m(detection.py:69:lmcache.v1.common.kv_format.detection)[0m
+[32;20m[2026-11-29 00:11:29,834] LMCache INFO:[0m Engine KV Format: EngineKVFormat.NL_X_NB_BS_NH_CS NL x [NB, BS, NH, CS] [3m(detection.py:69:lmcache.v1.common.kv_format.detection)[0m
+[32;20m[2026-11-29 00:11:29,834] LMCache INFO:[0m Group 0 first-layer tensor: layer_idx=0 shape=(13997, 16, 4, 256) stride=(16384, 1024, 256, 1) is_contiguous=True dtype=torch.bfloat16 device=cuda:0 storage_offset=0 numel=229326848 storage_nbytes=12842303488 padding_per_block=0 [3m(utils.py:610:lmcache.v1.common.utils)[0m
+[32;20m[2026-11-29 00:11:29,834] LMCache INFO:[0m KV layer groups: ---
+KernelGroupInfo(layers=28, indices=0-27, shape_desc=(kv=1, nl=28, nb=13997, bs=16, nh=4, hs=256, element_size=2, block_stride_elems=16384), dtype=torch.bfloat16, tokens_per_block=16, slots_per_block=16, engine_group_idx=0, sw_size_tokens=-1)
+--- [3m(kv_layer_groups.py:475:lmcache.v1.kv_layer_groups)[0m
+[32;20m[2026-11-29 00:11:29,846] LMCache INFO:[0m GDSContext: registered 16777216 bytes at 0x7d480c000000 via GDS (total registrations: 1) [3m(gds_context.py:404:lmcache.v1.gpu_connector.gds_context)[0m
+[32;20m[2026-11-29 00:11:29,853] LMCache INFO:[0m GDSContext: registered 16777216 bytes at 0x7d480d000000 via GDS (total registrations: 2) [3m(gds_context.py:404:lmcache.v1.gpu_connector.gds_context)[0m
+[32;20m[2026-11-29 00:11:29,861] LMCache INFO:[0m GDSContext: registered 16777216 bytes at 0x7d480e000000 via GDS (total registrations: 3) [3m(gds_context.py:404:lmcache.v1.gpu_connector.gds_context)[0m
+[32;20m[2026-11-29 00:11:29,863] LMCache INFO:[0m GDSContext: registered 8388608 bytes at 0x7d480f000000 via GDS (total registrations: 4) [3m(gds_context.py:404:lmcache.v1.gpu_connector.gds_context)[0m
+[32;20m[2026-11-29 00:11:30,542] LMCache INFO:[0m Using blake3 hash function [3m(token_hasher.py:109:lmcache.v1.common.token_hasher)[0m
+[32;20m[2026-11-29 00:11:30,542] LMCache INFO:[0m Computed NONE_HASH=b"~>\xff\x9e\xf7a:P4\x0e\xb1&w\xee\x03\xb8:\xc7Y\xfc\xba\x9b\xb3'\x05\xf0rH\xd5mG;" using hash function [3m(token_hasher.py:210:lmcache.v1.common.token_hasher)[0m
+[32;20m[2026-11-29 00:11:30,542] LMCache INFO:[0m TokenHasher initialized: chunk_size=256, hash_algorithm=blake3 [3m(token_hasher.py:97:lmcache.v1.common.token_hasher)[0m
+[32;20m[2026-11-29 00:11:30,543] LMCache INFO:[0m Registered KV cache for GPU ID 3494817585083234112 with 28 layers [3m(lmcache_driven_transfer.py:625:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:30,543] LMCache INFO:[0m Initialized cuda stream on device cuda:0 [3m(cache_context.py:469:lmcache.v1.platform.devices.cuda.cache_context)[0m
+[32;20m[2026-11-29 00:11:32,071] LMCache INFO:[0m AffinityThreadPool: affinity_key=-4172713632685359658 assigned to worker slot 0 of 1 (thread affinity-pool-0-0); 1 distinct key(s) now bound [3m(affinity_pool.py:147:lmcache.v1.multiprocess.affinity_pool)[0m
+[32;20m[2026-11-29 00:11:32,142] LMCache INFO:[0m Stored 7936 of 7936 requested tokens in 0.071 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:32,182] LMCache INFO:[0m Stored 256 of 256 requested tokens in 0.040 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:32,793] LMCache INFO:[0m Stored 7936 of 7936 requested tokens in 0.611 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:32,852] LMCache INFO:[0m Stored 512 of 512 requested tokens in 0.060 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:33,451] LMCache INFO:[0m Stored 7680 of 7680 requested tokens in 0.599 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:33,533] LMCache INFO:[0m Stored 768 of 768 requested tokens in 0.082 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:34,098] LMCache INFO:[0m Stored 7424 of 7424 requested tokens in 0.565 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:34,180] LMCache INFO:[0m Stored 768 of 768 requested tokens in 0.082 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:34,732] LMCache INFO:[0m Stored 7168 of 7168 requested tokens in 0.552 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:34,832] LMCache INFO:[0m Stored 1024 of 1024 requested tokens in 0.099 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:35,382] LMCache INFO:[0m Stored 7168 of 7168 requested tokens in 0.551 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:35,502] LMCache INFO:[0m Stored 1280 of 1280 requested tokens in 0.119 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:36,050] LMCache INFO:[0m Stored 6912 of 6912 requested tokens in 0.548 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:36,177] LMCache INFO:[0m Stored 1536 of 1536 requested tokens in 0.126 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:36,707] LMCache INFO:[0m Stored 6656 of 6656 requested tokens in 0.530 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:36,834] LMCache INFO:[0m Stored 1536 of 1536 requested tokens in 0.127 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:37,338] LMCache INFO:[0m Stored 6400 of 6400 requested tokens in 0.504 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:37,486] LMCache INFO:[0m Stored 1792 of 1792 requested tokens in 0.148 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:37,994] LMCache INFO:[0m Stored 6400 of 6400 requested tokens in 0.507 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:38,161] LMCache INFO:[0m Stored 2048 of 2048 requested tokens in 0.167 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:38,644] LMCache INFO:[0m Stored 6144 of 6144 requested tokens in 0.483 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:38,829] LMCache INFO:[0m Stored 2304 of 2304 requested tokens in 0.184 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:39,300] LMCache INFO:[0m Stored 5888 of 5888 requested tokens in 0.471 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:39,488] LMCache INFO:[0m Stored 2304 of 2304 requested tokens in 0.188 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:39,934] LMCache INFO:[0m Stored 5632 of 5632 requested tokens in 0.446 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:40,038] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 23.4 ms (external_request_id=16-96dc9619, prefetch_request_id=16) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,046] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 17.2 ms (external_request_id=17-a3fc2e9a, prefetch_request_id=17) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,046] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 14.9 ms (external_request_id=18-9ad3000b, prefetch_request_id=18) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,046] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 9.5 ms (external_request_id=19-b148338c, prefetch_request_id=19) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,047] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 9.1 ms (external_request_id=20-8ebea223, prefetch_request_id=20) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,047] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 8.5 ms (external_request_id=21-87332a76, prefetch_request_id=21) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,047] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 8.2 ms (external_request_id=22-ba7ba5e7, prefetch_request_id=22) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,047] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 7.8 ms (external_request_id=23-91afc4b0, prefetch_request_id=23) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,048] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 7.4 ms (external_request_id=24-8b6214a7, prefetch_request_id=24) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,048] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 6.5 ms (external_request_id=25-822bfc16, prefetch_request_id=25) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,048] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 5.7 ms (external_request_id=26-9375b412, prefetch_request_id=26) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,048] LMCache INFO:[0m Prefetch request completed (L1+L2): 31/31 retained keys (31 L1, 0 L2) in 5.3 ms (external_request_id=27-b932c1f3, prefetch_request_id=27) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,049] LMCache INFO:[0m Prefetch request completed (L1+L2): 9/31 retained keys (9 L1, 0 L2) in 4.6 ms (external_request_id=28-84915d24, prefetch_request_id=28) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,049] LMCache INFO:[0m Prefetch request completed (L1+L2): 9/31 retained keys (9 L1, 0 L2) in 4.0 ms (external_request_id=29-a8b88dea, prefetch_request_id=29) [3m(storage_manager.py:628:lmcache.v1.distributed.storage_manager)[0m
+[32;20m[2026-11-29 00:11:40,112] LMCache INFO:[0m Stored 2560 of 2560 requested tokens in 0.179 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:40,558] LMCache INFO:[0m Stored 5632 of 5632 requested tokens in 0.445 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:40,783] LMCache INFO:[0m Stored 2816 of 2816 requested tokens in 0.225 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:41,170] LMCache INFO:[0m Stored 5376 of 5376 requested tokens in 0.387 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:41,458] LMCache INFO:[0m Stored 5120 of 5120 requested tokens in 0.289 seconds [3m(lmcache_driven_transfer.py:996:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[33;20m[2026-11-29 00:11:41,473] LMCache WARNING:[0m StorageManager.prepare_read_completion is deprecated: this method will be dropped in a future refactor [3m(utils.py:574:lmcache.utils)[0m
+[32;20m[2026-11-29 00:11:41,948] LMCache INFO:[0m Retrieved 7936 tokens in 0.489 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[33;20m[2026-11-29 00:11:42,036] LMCache WARNING:[0m StorageManager.finish_read_by_owner is deprecated: this method will be dropped in a future refactor [3m(utils.py:574:lmcache.utils)[0m
+[32;20m[2026-11-29 00:11:42,140] LMCache INFO:[0m Retrieved 7936 tokens in 0.192 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:42,328] LMCache INFO:[0m Retrieved 7936 tokens in 0.188 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:42,515] LMCache INFO:[0m Retrieved 7936 tokens in 0.187 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:42,702] LMCache INFO:[0m Retrieved 7936 tokens in 0.186 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:42,883] LMCache INFO:[0m Retrieved 7936 tokens in 0.182 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:43,067] LMCache INFO:[0m Retrieved 7936 tokens in 0.183 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:43,256] LMCache INFO:[0m Retrieved 7936 tokens in 0.189 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:43,447] LMCache INFO:[0m Retrieved 7936 tokens in 0.190 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:43,634] LMCache INFO:[0m Retrieved 7936 tokens in 0.187 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:43,823] LMCache INFO:[0m Retrieved 7936 tokens in 0.189 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:44,011] LMCache INFO:[0m Retrieved 7936 tokens in 0.187 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:44,059] LMCache INFO:[0m Retrieved 2304 tokens in 0.048 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:44,130] LMCache INFO:[0m Retrieved 2304 tokens in 0.070 seconds [3m(lmcache_driven_transfer.py:1343:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+[32;20m[2026-11-29 00:11:45,080] LMCache INFO:[0m Unregistered KV cache for GPU ID 3494817585083234112 [3m(lmcache_driven_transfer.py:653:lmcache.v1.multiprocess.modules.lmcache_driven_transfer)[0m
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+[32;20m[2026-11-29 00:11:50,764] LMCache INFO:[0m Shutting down LMCache HTTP server... [3m(http_server.py:245:lmcache.v1.multiprocess.http_server)[0m
+[32;20m[2026-11-29 00:11:50,765] LMCache INFO:[0m Stopping PeriodicThread: lmcache-usage-l1 [3m(periodic_thread.py:276:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:50,765] LMCache INFO:[0m PeriodicThread lmcache-usage-l1 stopped during init_wait [3m(periodic_thread.py:306:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:50,858] LMCache INFO:[0m Stopping PeriodicThread: lmcache-usage-l2 [3m(periodic_thread.py:276:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:50,858] LMCache INFO:[0m PeriodicThread lmcache-usage-l2 stopped during init_wait [3m(periodic_thread.py:306:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:50,859] LMCache INFO:[0m Stopping PeriodicThread: lmcache-usage-continuous [3m(periodic_thread.py:276:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:50,859] LMCache INFO:[0m PeriodicThread lmcache-usage-continuous stopped during init_wait [3m(periodic_thread.py:306:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:51,085] LMCache INFO:[0m Stopping PeriodicThread: lmcache-mp-worker-reaper [3m(periodic_thread.py:276:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:51,085] LMCache INFO:[0m PeriodicThread lmcache-mp-worker-reaper loop stopped [3m(periodic_thread.py:382:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:51,086] LMCache INFO:[0m Stopping PeriodicThread: DeviceHostFuncDispatcher [3m(periodic_thread.py:276:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:51,086] LMCache INFO:[0m PeriodicThread DeviceHostFuncDispatcher loop stopped [3m(periodic_thread.py:382:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:51,087] LMCache INFO:[0m Stopping PeriodicThread: SessionManager-cleanup-thread-7d4b98dd8d40 [3m(periodic_thread.py:276:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:51,087] LMCache INFO:[0m PeriodicThread SessionManager-cleanup-thread-7d4b98dd8d40 loop stopped [3m(periodic_thread.py:382:lmcache.v1.periodic_thread)[0m
+[32;20m[2026-11-29 00:11:53,659] LMCache INFO:[0m MPCacheServer closed [3m(server.py:149:lmcache.v1.multiprocess.server)[0m
+[32;20m[2026-11-29 00:11:53,659] LMCache INFO:[0m LMCache HTTP server stopped [3m(http_server.py:263:lmcache.v1.multiprocess.http_server)[0m
+INFO:     Application shutdown complete.
+INFO:     Finished server process [193067]

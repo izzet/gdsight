@@ -1,0 +1,40 @@
+verdict: ACT: 261888 small copies of median 1.0 KiB take 3.918 s while no other I/O runs (87.5% of the I/O phase)
+  process 180404 /home/cc/screen/w1/run.sh: I/O phase 4.479 s, 1051 operations, GPU computing 0.0% of it
+
+problems (pass the 5% gate)
+  [small_copies] 261888 small copies of median 1.0 KiB take 3.918 s while no other I/O runs  (3.918 s, 87.5%)
+      copies: 261888
+      median size: 1.0 KiB
+      time while no other I/O runs: 3.918 s
+      time in copies (union): 4.015 s
+      executed as host-to-device: 261888
+      fix: Each small copy pays a launch and a synchronization. Copy larger pieces: whole chunks or 2-D regions in one call (cudaMemcpy2D), or lay the data out so each copy is large (for HDF5 with the GDS driver: chunks that span full rows, or a driver that copies whole chunks).
+
+minor problems (below the gate)
+  [host_staged] 1051 of 1051 cuFile calls read through host memory  (0.072 s, 1.6%)
+      calls: 1051
+      bytes: not recorded
+      time in the calls: 0.072 s
+      basis: cuFile's cufile_posix_read step
+      fix: The data does not reach GPU memory by DMA: either the destination buffer is in host memory (a library cache) or GDS cannot serve this file and cuFile falls back to its POSIX path. Read straight into GPU memory where the library allows it, and check the file system with gds-diag / gdscheck.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 9.63 ms  (9.63 ms, 0.2%)
+      setup time: 9.63 ms
+      before the I/O phase: 9.63 ms
+      inside the I/O phase: 0.00 ms
+      I/O phase: 4.479 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 3.2% of the I/O phase, reading 57.4 MiB/s  (0.144 s, 3.2%)
+      device bytes read: 256.9 MiB
+      I/O phase: 4.479 s
+      device busy (union of requests in flight): 0.144 s
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+
+not measured
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)
+note: kernel route not recorded: GDSight kernel probes (p2pdma / nvidia-fs) or nsys --ftrace=dma/dma_map_phys (kernel 6.17+)
+note: cuFile call sizes and buffers not recorded (cuFile's NVTX ranges carry no arguments): GDSight cuFile probes (cuFile's NVTX ranges carry no arguments)
+[read 1.39374 s, analyze 0.180789 s, 562536 events]

@@ -1,0 +1,3 @@
+ 29-11-2026 19:00:25:611 [pid=491609 tid=491609] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:00:55:457 [pid=492499 tid=492499] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:01:49:43 [pid=493327 tid=493327] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode

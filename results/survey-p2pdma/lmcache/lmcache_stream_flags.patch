@@ -1,0 +1,11 @@
+--- /home/cc/vllm-venv/lib/python3.12/site-packages/lmcache/v1/gpu_connector/gds_backends/cufile.py.orig	2026-11-29 00:10:47.796223511 +0000
++++ /home/cc/vllm-venv/lib/python3.12/site-packages/lmcache/v1/gpu_connector/gds_backends/cufile.py	2026-11-29 00:10:47.800223549 +0000
+@@ -63,7 +63,7 @@
+         )
+ 
+ 
+-_STREAM_REGISTER_FLAGS = 0x7
++_STREAM_REGISTER_FLAGS = 0xF
+ 
+ 
+ class Backend(FileGDSBackend):

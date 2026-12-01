@@ -1,0 +1,11 @@
+fastsafetensors                          0.5.0
+flashinfer-python                        0.7.3
+instanttensor                            0.2.3
+kvikio-cu13                              26.10.0
+nvidia-cufile                            1.15.1.6
+torch                                    2.14.0
+torch_c_dlpack_ext                       0.1.5
+torchaudio                               2.11.0
+torchcodec                               0.17.0
+torchvision                              0.29.0
+vllm                                     0.34.0

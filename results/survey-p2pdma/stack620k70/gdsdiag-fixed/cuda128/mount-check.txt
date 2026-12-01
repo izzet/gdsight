@@ -1,0 +1,220 @@
+Tool: gds-diag 1.0.0 (git 3568fac6197a)
+
+
+══════════════════════════════════════════════════════════════════════
+  GDS Pre-Check Report
+══════════════════════════════════════════════════════════════════════
+  Path       : /mnt/nvme1/gdstrace-smoke
+  Filesystem : ext4
+  Notes      : ext4 is fully supported by GDS. Requires O_DIRECT. For
+               NVMe-backed ext4, direct GDS can use either
+               upstream PCI P2PDMA on x86 (configured with
+               block.nvme.use_pci_p2pdma and NVMe multipath
+               disabled) or C2C on supported NVIDIA CPUs
+               (configured with block.nvme.use_pci_p2pdma; NVMe
+               multipath is not a blocker there) or the nvidia-fs
+               nvfs path when the NVMe stack has GDS patches from
+               MLNX_OFED or DOCA/DOCA-OFED.
+
+  Mode Availability
+  ──────────────────────────────────────────────────────────────────
+  Mode                                   Status         Blockers
+  ──────────────────────────────────────────────────────────────────
+  Native GDS (nvidia-fs)                 ✓ PASS        
+  P2P DMA/C2C (NVMe↔GPU direct)          ⚠ WARN        
+  RDMA (network storage)                 – N/A 
+  Compat / CPU bounce buffer             ✓ PASS        
+  ──────────────────────────────────────────────────────────────────
+  2 available, 1 warning, 1 N/A
+
+  Detailed Findings
+
+  ┌─ Native GDS (nvidia-fs)  ✓ PASS
+  │
+  │  ✓ PASS  Kernel version
+  │  Kernel 7.0.0 meets minimum 4.15 for Native GDS (nvidia-fs).
+  │
+  │  ✓ PASS  CONFIG_ZONE_DEVICE
+  │  CONFIG_ZONE_DEVICE=y — device memory zone support available.
+  │
+  │  ✓ PASS  IOMMU mode
+  │  IOMMU is disabled. Direct GPU DMA is unrestricted.
+  │  Evidence:
+  │    cmdline: BOOT_IMAGE=/boot/vmlinuz-7.0.0-1025-nvidia root=LABEL=cloudimg-rootfs ro console=tty0 console=ttyS0,115200 no_timer_check gfxpayload=text pci=realloc=off amd_iommu=off
+  │
+  │  ✓ PASS  nvidia-fs module
+  │  nvidia_fs module is loaded (version 2.31.5).
+  │  Evidence:
+  │    nvidia_fs loaded; version=2.31.5; source=/sys/module/nvidia_fs/version
+  │
+  │  ✓ PASS  NVIDIA driver version
+  │  Driver 620.70 >= minimum 460 for GDS support.
+  │  Evidence:
+  │    nvidia-smi driver_version → 620.70
+  │
+  │  ✓ PASS  GPU compute capability
+  │  GPU compute capability 8.0 supports GDS (>= 6.0 required).
+  │  Evidence:
+  │    nvidia-smi compute_cap → 8.0
+  │
+  │  ✓ PASS  nvidia-fs kernel log messages
+  │  nvidia-fs kernel-log output shows no P2PDMA rejection
+  │  messages.
+  │  Evidence:
+  │    nvidia_fs: disagrees about version of symbol nvidia_p2p_dma_unmap_pages
+  │    nvidia_fs: Unknown symbol nvidia_p2p_dma_unmap_pages (err -22)
+  │    nvidia_fs: disagrees about version of symbol nvidia_p2p_put_pages_persistent
+  │    nvidia_fs: Unknown symbol nvidia_p2p_put_pages_persistent (err -22)
+  │
+  │  ✓ PASS  gdscheck
+  │  gdscheck binary found at
+  │  /usr/local/cuda-12.8/gds/tools/gdscheck.
+  │  Evidence:
+  │    /usr/local/cuda-12.8/gds/tools/gdscheck
+  │
+  │  ✓ PASS  NVIDIA Open Driver
+  │  NVIDIA Open Kernel Driver is installed — required for GDS
+  │  Native (nvfs) and P2PDMA modes.
+  │  Evidence:
+  │    Nvidia Driver Info Status: Supported(Nvidia Open Driver Installed)
+  │
+  │  ✓ PASS  ext4 data mode
+  │  ext4 is explicitly mounted with data=ordered, as required for
+  │  GDS.
+  │  Evidence:
+  │    /mnt/nvme1 opts: rw,relatime,data=ordered
+  │
+  │  ✓ PASS  O_DIRECT support
+  │  O_DIRECT is supported — required for all native GDS I/O.
+  │  Evidence:
+  │    O_DIRECT open succeeded on /mnt/nvme1/gdstrace-smoke
+  └────────────────────────────────────────────────────────────
+
+  ┌─ P2P DMA/C2C (NVMe↔GPU direct)  ⚠ WARN
+  │
+  │  ✓ PASS  P2PDMA kernel support
+  │  pci_p2pdma_add_resource found in /proc/kallsyms — PCI P2PDMA
+  │  support is present in this kernel.
+  │  Evidence:
+  │    ffffffffb2d82ec0 T __pfx_pci_p2pdma_add_resource
+  │
+  │  ✓ PASS  CONFIG_PCI_P2PDMA
+  │  CONFIG_PCI_P2PDMA=y — kernel P2PDMA subsystem compiled in.
+  │
+  │  ✓ PASS  IOMMU mode
+  │  IOMMU is disabled. Direct GPU DMA is unrestricted.
+  │  Evidence:
+  │    cmdline: BOOT_IMAGE=/boot/vmlinuz-7.0.0-1025-nvidia root=LABEL=cloudimg-rootfs ro console=tty0 console=ttyS0,115200 no_timer_check gfxpayload=text pci=realloc=off amd_iommu=off
+  │
+  │  ✓ PASS  PCIe topology
+  │  Closest GPU↔NVMe pairs found on the same PCIe root complex:
+  │  GPU 0000:97:00.0 ↔ NVMe 0000:88:00.0 (shared ancestor)
+  │  GPU 0000:97:00.0 ↔ NVMe 0000:87:00.0 (shared ancestor)
+  │
+  │  ✓ PASS  nvidia-smi topo -m -nvme
+  │  nvidia-smi reports GPU/NVMe topology. Prefer the closest NVMe
+  │  path for each GPU.
+  │  Evidence:
+  │    Best NVMe per GPU: GPU0 -> NVMe0, NVMe1 (PIX)
+  │
+  │  ⚠ WARN  PCIe ACS redirect  (optional — alternate direct path active)
+  │  ACS P2P Request Redirect (ReqRedir+) is set on PCIe bridge(s):
+  │  00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0,
+  │  84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0,
+  │  86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0,
+  │  86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0,
+  │  86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1. This forces
+  │  all P2P DMA transactions to be rerouted through the root
+  │  complex, preventing direct GPU↔NVMe transfers.
+  │  Evidence:
+  │      00:01.1: ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+  │      40:01.1: ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+  │      60:03.1: ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+  │      60:03.2: ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+  │
+  │  → Mitigation:
+  │    Option 1 (recommended): Add 'pci=noacs' to GRUB_CMDLINE_LINUX in
+  │    /etc/default/grub.
+  │      Note: this disables ACS globally, reducing PCIe device isolation (security tradeoff).
+  │    Option 2: Selectively disable ACS on the offending bridge(s) using
+  │    setpci:
+  │      For each bridge in [00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0, 84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0, 86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0, 86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0, 86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1]:
+  │      sudo setpci -s <bdf> ECAP_ACS+6.w=0  # clears ACSCtl bits
+  │      (This resets on reboot; add to a systemd service for persistence.)
+  │    Option 3: Check BIOS/firmware for a 'PCIe ACS Override' or 'Peer-to-Peer'
+  │    setting.
+  │    Option 4: Physically restructure so GPU and NVMe do not share an
+  │    ACS-enabled bridge.
+  │
+  │  ✓ PASS  NVIDIA Open Driver
+  │  NVIDIA Open Kernel Driver is installed — required for GDS
+  │  Native (nvfs) and P2PDMA modes.
+  │  Evidence:
+  │    Nvidia Driver Info Status: Supported(Nvidia Open Driver Installed)
+  │
+  │  ✓ PASS  NVIDIA P2PDMA driver registries
+  │  Loaded NVIDIA driver RegistryDwords include
+  │  RMForceStaticBar1=1 and RmForceDisableIomapWC=1, which
+  │  are required for PCI P2PDMA on x86.
+  │  Evidence:
+  │    RegistryDwords: "RMForceStaticBar1=1;ForceP2P=0;RmForceDisableIomapWC=1;"
+  │
+  │  ✓ PASS  NVMe transport
+  │  Backing NVMe transport is pcie; mount-check will use
+  │  block.nvme.use_pci_p2pdma for the P2PDMA cufile.json
+  │  check.
+  │
+  │  ✓ PASS  cufile.json P2PDMA settings
+  │  P2PDMA/C2C enabled in the effective cuFile configuration:
+  │  properties.use_pci_p2pdma=true,
+  │  block.nvme.use_pci_p2pdma=true. The use_pci_p2pdma keys
+  │  are also the knobs for C2C direct mode on NVIDIA Grace
+  │  Hopper and Grace Blackwell ARM platforms; gdscheck may
+  │  report the active route as c2c instead of p2pdma.
+  │
+  │  ℹ INFO  gdscheck P2PDMA/C2C route
+  │  Direct GDS is still available via nvidia-fs/nvfs. This is
+  │  valid for NVMe/NVMe-oF stacks with the required
+  │  MLNX_OFED/DOCA GDS patches.
+  └────────────────────────────────────────────────────────────
+
+  ┌─ RDMA (network storage)  – N/A 
+  │
+  │  – N/A   Filesystem RDMA support
+  │  RDMA is not applicable for ext4. ext4 is fully supported by
+  │  GDS.
+  └────────────────────────────────────────────────────────────
+
+  ┌─ Compat / CPU bounce buffer  ✓ PASS
+  │
+  │  ✓ PASS  Compat mode availability
+  │  compat mode is true — CPU bounce buffer fallback is available.
+  └────────────────────────────────────────────────────────────
+
+  Mitigation Plan
+  1. OPT  PCIe ACS redirect
+     Section: P2P DMA/C2C (NVMe↔GPU direct)
+     Action:
+       Option 1 (recommended): Add 'pci=noacs' to GRUB_CMDLINE_LINUX in
+       /etc/default/grub.
+         Note: this disables ACS globally, reducing PCIe device isolation (security tradeoff).
+       Option 2: Selectively disable ACS on the offending bridge(s) using
+       setpci:
+         For each bridge in [00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0, 84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0, 86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0, 86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0, 86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1]:
+         sudo setpci -s <bdf> ECAP_ACS+6.w=0  # clears ACSCtl bits
+         (This resets on reboot; add to a systemd service for persistence.)
+       Option 3: Check BIOS/firmware for a 'PCIe ACS Override' or 'Peer-to-Peer'
+       setting.
+       Option 4: Physically restructure so GPU and NVMe do not share an
+       ACS-enabled bridge.
+       (Optional — an alternate direct GDS path is already confirmed working;
+       this is a performance opportunity, not a blocker.)
+
+  Performance Recommendations
+  ──────────────────────────────────────────────────────────────────
+  • NVMe queue depth is 1023 (recommended ≥ 1024 for GDS throughput).
+      echo 1024 | sudo tee /sys/block/nvme1n1/queue/nr_requests
+  • NUMA alignment: GPU and NVMe both on NUMA node 1 ✓
+  • For NVMe1, prefer GPU(s): GPU0 (PIX)
+  • Best NVMe per GPU: GPU0 -> NVMe0, NVMe1 (PIX)
+

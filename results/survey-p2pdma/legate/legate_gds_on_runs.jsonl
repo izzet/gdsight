@@ -1,0 +1,5 @@
+{"workload": "legate_h5", "file": "contig.h5", "gds": false, "legate_config": "--gpus 1 --sysmem 12000 --fbmem 20000 --logdir /home/cc/repro/survey", "shape": [32768, 32768], "read_s": 2.069, "GB_s": 2.076, "check": true}
+{"workload": "legate_h5", "file": "contig.h5", "gds": true, "legate_config": "--gpus 1 --sysmem 12000 --fbmem 20000 --logdir /home/cc/repro/survey --io-use-vfd-gds", "shape": [32768, 32768], "read_s": 2.151, "GB_s": 1.997, "check": true}
+{"workload": "legate_h5", "file": "chunk4m.h5", "gds": false, "legate_config": "--gpus 1 --sysmem 12000 --fbmem 20000 --logdir /home/cc/repro/survey", "shape": [32768, 32768], "read_s": 163.251, "GB_s": 0.026, "check": true}
+{"workload": "legate_h5", "file": "chunk4m.h5", "gds": true, "legate_config": "--gpus 1 --sysmem 12000 --fbmem 20000 --logdir /home/cc/repro/survey --io-use-vfd-gds", "shape": [32768, 32768], "read_s": 162.943, "GB_s": 0.026, "check": true}
+{"workload": "legate_h5", "file": "chunk256k.h5", "gds": true, "legate_config": "--gpus 1 --sysmem 12000 --fbmem 20000 --logdir /home/cc/repro/survey --io-use-vfd-gds", "shape": [32768, 32768], "read_s": 159.686, "GB_s": 0.027, "check": true}

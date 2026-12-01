@@ -1,0 +1,30 @@
+{
+ "trace": "lmc_cf120_0xF.pfw.gz",
+ "cuFileWriteAsync": {
+  "ops": 496,
+  "op_MiB_p50": 14.0,
+  "call_ms_p50": 17.12,
+  "call_ms_p90": 17.2,
+  "device_cmds": 6982,
+  "cmds_inside": 4928,
+  "MiB_inside_p50": 11.0,
+  "MiB_inside_p90": 13.0
+ },
+ "cuFileReadAsync": {
+  "ops": 678,
+  "op_MiB_p50": 8.0,
+  "call_ms_p50": 2.9,
+  "call_ms_p90": 5.01,
+  "device_cmds": 63856,
+  "cmds_inside": 4298,
+  "MiB_inside_p50": 6.0,
+  "MiB_inside_p90": 12.0
+ },
+ "backlog": {
+  "retrieval_span_ms": 2644.6,
+  "write_cmds_after_first_read": 352,
+  "write_MiB_after_first_read": 350.0,
+  "last_write_after_first_read_ms": 1598.5,
+  "total_write_MiB": 6946.2
+ }
+}

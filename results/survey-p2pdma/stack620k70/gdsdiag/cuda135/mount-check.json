@@ -1,0 +1,231 @@
+{
+  "path": "/mnt/nvme1/gdstrace-smoke",
+  "filesystem": "ext4",
+  "modes": [
+    {
+      "mode": "Native GDS (nvidia-fs)",
+      "applicable": true,
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "Kernel version",
+          "status": "PASS",
+          "exempted": false,
+          "why": "Kernel 7.0.0 meets minimum 4.15 for Native GDS (nvidia-fs).",
+          "mitigation": null,
+          "evidence": null
+        },
+        {
+          "check": "CONFIG_ZONE_DEVICE",
+          "status": "PASS",
+          "exempted": false,
+          "why": "CONFIG_ZONE_DEVICE=y \u2014 device memory zone support available.",
+          "mitigation": null,
+          "evidence": null
+        },
+        {
+          "check": "IOMMU mode",
+          "status": "PASS",
+          "exempted": false,
+          "why": "IOMMU is disabled. Direct GPU DMA is unrestricted.",
+          "mitigation": null,
+          "evidence": "cmdline: BOOT_IMAGE=/boot/vmlinuz-7.0.0-1025-nvidia root=LABEL=cloudimg-rootfs ro console=tty0 console=ttyS0,115200 no_timer_check gfxpayload=text pci=realloc=off amd_iommu=off"
+        },
+        {
+          "check": "nvidia-fs module",
+          "status": "PASS",
+          "exempted": false,
+          "why": "nvidia_fs module is loaded (version 2.31.5).",
+          "mitigation": null,
+          "evidence": "nvidia_fs loaded; version=2.31.5; source=/sys/module/nvidia_fs/version"
+        },
+        {
+          "check": "NVIDIA driver version",
+          "status": "PASS",
+          "exempted": false,
+          "why": "Driver 620.70 >= minimum 460 for GDS support.",
+          "mitigation": null,
+          "evidence": "nvidia-smi driver_version \u2192 620.70"
+        },
+        {
+          "check": "GPU compute capability",
+          "status": "PASS",
+          "exempted": false,
+          "why": "GPU compute capability 8.0 supports GDS (>= 6.0 required).",
+          "mitigation": null,
+          "evidence": "nvidia-smi compute_cap \u2192 8.0"
+        },
+        {
+          "check": "nvidia-fs kernel log messages",
+          "status": "PASS",
+          "exempted": false,
+          "why": "nvidia-fs kernel-log output shows no P2PDMA rejection messages.",
+          "mitigation": null,
+          "evidence": "nvidia_fs: disagrees about version of symbol nvidia_p2p_dma_unmap_pages\nnvidia_fs: Unknown symbol nvidia_p2p_dma_unmap_pages (err -22)\nnvidia_fs: disagrees about version of symbol nvidia_p2p_put_pages_persistent\nnvidia_fs: Unknown symbol nvidia_p2p_put_pages_persistent (err -22)\nnvidia_fs: disagrees about version of symbol nvidia_p2p_dma_map_pages"
+        },
+        {
+          "check": "gdscheck",
+          "status": "PASS",
+          "exempted": false,
+          "why": "gdscheck binary found at /usr/local/cuda-12.8/gds/tools/gdscheck.",
+          "mitigation": null,
+          "evidence": "/usr/local/cuda-12.8/gds/tools/gdscheck"
+        },
+        {
+          "check": "NVIDIA Open Driver",
+          "status": "PASS",
+          "exempted": false,
+          "why": "NVIDIA Open Kernel Driver is installed \u2014 required for GDS Native (nvfs) and P2PDMA modes.",
+          "mitigation": null,
+          "evidence": "Nvidia Driver Info Status: Supported(Nvidia Open Driver Installed)"
+        },
+        {
+          "check": "ext4 data mode",
+          "status": "PASS",
+          "exempted": false,
+          "why": "ext4 is explicitly mounted with data=ordered, as required for GDS.",
+          "mitigation": null,
+          "evidence": "/mnt/nvme1 opts: rw,relatime,data=ordered"
+        },
+        {
+          "check": "O_DIRECT support",
+          "status": "PASS",
+          "exempted": false,
+          "why": "O_DIRECT is supported \u2014 required for all native GDS I/O.",
+          "mitigation": null,
+          "evidence": "O_DIRECT open succeeded on /mnt/nvme1/gdstrace-smoke"
+        }
+      ]
+    },
+    {
+      "mode": "P2P DMA/C2C (NVMe\u2194GPU direct)",
+      "applicable": true,
+      "status": "FAIL",
+      "checks": [
+        {
+          "check": "P2PDMA kernel support",
+          "status": "PASS",
+          "exempted": false,
+          "why": "pci_p2pdma_add_resource found in /proc/kallsyms \u2014 PCI P2PDMA support is present in this kernel.",
+          "mitigation": null,
+          "evidence": "ffffffffb2d82ec0 T __pfx_pci_p2pdma_add_resource"
+        },
+        {
+          "check": "CONFIG_PCI_P2PDMA",
+          "status": "PASS",
+          "exempted": false,
+          "why": "CONFIG_PCI_P2PDMA=y \u2014 kernel P2PDMA subsystem compiled in.",
+          "mitigation": null,
+          "evidence": null
+        },
+        {
+          "check": "IOMMU mode",
+          "status": "PASS",
+          "exempted": false,
+          "why": "IOMMU is disabled. Direct GPU DMA is unrestricted.",
+          "mitigation": null,
+          "evidence": "cmdline: BOOT_IMAGE=/boot/vmlinuz-7.0.0-1025-nvidia root=LABEL=cloudimg-rootfs ro console=tty0 console=ttyS0,115200 no_timer_check gfxpayload=text pci=realloc=off amd_iommu=off"
+        },
+        {
+          "check": "PCIe topology",
+          "status": "PASS",
+          "exempted": false,
+          "why": "Closest GPU\u2194NVMe pairs found on the same PCIe root complex:\n  GPU 0000:97:00.0 \u2194 NVMe 0000:87:00.0 (shared ancestor)\n  GPU 0000:97:00.0 \u2194 NVMe 0000:88:00.0 (shared ancestor)",
+          "mitigation": null,
+          "evidence": null
+        },
+        {
+          "check": "nvidia-smi topo -m -nvme",
+          "status": "PASS",
+          "exempted": false,
+          "why": "nvidia-smi reports GPU/NVMe topology. Prefer the closest NVMe path for each GPU.",
+          "mitigation": null,
+          "evidence": "Best NVMe per GPU: GPU0 -> NVMe0, NVMe1 (PIX)"
+        },
+        {
+          "check": "PCIe ACS redirect",
+          "status": "FAIL",
+          "exempted": false,
+          "why": "ACS P2P Request Redirect (ReqRedir+) is set on PCIe bridge(s): 00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0, 84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0, 86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0, 86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0, 86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1. This forces all P2P DMA transactions to be rerouted through the root complex, preventing direct GPU\u2194NVMe transfers.",
+          "mitigation": "Option 1 (recommended): Add 'pci=noacs' to GRUB_CMDLINE_LINUX in /etc/default/grub.\n  Note: this disables ACS globally, reducing PCIe device isolation (security tradeoff).\nOption 2: Selectively disable ACS on the offending bridge(s) using setpci:\n  For each bridge in [00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0, 84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0, 86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0, 86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0, 86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1]:\n  sudo setpci -s <bdf> ECAP_ACS+6.w=0  # clears ACSCtl bits\n  (This resets on reboot; add to a systemd service for persistence.)\nOption 3: Check BIOS/firmware for a 'PCIe ACS Override' or 'Peer-to-Peer' setting.\nOption 4: Physically restructure so GPU and NVMe do not share an ACS-enabled bridge.",
+          "evidence": "  00:01.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  40:01.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  60:03.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  60:03.2: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  80:01.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  82:00.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  84:10.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:00.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:01.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:02.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:03.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:04.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:05.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:06.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:07.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:08.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:09.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0a.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0b.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0c.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0d.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0e.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0f.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:10.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:11.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:12.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:13.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  a0:03.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  e0:05.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-"
+        },
+        {
+          "check": "NVIDIA Open Driver",
+          "status": "PASS",
+          "exempted": false,
+          "why": "NVIDIA Open Kernel Driver is installed \u2014 required for GDS Native (nvfs) and P2PDMA modes.",
+          "mitigation": null,
+          "evidence": "Nvidia Driver Info Status: Supported(Nvidia Open Driver Installed)"
+        },
+        {
+          "check": "NVIDIA P2PDMA driver registries",
+          "status": "PASS",
+          "exempted": false,
+          "why": "Loaded NVIDIA driver RegistryDwords include RMForceStaticBar1=1 and RmForceDisableIomapWC=1, which are required for PCI P2PDMA on x86.",
+          "mitigation": null,
+          "evidence": "RegistryDwords: \"RMForceStaticBar1=1;ForceP2P=0;RmForceDisableIomapWC=1;\""
+        },
+        {
+          "check": "NVMe transport",
+          "status": "PASS",
+          "exempted": false,
+          "why": "Backing NVMe transport is pcie; mount-check will use block.nvme.use_pci_p2pdma for the P2PDMA cufile.json check.",
+          "mitigation": null,
+          "evidence": null
+        },
+        {
+          "check": "cufile.json P2PDMA settings",
+          "status": "PASS",
+          "exempted": false,
+          "why": "P2PDMA/C2C enabled in the effective cuFile configuration: properties.use_pci_p2pdma=true, block.nvme.use_pci_p2pdma=true. The use_pci_p2pdma keys are also the knobs for C2C direct mode on NVIDIA Grace Hopper and Grace Blackwell ARM platforms; gdscheck may report the active route as c2c instead of p2pdma.",
+          "mitigation": null,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "mode": "RDMA (network storage)",
+      "applicable": false,
+      "status": "N/A",
+      "checks": [
+        {
+          "check": "Filesystem RDMA support",
+          "status": "N/A",
+          "exempted": false,
+          "why": "RDMA is not applicable for ext4. ext4 is fully supported by GDS.",
+          "mitigation": null,
+          "evidence": null
+        }
+      ]
+    },
+    {
+      "mode": "Compat / CPU bounce buffer",
+      "applicable": true,
+      "status": "PASS",
+      "checks": [
+        {
+          "check": "Compat mode availability",
+          "status": "PASS",
+          "exempted": false,
+          "why": "compat mode is true \u2014 CPU bounce buffer fallback is available.",
+          "mitigation": null,
+          "evidence": null
+        }
+      ]
+    }
+  ],
+  "tool": {
+    "name": "gds-diag",
+    "version": "1.0.0",
+    "git_commit": "21328f63daa6"
+  },
+  "mode": "mount-check",
+  "path_exists": true,
+  "performance": [
+    "NVMe queue depth is 1023 (recommended \u2265 1024 for GDS throughput).\n  echo 1024 | sudo tee /sys/block/nvme1n1/queue/nr_requests",
+    "NUMA alignment: GPU and NVMe both on NUMA node 1 \u2713",
+    "For NVMe1, prefer GPU(s): GPU0 (PIX)",
+    "Best NVMe per GPU: GPU0 -> NVMe0, NVMe1 (PIX)"
+  ]
+}

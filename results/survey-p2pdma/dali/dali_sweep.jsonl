@@ -1,0 +1,12 @@
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 4, "seconds": 1.8018, "gib_s": 2.22, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 4, "seconds": 1.7275, "gib_s": 2.316, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 8, "seconds": 1.805, "gib_s": 2.216, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 8, "seconds": 1.7083, "gib_s": 2.342, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 16, "seconds": 1.8044, "gib_s": 2.217, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 16, "seconds": 1.6917, "gib_s": 2.365, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 4, "seconds": 1.8033, "gib_s": 2.218, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 4, "seconds": 1.7244, "gib_s": 2.32, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 8, "seconds": 1.7989, "gib_s": 2.224, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 8, "seconds": 1.7208, "gib_s": 2.325, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 16, "seconds": 1.8166, "gib_s": 2.202, "dali": "2.4.0"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 16, "seconds": 1.6884, "gib_s": 2.369, "dali": "2.4.0"}

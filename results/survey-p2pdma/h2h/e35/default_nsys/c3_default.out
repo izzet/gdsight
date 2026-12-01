@@ -1,0 +1,11 @@
+WARNING: The version of the system or its configuration does not allow enabling CPU profiling:
+- CPU IP/backtrace sampling will be disabled.
+- CPU context switch tracing will be disabled.
+Try the 'nsys status --environment' command to learn more.
+
+RAG_MIXED na=200 sa=1048576 nb=2000 sb=3072 threads=8 ops=2200 in 0.931s
+Collecting data...
+Generating '/tmp/nsys-cc/nsys-report-3090.qdstrm'
+[1/1] [0%                          ] c3_default.nsys-rep[1/1] [0%                          ] c3_default.nsys-rep[1/1] [1%                          ] c3_default.nsys-rep[1/1] [2%                          ] c3_default.nsys-rep[1/1] [5%                          ] c3_default.nsys-rep[1/1] [8%                          ] c3_default.nsys-rep[1/1] [10%                         ] c3_default.nsys-rep[1/1] [12%                         ] c3_default.nsys-rep[1/1] [14%                         ] c3_default.nsys-rep[1/1] [=16%                        ] c3_default.nsys-rep[1/1] [==19%                       ] c3_default.nsys-rep[1/1] [==20%                       ] c3_default.nsys-rep[1/1] [===========50%              ] c3_default.nsys-rep[1/1] [================70%         ] c3_default.nsys-rep[1/1] [================71%         ] c3_default.nsys-rep[1/1] [=======================96%  ] c3_default.nsys-rep[1/1] [========================98% ] c3_default.nsys-rep[1/1] [========================100%] c3_default.nsys-rep[1/1] [========================100%] c3_default.nsys-rep
+Generated:
+	/home/cc/repro/survey/out/e35/default_nsys/c3_default.nsys-rep

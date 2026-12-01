@@ -1,0 +1,4 @@
+{"workload": "legate_h5", "file": "rowchunk.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds true", "shape": [32768, 32768], "read_s": 3.643, "GB_s": 1.179, "check": true}
+{"workload": "legate_h5", "file": "rowchunk.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds false", "shape": [32768, 32768], "read_s": 2.201, "GB_s": 1.951, "check": true}
+{"workload": "legate_h5", "file": "rowchunk.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds true", "shape": [32768, 32768], "read_s": 3.663, "GB_s": 1.172, "check": true}
+{"workload": "legate_h5", "file": "rowchunk.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds false", "shape": [32768, 32768], "read_s": 2.298, "GB_s": 1.869, "check": true}

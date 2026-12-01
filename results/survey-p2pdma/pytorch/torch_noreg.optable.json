@@ -1,0 +1,72 @@
+{
+ "trace": "out/torch_noreg.pfw.gz",
+ "files": [
+  "/mnt/nvme1/gdsight-survey/ckpt7b/model-00001-of-00004.safetensors"
+ ],
+ "nested_preads": 3886,
+ "nested_cross_thread": 2814,
+ "p2p_without_op": 0,
+ "registered_ranges": [],
+ "buffers_traced": true,
+ "commands": {
+  "cmd_other_files": 5,
+  "cmd_spans_ops": 132,
+  "cmd_ambiguous": 3,
+  "cmd_by_address+time": 1081,
+  "cmd_by_address": 2799,
+  "cmd_by_address_first_byte": 34
+ },
+ "classes": {
+  "cuFile direct, staged (unregistered buffer)": {
+   "ops": 82,
+   "req_MiB": 3762.66,
+   "share_of_bytes": 1.0,
+   "dev_MiB": 3762.31,
+   "dev_over_req": 1.0,
+   "cmds": 3914,
+   "offset_4k_aligned": 0,
+   "size_4k_multiple": 47,
+   "threads": 1,
+   "top_sizes": [
+    [
+     7168,
+     21
+    ],
+    [
+     135790592,
+     18
+    ],
+    [
+     1024,
+     14
+    ],
+    [
+     3670016,
+     14
+    ]
+   ],
+   "dur_us_p50": 2149,
+   "dur_us_p99": 44022,
+   "cmd_sizes": [
+    [
+     1048576,
+     3687
+    ],
+    [
+     397312,
+     72
+    ],
+    [
+     4096,
+     38
+    ],
+    [
+     528384,
+     28
+    ]
+   ],
+   "nested_preads": 3886,
+   "nested_distinct_bufs": 5
+  }
+ }
+}

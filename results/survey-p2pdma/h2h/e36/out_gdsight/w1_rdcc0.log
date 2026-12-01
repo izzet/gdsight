@@ -1,0 +1,64 @@
+Starting DataCrumbs server via: /home/cc/dc-prefix-wheelcudartdmaiter/sbin/datacrumbs_server_run.sh 
+[INFO 2026-11-30 05:35:17] After loading env file for cc
+[INFO 2026-11-30 05:35:17] Running as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30 and log file /tmp/datacrumbs_cc_20261130053517.log
+[INFO 2026-11-30 05:35:17] Starting Server: /home/cc/dc-prefix-wheelcudartdmaiter/sbin/datacrumbs run izzet-gdstrace-node-wheelcudartdmaiter --user cc --config_path /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30 --run_id 20261130053517
+[INFO 2026-11-30 05:35:17] Service started with PID: 191543
+[INFO 2026-11-30 05:35:19] Waiting for 0 seconds ...
+[INFO 2026-11-30 05:35:19] Started server
+[INFO 2026-11-30 05:35:19] Running App: ./reader /mnt/nvme1/gdsight-survey/h5small/chunk256k.h5 0 gds
+[INFO 2026-11-30 05:35:19] Launching job command: ./reader /mnt/nvme1/gdsight-survey/h5small/chunk256k.h5 0 gds
+{"workload": "h5_gpu_read", "file": "chunk256k.h5", "driver": "gds", "shape": [8192, 8192, 0], "chunk": [256, 256, 0], "rdcc_bytes": 0, "read_s": 37.792, "GB_s": 0.007, "bad": -1, "check": true}
+[INFO 2026-11-30 05:35:58] Finished App (exit status 0)
+Stopping DataCrumbs server via: /home/cc/dc-prefix-wheelcudartdmaiter/sbin/datacrumbs_server_stop.sh 
+[INFO 2026-11-30 05:35:59] After loading env file for cc
+Running cmd:  as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30 and log file /tmp/datacrumbs_cc_20261130053517.log
+[INFO 2026-11-30 05:35:59] Stopping Server: /home/cc/dc-prefix-wheelcudartdmaiter/sbin/datacrumbs stop izzet-gdstrace-node-wheelcudartdmaiter --user cc --config_path /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30 --run_id 20261130053517
+/home/cc/dc-prefix-wheelcudartdmaiter/bin/datacrumbs_utility: line 121: /tmp/datacrumbs_cc_20261130053517.log: Permission denied
+[INFO 2026-11-30 05:35:59] Found process(es) with DATACRUMBS_SERVER_RUN_ID 20261130053517: 191547. Killing them.
+[INFO 2026-11-30 05:35:17] Launching server command: /home/cc/dc-prefix-wheelcudartdmaiter/sbin/datacrumbs run izzet-gdstrace-node-wheelcudartdmaiter --user cc --config_path /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30 --run_id 20261130053517 --disable-mpi
+[INFO] [ConfigurationManager] Final configuration:
+[INFO] [ConfigurationManager] Capture probes loaded: 4
+[INFO] [ConfigurationManager] Category map loaded with 42 entries.
+[INFO]   Path: /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/configs
+[INFO]   Name: izzet-gdstrace-node-wheelcudartdmaiter
+[INFO]   Trace log dir: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30
+[INFO]   Trace file path: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30/trace-cc-20261130053517-liqid07-grc-izzet-gdstrace-node-wheelcudartdmaiter.pfw.gz
+[INFO]   Data dir: /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data
+[INFO]   Probe file path: /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data/probes-cc-izzet-gdstrace-node-wheelcudartdmaiter.json
+[INFO]   Probe exclusion file path: /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data/probes-exclusion-cc-izzet-gdstrace-node-wheelcudartdmaiter.json
+[INFO]   Probe invalid file path: /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data/probes-invalid-cc-izzet-gdstrace-node-wheelcudartdmaiter.json
+[INFO]   Manual probe path: /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data/manual-probes-cc-izzet-gdstrace-node-wheelcudartdmaiter.json
+[INFO]   Category map path: /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data/categories-cc-izzet-gdstrace-node-wheelcudartdmaiter.json
+[INFO]   Profiling interval: 0.001000
+[INFO]   Runtime User: cc
+[INFO]   Install user: cc
+[INFO]   Hostname: liqid07-grc
+[INFO]   Capture probes: 4
+[INFO]   Mode: Tracing
+[INFO]   Inclusion path: Not set
+[INFO]     Probe: name=custom1, type=4, probe_type=4, regex=
+[INFO]     Probe: name=cufile, type=4, probe_type=4, regex=
+[INFO]     Probe: name=block, type=4, probe_type=4, regex=
+[INFO]     Probe: name=p2pdma, type=4, probe_type=4, regex=
+[WARN] Failed to read probes file: /home/cc/dc-prefix-wheelcudartdmaiter/etc/datacrumbs/data/manual-probes-cc-izzet-gdstrace-node-wheelcudartdmaiter.json
+[PRINT] DataCrumbs in Tracer mode
+[PRINT] Initialization of DataCrumbs elapsed time: 0.339393 seconds
+[INFO] Ready file created: /var/run/datacrumbs/datacrumbs-20261130053517.ready for user:cc on 1 nodes
+[PRINT] Server running on 1 nodes. Ready to run the code.
+[INFO] 
+Received SIGINT, setting loop variable
+[INFO] 
+Received EINTR, exiting poll loop
+[INFO] 
+
+[PRINT] Collecting string metadata from file_map...
+[PRINT] Finalizing DataCrumbs...
+[INFO] Received SIGINT (Ctrl-C), exiting gracefully
+[PRINT] Collected 1358336 events and failed 0 events
+[PRINT] Finalization and cleanup of DataCrumbs: average=5.439926, min=5.439926, max=5.439926 over 1 ranks
+[PRINT] Failed events: sum=0, min=0, max=0
+[PRINT] Total events: sum=1358336, min=1358336, max=1358336
+[INFO 2026-11-30 05:36:17] Stopped server
+[INFO 2026-11-30 05:36:17] trace_file: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30/trace-cc-20261130053517-liqid07-grc-izzet-gdstrace-node-wheelcudartdmaiter.pfw.gz
+[INFO 2026-11-30 05:36:17] total_events_captured: 1358336
+[INFO 2026-11-30 05:36:17] events_failed: 0

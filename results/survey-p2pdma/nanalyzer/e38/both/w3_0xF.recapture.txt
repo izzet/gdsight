@@ -1,0 +1,40 @@
+verdict: ACT: cuFile stream reads (64) hold the caller until their I/O completes (18.1% of the I/O phase)
+  process 291721 env: I/O phase 1.162 s, 128 operations, GPU computing 0.0% of it
+
+problems (pass the 5% gate)
+  [async_blocking] cuFile stream reads (64) hold the caller until their I/O completes  (0.210 s, 18.1%)
+      async calls: 64 reads, 64 writes
+      time inside the blocking calls: 0.210 s (18.1% of the I/O phase)
+      reads whose linked DMA and device commands all happened before they returned: 45 of 64 calls
+      writes whose linked DMA and device commands all happened before they returned: 8 of 64 calls
+      calls whose I/O ran on another thread while the caller waited: 53 of 45 (thread cuFile(291823))
+      fix: cuFile performs stream I/O inside the call when the stream is registered without the flags that promise sizes, file offsets and buffer offsets are fixed and 4 KiB-aligned at submission (for example cuFileStreamRegister(stream, 0x7) instead of 0xF). Register with 0xF when that holds. Measured here: on cuFile 1.13, 0xF makes writes return early and reads about 2x faster (no 1 MiB staged split) though reads still complete inside the call; cuFile 1.20 makes 0x7 reads asynchronous but not writes.
+
+minor problems (below the gate)
+  [buffer_registration] 1 buffer registrations take 0.019 s  (0.019 s, 1.6%)
+      registrations: 1
+      registered: 28.0 MiB
+      time (union): 0.019 s
+      longest: 0.019 s
+      calls into registered buffers with staged reads: 0 of 64
+      fix: Registration pins and maps the buffer before any read; on the P2PDMA path it maps one 4 KiB page at a time and holds locks that stall concurrent reads. When the reads are staged anyway, it buys nothing: load without it (fastsafetensors: use_buf_register=False) or register one buffer once and reuse it.
+  [pinned_alloc_stall] pinned buffer allocation inside the I/O phase holds I/O threads for 0.49 ms  (0.49 ms, 0.0%)
+      allocation calls / pool requests in the phase: 4
+      time (union, in the phase): 0.49 ms
+      fix: The library allocates its pinned bounce buffers on first use, while reads wait. Allocate them before the I/O starts (warm the pool) or size the pool up front.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.028 s  (0.028 s, 2.4%)
+      setup time: 0.028 s
+      before the I/O phase: 0.028 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 1.162 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 16.3% of the I/O phase, reading 434.0 MiB/s  (0.189 s, 16.3%)
+      device bytes read: 504.5 MiB
+      I/O phase: 1.162 s
+      device busy (union of requests in flight): 0.189 s
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+[read 5.08542 s, analyze 0.380994 s, 3131378 events]

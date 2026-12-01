@@ -1,0 +1,14 @@
+// which_cufile.bt — count cuFile I/O calls per libcufile copy in process $1 (wheel vs CUDA toolkit).
+// Usage: sudo bpftrace which_cufile.bt PID
+uprobe:/home/cc/vllm-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0:cuFileReadAsync,
+uprobe:/home/cc/vllm-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0:cuFileWriteAsync,
+uprobe:/home/cc/vllm-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0:cuFileRead,
+uprobe:/home/cc/vllm-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0:cuFileWrite,
+uprobe:/home/cc/vllm-venv/lib/python3.12/site-packages/nvidia/cufile/lib/libcufile.so.0:cuFileBufRegister
+/pid == $1/ { @wheel[func] = count(); }
+uprobe:/usr/local/cuda-12.8/targets/x86_64-linux/lib/libcufile.so.1.13.1:cuFileReadAsync,
+uprobe:/usr/local/cuda-12.8/targets/x86_64-linux/lib/libcufile.so.1.13.1:cuFileWriteAsync,
+uprobe:/usr/local/cuda-12.8/targets/x86_64-linux/lib/libcufile.so.1.13.1:cuFileRead,
+uprobe:/usr/local/cuda-12.8/targets/x86_64-linux/lib/libcufile.so.1.13.1:cuFileWrite,
+uprobe:/usr/local/cuda-12.8/targets/x86_64-linux/lib/libcufile.so.1.13.1:cuFileBufRegister
+/pid == $1/ { @toolkit[func] = count(); }

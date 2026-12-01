@@ -1,0 +1,56 @@
+19:23:53 stream done
+19:24:41 none r1 {"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.75, "round1_s": 8.044, "round2_s": 7.929, "arm": "none", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+19:25:54 gds_0x7 r1 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.63, "round1_s": 10.672, "round2_s": 14.332, "arm": "gds_0x7", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+19:26:57 gds_0xF r1 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.46, "round1_s": 8.644, "round2_s": 5.044, "arm": "gds_0xF", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+19:28:04 none r2 {"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.6, "round1_s": 8.06, "round2_s": 7.948, "arm": "none", "rep": 2, "driver": "", "ckpt": "ckpt7b"}
+19:29:25 gds_0x7 r2 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.76, "round1_s": 9.537, "round2_s": 13.586, "arm": "gds_0x7", "rep": 2, "driver": "", "ckpt": "ckpt7b"}
+19:30:29 gds_0xF r2 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.52, "round1_s": 8.691, "round2_s": 4.941, "arm": "gds_0xF", "rep": 2, "driver": "", "ckpt": "ckpt7b"}
+DONE
+19:31:32 gds_0x7 r1 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.61, "round1_s": 8.544, "round2_s": 5.542, "arm": "gds_0x7_cf120", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+19:32:36 gds_0xF r1 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.73, "round1_s": 8.4, "round2_s": 5.017, "arm": "gds_0xF_cf120", "rep": 1, "driver": "", "ckpt": "ckpt7b"}
+19:33:39 gds_0x7 r2 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.42, "round1_s": 8.837, "round2_s": 5.557, "arm": "gds_0x7_cf120", "rep": 2, "driver": "", "ckpt": "ckpt7b"}
+19:34:44 gds_0xF r2 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 20.59, "round1_s": 8.404, "round2_s": 4.787, "arm": "gds_0xF_cf120", "rep": 2, "driver": "", "ckpt": "ckpt7b"}
+DONE
+{"step": "reg", "transport": "p2pdma", "gib": 1, "rep": 1, "reg_s": 0.188, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 4, "rep": 1, "reg_s": 0.725, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 1, "rep": 1, "reg_s": 0.016, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 4, "rep": 1, "reg_s": 0.026, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 1, "rep": 2, "reg_s": 0.194, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 4, "rep": 2, "reg_s": 0.724, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 1, "rep": 2, "reg_s": 0.015, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 4, "rep": 2, "reg_s": 0.026, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 1, "rep": 3, "reg_s": 0.191, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 4, "rep": 3, "reg_s": 0.714, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 1, "rep": 3, "reg_s": 0.016, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 4, "rep": 3, "reg_s": 0.026, "driver": "620.70.10"}
+19:35:56 p2pdma fst r1 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 7.88, "model_loading_s": 11.291716, "engine_ready_s": 30.589, "no_register_patch": false, "transport": "p2pdma", "arm": "fst", "rep": 1}
+19:36:29 p2pdma fst_noreg r1 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.56, "model_loading_s": 9.01351, "engine_ready_s": 28.17, "no_register_patch": true, "transport": "p2pdma", "arm": "fst_noreg", "rep": 1}
+19:37:02 p2pdma safetensors r1 {"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 7.4, "model_loading_s": 10.724625, "engine_ready_s": 30.018, "no_register_patch": false, "transport": "p2pdma", "arm": "safetensors", "rep": 1}
+19:37:36 nvfs fst r1 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.43, "model_loading_s": 8.747308, "engine_ready_s": 27.944, "no_register_patch": false, "transport": "nvfs", "arm": "fst", "rep": 1}
+19:38:08 nvfs fst_noreg r1 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.33, "model_loading_s": 8.72578, "engine_ready_s": 27.966, "no_register_patch": true, "transport": "nvfs", "arm": "fst_noreg", "rep": 1}
+19:38:42 nvfs safetensors r1 {"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 7.4, "model_loading_s": 10.755849, "engine_ready_s": 30.119, "no_register_patch": false, "transport": "nvfs", "arm": "safetensors", "rep": 1}
+19:39:19 p2pdma fst r2 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 7.9, "model_loading_s": 11.180705, "engine_ready_s": 30.425, "no_register_patch": false, "transport": "p2pdma", "arm": "fst", "rep": 2}
+19:39:51 p2pdma fst_noreg r2 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.56, "model_loading_s": 8.866448, "engine_ready_s": 28.173, "no_register_patch": true, "transport": "p2pdma", "arm": "fst_noreg", "rep": 2}
+19:40:25 p2pdma safetensors r2 {"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 7.41, "model_loading_s": 10.791802, "engine_ready_s": 30.206, "no_register_patch": false, "transport": "p2pdma", "arm": "safetensors", "rep": 2}
+19:40:59 nvfs fst r2 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.41, "model_loading_s": 8.75808, "engine_ready_s": 28.076, "no_register_patch": false, "transport": "nvfs", "arm": "fst", "rep": 2}
+19:41:32 nvfs fst_noreg r2 {"workload": "vllm_load", "load_format": "fastsafetensors", "rc": 0, "loading_weights_s": 5.33, "model_loading_s": 8.635381, "engine_ready_s": 27.887, "no_register_patch": true, "transport": "nvfs", "arm": "fst_noreg", "rep": 2}
+19:42:10 nvfs safetensors r2 {"workload": "vllm_load", "load_format": "safetensors", "rc": 0, "loading_weights_s": 7.38, "model_loading_s": 10.735724, "engine_ready_s": 34.976, "no_register_patch": false, "transport": "nvfs", "arm": "safetensors", "rep": 2}
+DONE
+{"op": "write", "io_kib": 128, "batch": 16, "register": 1, "reuse_handle": 1, "addr": "base", "addr_sets": 1, "setup_ms": 0.18, "first_ms": 4.98, "first_submit_ms": 0.13, "steady_ms": 2.118, "steady_submit_ms": 0.075, "steady_MiB_s": 944.4, "first_MiB_s": 401.6, "batch_ms": [5.0, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.2, 2.2, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.1, 2.2, 2.1], "step": "batch", "cufile": "120", "driver": "620.70.10"}
+{"op": "write", "io_kib": 128, "batch": 32, "register": 1, "reuse_handle": 1, "addr": "base", "addr_sets": 1, "setup_ms": 0.16, "first_ms": 4.2, "first_submit_ms": 0.08, "steady_ms": 4.189, "steady_submit_ms": 0.111, "steady_MiB_s": 954.8, "first_MiB_s": 953.5, "batch_ms": [4.2, 4.3, 4.3, 4.2, 4.2, 4.2, 4.2, 4.3, 4.2, 4.2, 4.2, 4.2, 4.3, 4.2, 4.2, 4.2, 4.3, 4.2, 4.2, 4.2], "step": "batch", "cufile": "120", "driver": "620.70.10"}
+{"op": "write", "io_kib": 128, "batch": 64, "register": 1, "reuse_handle": 1, "addr": "base", "addr_sets": 1, "setup_ms": 0.17, "first_ms": 8.28, "first_submit_ms": 0.1, "steady_ms": 8.42, "steady_submit_ms": 0.18, "steady_MiB_s": 950.1, "first_MiB_s": 966.0, "batch_ms": [8.3, 8.3, 8.4, 8.3, 8.4, 8.3, 8.4, 8.4, 8.5, 8.5, 8.4, 8.5, 8.4, 8.5, 8.4, 8.8, 8.4, 8.3, 8.4, 8.3], "step": "batch", "cufile": "120", "driver": "620.70.10"}
+{"op": "write", "io_kib": 128, "batch": 128, "register": 1, "reuse_handle": 1, "addr": "base", "addr_sets": 1, "setup_ms": 0.23, "first_ms": 16.61, "first_submit_ms": 0.17, "steady_ms": 16.701, "steady_submit_ms": 0.327, "steady_MiB_s": 958.0, "first_MiB_s": 963.1, "batch_ms": [16.6, 16.7, 16.7, 16.8, 17.2, 16.6, 16.7, 16.7, 16.7, 16.8, 16.7, 16.6, 16.7, 16.7, 16.7, 16.8, 16.7, 16.6, 17.1, 16.7], "step": "batch", "cufile": "120", "driver": "620.70.10"}
+{"env": "/home/cc/repro/survey/cfg/base.json", "p2pdma_bit": 1, "cuda_init_s": 0.286, "driver_open_s": 0.636, "first_handle_s": 0.0095, "err": [0, 0], "step": "open", "cufile": "113", "transport": "p2pdma", "rep": 1, "driver": "620.70.10"}
+{"env": "/home/cc/repro/survey/cfg/nvfs.json", "p2pdma_bit": 0, "cuda_init_s": 0.282, "driver_open_s": 0.362, "first_handle_s": 0.0093, "err": [0, 0], "step": "open", "cufile": "113", "transport": "nvfs", "rep": 1, "driver": "620.70.10"}
+{"env": "/home/cc/driver-upgrade/cufile-1.20-p2pdma.json", "p2pdma_bit": 0, "cuda_init_s": 0.261, "driver_open_s": 0.271, "first_handle_s": 0.0012, "err": [0, 0], "step": "open", "cufile": "120", "transport": "p2pdma", "rep": 1, "driver": "620.70.10"}
+{"env": "/usr/local/cuda-13.5/gds/cufile.json", "p2pdma_bit": 0, "cuda_init_s": 0.27, "driver_open_s": 0.041, "first_handle_s": 0.0011, "err": [0, 0], "step": "open", "cufile": "120", "transport": "nvfs", "rep": 1, "driver": "620.70.10"}
+{"env": "/home/cc/repro/survey/cfg/base.json", "p2pdma_bit": 1, "cuda_init_s": 0.262, "driver_open_s": 0.605, "first_handle_s": 0.0093, "err": [0, 0], "step": "open", "cufile": "113", "transport": "p2pdma", "rep": 2, "driver": "620.70.10"}
+{"env": "/home/cc/repro/survey/cfg/nvfs.json", "p2pdma_bit": 0, "cuda_init_s": 0.288, "driver_open_s": 0.379, "first_handle_s": 0.0094, "err": [0, 0], "step": "open", "cufile": "113", "transport": "nvfs", "rep": 2, "driver": "620.70.10"}
+{"env": "/home/cc/driver-upgrade/cufile-1.20-p2pdma.json", "p2pdma_bit": 0, "cuda_init_s": 0.288, "driver_open_s": 0.298, "first_handle_s": 0.0012, "err": [0, 0], "step": "open", "cufile": "120", "transport": "p2pdma", "rep": 2, "driver": "620.70.10"}
+{"env": "/usr/local/cuda-13.5/gds/cufile.json", "p2pdma_bit": 0, "cuda_init_s": 0.257, "driver_open_s": 0.039, "first_handle_s": 0.0011, "err": [0, 0], "step": "open", "cufile": "120", "transport": "nvfs", "rep": 2, "driver": "620.70.10"}
+{"env": "/home/cc/repro/survey/cfg/base.json", "p2pdma_bit": 1, "cuda_init_s": 0.284, "driver_open_s": 0.644, "first_handle_s": 0.0094, "err": [0, 0], "step": "open", "cufile": "113", "transport": "p2pdma", "rep": 3, "driver": "620.70.10"}
+{"env": "/home/cc/repro/survey/cfg/nvfs.json", "p2pdma_bit": 0, "cuda_init_s": 0.281, "driver_open_s": 0.37, "first_handle_s": 0.0094, "err": [0, 0], "step": "open", "cufile": "113", "transport": "nvfs", "rep": 3, "driver": "620.70.10"}
+{"env": "/home/cc/driver-upgrade/cufile-1.20-p2pdma.json", "p2pdma_bit": 0, "cuda_init_s": 0.255, "driver_open_s": 0.266, "first_handle_s": 0.0012, "err": [0, 0], "step": "open", "cufile": "120", "transport": "p2pdma", "rep": 3, "driver": "620.70.10"}
+{"env": "/usr/local/cuda-13.5/gds/cufile.json", "p2pdma_bit": 0, "cuda_init_s": 0.272, "driver_open_s": 0.04, "first_handle_s": 0.0011, "err": [0, 0], "step": "open", "cufile": "120", "transport": "nvfs", "rep": 3, "driver": "620.70.10"}
+DONE
+ALLDONE

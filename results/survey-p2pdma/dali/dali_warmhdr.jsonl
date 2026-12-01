@@ -1,0 +1,12 @@
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 4, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.7886, "gib_s": 2.237, "dali": "2.4.0", "headers": "cold"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 16, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.696, "gib_s": 2.359, "dali": "2.4.0", "headers": "cold"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 4, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.6837, "gib_s": 2.376, "dali": "2.4.0", "headers": "warm"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 16, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.6578, "gib_s": 2.413, "dali": "2.4.0", "headers": "warm"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 4, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.7912, "gib_s": 2.233, "dali": "2.4.0", "headers": "cold"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 16, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.6909, "gib_s": 2.366, "dali": "2.4.0", "headers": "cold"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 4, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.678, "gib_s": 2.384, "dali": "2.4.0", "headers": "warm"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 16, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.6426, "gib_s": 2.435, "dali": "2.4.0", "headers": "warm"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 4, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.7919, "gib_s": 2.232, "dali": "2.4.0", "headers": "cold"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 16, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.696, "gib_s": 2.359, "dali": "2.4.0", "headers": "cold"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 16, "threads": 4, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.6876, "gib_s": 2.37, "dali": "2.4.0", "headers": "warm"}
+{"workload": "dali_read", "files": 2048, "bytes": 4295229440, "batch": 64, "threads": 16, "prefetch": 2, "reader_prefetch": 1, "seconds": 1.6535, "gib_s": 2.419, "dali": "2.4.0", "headers": "warm"}

@@ -1,0 +1,59 @@
+
+GDS Filesystem Support Matrix (x86_64)  [live — /usr/local/cuda/gds/tools/gdscheck]
+  Tool: gds-diag 1.0.0 (git 3568fac6197a)
+  libcufile: API 1.13, file 1.13.1, gdscheck 1.13.1.3, /usr/local/cuda/lib64/libcufile.so
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Storage route            Native (nvidia-fs)   RDMA             P2PDMA/C2C     Compat       Compat Since 
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Local file systems
+  ext4 on NVMe             ✓ Yes                ✗ No             ✓ Yes          ✓ Yes                     
+  xfs on NVMe              ✓ Yes                ✗ No             ✓ Yes          ✓ Yes                     
+
+  Remote file systems
+  lustre / DDN EXAScaler   ✗ No                 ✗ No             ✗ No           ✓ Yes                     
+  gpfs                     ✗ No                 ✗ No             ✗ No           ✓ Yes                     
+  wekafs                   ✗ No                 ✗ No             ✗ No           ✓ Yes                     
+  beegfs                   ✗ No                 ✗ No             ✗ No           ✓ Yes                     
+  nfs / nfs4               ✗ No                 ✗ No             ✗ No           ✓ Yes                     
+  virtiofs                 ?                    ?                ?              ?                        (client not loaded)
+  scatefs                  ?                    ?                ?              ?                        (client not loaded)
+
+  Storage paths
+  NVMe-oF                  ✗ No                 ✗ No             Config         ✓ Yes                     
+  RAID0 over NVMe          ✓ Yes                ✗ No             Kernel Config  ✓ Yes                     
+  nvmesh                   ✗ No                 ✗ No             ✗ No           ✓ Yes                     
+  scsi                     ✗ No                 ✗ No             ✗ No           ✓ Yes                     
+  scaleflux                ✗ No                 ✗ No             ✗ No           ✓ Yes                     
+
+  Compat-only
+  squashfs                 ✗ No                 ✗ No             ✗ No           Need 1.16    1.16+        
+  tmpfs                    ✗ No                 ✗ No             ✗ No           Need 1.16    1.16+        
+  ramfs                    ✗ No                 ✗ No             ✗ No           Need 1.16    1.16+        
+  overlayfs                ✗ No                 ✗ No             ✗ No           Need 1.16    1.16+        
+  zfs                      ✗ No                 ✗ No             ✗ No           Need 1.17    1.17+        
+  btrfs                    ✗ No                 ✗ No             ✗ No           Need 1.17    1.17+        
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+  ✓ Yes        supported
+  ✗ No         not supported
+  Config       requires the matching cufile.json key and runtime confirmation
+  NoMP Config  NVMe P2PDMA/C2C requires matching cufile.json keys and NVMe multipath disabled
+  Kernel Config RAID0 P2PDMA/C2C requires Linux kernel >= 7.1 plus runtime confirmation
+  Need X.Y     installed libcufile is older than the documented compat-path minimum
+  ?            filesystem client not loaded — live state unknown
+  >=1.16       requires libcufile/GDS 1.16+ for squashfs/tmpfs/ramfs/overlayfs compat
+  >=1.17       requires libcufile/GDS 1.17+ for ZFS/BTRFS compat across all I/O APIs
+
+  RDMA column: names the category of RDMA mechanism the filesystem uses, if any — each a
+               prerequisite for that filesystem's Native GDS path (not a standalone alternative
+               to it): dmabuf/peermem is cuFile userspace RDMA (GPFS, WekaFS); FS/kernel RDMA
+               covers Lustre, BeeGFS, NFS (NFSoRDMA), NVMe-oF, and ScaTeFS — all still require
+               nvidia-fs (nvfs) to be loaded, just via each filesystem's own kernel-level
+               transport. In --live mode, FS/kernel RDMA only shows when this filesystem's
+               Native column is also live-confirmed active — kernel RDMA isn't meaningful
+               without nvidia-fs running.
+
+  Live ✓/No tokens sourced from: /usr/local/cuda/gds/tools/gdscheck -p (DRIVER CONFIGURATION)
+  Config labels come from documented route prerequisites and release-note constraints.
+

@@ -1,0 +1,5 @@
+base {('cuFile', '1048576', 'p2p=1', 'reg=False'): 200, ('POSIX', '3072', 'p2p=0', 'reg='): 2000}
+thr0 {('cuFile', '1048576', 'p2p=1', 'reg=False'): 200, ('cuFile', '3072', 'p2p=1', 'reg=False'): 2000}
+nt8 {('cuFile', '1048576', 'p2p=1', 'reg=False'): 200, ('POSIX', '3072', 'p2p=0', 'reg='): 2000}
+co {('cuFile', '1048576', 'p2p=1', 'reg=False'): 200, ('cuFile', '65536', 'p2p=1', 'reg=False'): 94}
+nt8co {('cuFile', '1048576', 'p2p=1', 'reg=False'): 200, ('cuFile', '65536', 'p2p=1', 'reg=False'): 94}

@@ -1,0 +1,42 @@
+/tmp/sty_113.txt:490923 openat(AT_FDCWD</home/cc/repro/survey/bin>, "/mnt/nvme1/gdsight-survey/stream_async.dat", O_RDONLY|O_DIRECT) = 56</mnt/nvme1/gdsight-survey/stream_async.dat>
+/tmp/sty_113.txt:490923 fstat(56</mnt/nvme1/gdsight-survey/stream_async.dat>, {st_mode=S_IFREG|0644, st_size=939524096, ...}) = 0
+/tmp/sty_113.txt:490923 fcntl(56</mnt/nvme1/gdsight-survey/stream_async.dat>, F_GETFL) = 0xc000 (flags O_RDONLY|O_DIRECT|O_LARGEFILE)
+/tmp/sty_113.txt:490923 fstat(56</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_113.txt:490923 fstatfs(56</mnt/nvme1/gdsight-survey/stream_async.dat>, {f_type=EXT2_SUPER_MAGIC, f_bsize=4096, f_blocks=922681392, f_bfree=818290633, f_bavail=771402309, f_files=234422272, f_ffree=234354750, f_fsid={val=[0x91fba012, 0x76f8cafb]}, f_namelen=255, f_frsize=4096, f_flags=ST_VALID|ST_RELATIME}) = 0
+/tmp/sty_113.txt:490923 fstat(56</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_113.txt:490923 ioctl(56</mnt/nvme1/gdsight-survey/stream_async.dat>, FS_IOC_GETFLAGS <unfinished ...>
+/tmp/sty_113.txt:490923 ioctl(56</mnt/nvme1/gdsight-survey/stream_async.dat>, FS_IOC_GETFLAGS, [FS_EXTENT_FL]) = 0
+/tmp/sty_113.txt:490923 fstat(56</mnt/nvme1/gdsight-survey/stream_async.dat>, {st_mode=S_IFREG|0644, st_size=939524096, ...}) = 0
+/tmp/sty_113.txt:490923 fstat(56</mnt/nvme1/gdsight-survey/stream_async.dat>, {st_mode=S_IFREG|0644, st_size=939524096, ...}) = 0
+/tmp/sty_113.txt:490923 fstat(56</mnt/nvme1/gdsight-survey/stream_async.dat>, {st_mode=S_IFREG|0644, st_size=939524096, ...}) = 0
+/tmp/sty_113.txt:490923 fstatfs(56</mnt/nvme1/gdsight-survey/stream_async.dat>, {f_type=EXT2_SUPER_MAGIC, f_bsize=4096, f_blocks=922681392, f_bfree=818290633, f_bavail=771402309, f_files=234422272, f_ffree=234354750, f_fsid={val=[0x91fba012, 0x76f8cafb]}, f_namelen=255, f_frsize=4096, f_flags=ST_VALID|ST_RELATIME}) = 0
+/tmp/sty_113.txt:490923 ioctl(56</mnt/nvme1/gdsight-survey/stream_async.dat>, FS_IOC_GETVERSION, 0x7ffc5afb6000) = 0
+/tmp/sty_113.txt:490923 pread64(56</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_113.txt:490933 pread64(56</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_113.txt:490935 pread64(56</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_113.txt:490934 pread64(56</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_113.txt:490923 close(56</mnt/nvme1/gdsight-survey/stream_async.dat>) = 0
+/tmp/sty_120.txt:490957 openat(AT_FDCWD</home/cc/repro/survey/bin>, "/mnt/nvme1/gdsight-survey/stream_async.dat", O_RDONLY|O_DIRECT) = 62</mnt/nvme1/gdsight-survey/stream_async.dat>
+/tmp/sty_120.txt:490957 fstat(62</mnt/nvme1/gdsight-survey/stream_async.dat>, {st_mode=S_IFREG|0644, st_size=939524096, ...}) = 0
+/tmp/sty_120.txt:490957 fcntl(62</mnt/nvme1/gdsight-survey/stream_async.dat>, F_GETFL <unfinished ...>
+/tmp/sty_120.txt:490957 fstat(62</mnt/nvme1/gdsight-survey/stream_async.dat>, {st_mode=S_IFREG|0644, st_size=939524096, ...}) = 0
+/tmp/sty_120.txt:490957 fstatfs(62</mnt/nvme1/gdsight-survey/stream_async.dat>, {f_type=EXT2_SUPER_MAGIC, f_bsize=4096, f_blocks=922681392, f_bfree=818290633, f_bavail=771402309, f_files=234422272, f_ffree=234354750, f_fsid={val=[0x91fba012, 0x76f8cafb]}, f_namelen=255, f_frsize=4096, f_flags=ST_VALID|ST_RELATIME}) = 0
+/tmp/sty_120.txt:490957 fstat(62</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_120.txt:490957 ioctl(62</mnt/nvme1/gdsight-survey/stream_async.dat>, FS_IOC_GETFLAGS <unfinished ...>
+/tmp/sty_120.txt:490957 ioctl(62</mnt/nvme1/gdsight-survey/stream_async.dat>, FS_IOC_GETFLAGS, [FS_EXTENT_FL]) = 0
+/tmp/sty_120.txt:490957 fstat(62</mnt/nvme1/gdsight-survey/stream_async.dat>, {st_mode=S_IFREG|0644, st_size=939524096, ...}) = 0
+/tmp/sty_120.txt:490957 fstat(62</mnt/nvme1/gdsight-survey/stream_async.dat>, {st_mode=S_IFREG|0644, st_size=939524096, ...}) = 0
+/tmp/sty_120.txt:490957 fstatfs(62</mnt/nvme1/gdsight-survey/stream_async.dat>, {f_type=EXT2_SUPER_MAGIC, f_bsize=4096, f_blocks=922681392, f_bfree=818290633, f_bavail=771402309, f_files=234422272, f_ffree=234354750, f_fsid={val=[0x91fba012, 0x76f8cafb]}, f_namelen=255, f_frsize=4096, f_flags=ST_VALID|ST_RELATIME}) = 0
+/tmp/sty_120.txt:490957 ioctl(62</mnt/nvme1/gdsight-survey/stream_async.dat>, FS_IOC_GETVERSION, 0x7ffdb3b00040) = 0
+/tmp/sty_120.txt:490957 fcntl(62</mnt/nvme1/gdsight-survey/stream_async.dat>, F_GETFL <unfinished ...>
+/tmp/sty_120.txt:490957 openat(AT_FDCWD</home/cc/repro/survey/bin>, "/mnt/nvme1/gdsight-survey/stream_async.dat", O_RDONLY|O_LARGEFILE|O_CLOEXEC) = 63</mnt/nvme1/gdsight-survey/stream_async.dat>
+/tmp/sty_120.txt:490966 fstat(62</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_120.txt:490957 fstat(62</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_120.txt:490957 pread64(62</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_120.txt:490968 fstat(62</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_120.txt:490966 pread64(62</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_120.txt:490967 fstat(62</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_120.txt:490968 pread64(62</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_120.txt:490967 pread64(62</mnt/nvme1/gdsight-survey/stream_async.dat>,  <unfinished ...>
+/tmp/sty_120.txt:490957 close(63</mnt/nvme1/gdsight-survey/stream_async.dat>) = 0
+/tmp/sty_120.txt:490957 close(62</mnt/nvme1/gdsight-survey/stream_async.dat>) = 0

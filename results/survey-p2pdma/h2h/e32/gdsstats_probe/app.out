@@ -1,0 +1,2 @@
+{"cufile_version": 1200, "chunks": 16, "chunk_mib": 14, "flags": "0x7", "write": {"in_calls_s": 0.01, "enqueue_s": 0.01, "total_s": 0.251, "GiB_s": 0.872}, "read": {"in_calls_s": 0.005, "enqueue_s": 0.005, "total_s": 0.089, "GiB_s": 2.455}}
+STATS_READY 151905

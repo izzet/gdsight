@@ -1,0 +1,1181 @@
+{
+ "events": [
+  {
+   "name": "pread",
+   "count": 124952,
+   "total_ms": 220839.1,
+   "median_us": 1730.0,
+   "MiB": 3917.0,
+   "threads": 131,
+   "top_sizes": [
+    [
+     32768,
+     124656
+    ],
+    [
+     64,
+     108
+    ],
+    [
+     49,
+     99
+    ]
+   ]
+  },
+  {
+   "name": "pread64",
+   "count": 125056,
+   "total_ms": 219891.5,
+   "median_us": 1722.5,
+   "MiB": 3918.3,
+   "threads": 310,
+   "top_sizes": [
+    [
+     32768,
+     124656
+    ],
+    [
+     784,
+     232
+    ],
+    [
+     64,
+     41
+    ]
+   ]
+  },
+  {
+   "name": "read",
+   "count": 61724,
+   "total_ms": 55769.6,
+   "median_us": 6.0,
+   "MiB": 2.772880364320858e+17,
+   "threads": 262,
+   "top_sizes": [
+    [
+     18446744073709551605,
+     15762
+    ],
+    [
+     1024,
+     5856
+    ],
+    [
+     2,
+     2852
+    ]
+   ]
+  },
+  {
+   "name": "pwrite",
+   "count": 5860,
+   "total_ms": 13459.1,
+   "median_us": 762.0,
+   "MiB": 5127.5,
+   "threads": 127,
+   "top_sizes": [
+    [
+     917504,
+     5860
+    ]
+   ]
+  },
+  {
+   "name": "pwrite64",
+   "count": 5860,
+   "total_ms": 13382.8,
+   "median_us": 747.5,
+   "MiB": 5127.5,
+   "threads": 127,
+   "top_sizes": [
+    [
+     917504,
+     5860
+    ]
+   ]
+  },
+  {
+   "name": "openat",
+   "count": 62022,
+   "total_ms": 578.6,
+   "median_us": 5.0,
+   "MiB": 0.0,
+   "threads": 224,
+   "top_sizes": [
+    [
+     0,
+     62022
+    ]
+   ]
+  },
+  {
+   "name": "write",
+   "count": 47323,
+   "total_ms": 234.6,
+   "median_us": 3,
+   "MiB": 9.5,
+   "threads": 485,
+   "top_sizes": [
+    [
+     8,
+     44332
+    ],
+    [
+     4,
+     1949
+    ],
+    [
+     65536,
+     130
+    ]
+   ]
+  },
+  {
+   "name": "close",
+   "count": 43250,
+   "total_ms": 100.8,
+   "median_us": 2.0,
+   "MiB": 0.0,
+   "threads": 308,
+   "top_sizes": [
+    [
+     0,
+     43250
+    ]
+   ]
+  },
+  {
+   "name": "fallocate",
+   "count": 1,
+   "total_ms": 34.2,
+   "median_us": 34194,
+   "MiB": 0.0,
+   "threads": 1,
+   "top_sizes": [
+    [
+     0,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "ftruncate",
+   "count": 28,
+   "total_ms": 1.2,
+   "median_us": 45.5,
+   "MiB": 0.0,
+   "threads": 5,
+   "top_sizes": [
+    [
+     0,
+     28
+    ]
+   ]
+  },
+  {
+   "name": "lseek",
+   "count": 312,
+   "total_ms": 1.0,
+   "median_us": 2.0,
+   "MiB": 0.0,
+   "threads": 55,
+   "top_sizes": [
+    [
+     0,
+     312
+    ]
+   ]
+  },
+  {
+   "name": "open",
+   "count": 3,
+   "total_ms": 0.5,
+   "median_us": 46,
+   "MiB": 0.0,
+   "threads": 3,
+   "top_sizes": [
+    [
+     0,
+     3
+    ]
+   ]
+  },
+  {
+   "name": "flock",
+   "count": 78,
+   "total_ms": 0.2,
+   "median_us": 3.0,
+   "MiB": 0.0,
+   "threads": 3,
+   "top_sizes": [
+    [
+     0,
+     78
+    ]
+   ]
+  },
+  {
+   "name": "writev",
+   "count": 1,
+   "total_ms": 0.0,
+   "median_us": 10,
+   "MiB": 0.0,
+   "threads": 1,
+   "top_sizes": [
+    [
+     29,
+     1
+    ]
+   ]
+  },
+  {
+   "name": "nvme_setup_cmd",
+   "count": 188895,
+   "total_ms": 0.0,
+   "median_us": 0,
+   "MiB": 23559.0,
+   "threads": 137,
+   "top_sizes": [
+    [
+     32768,
+     124656
+    ],
+    [
+     262144,
+     57975
+    ],
+    [
+     917504,
+     5836
+    ]
+   ]
+  },
+  {
+   "name": "pci_p2pdma_map_segment",
+   "count": 124656,
+   "total_ms": 0.0,
+   "median_us": 0.0,
+   "MiB": 0.0,
+   "threads": 127,
+   "top_sizes": [
+    [
+     0,
+     124656
+    ]
+   ]
+  }
+ ],
+ "registrations": [],
+ "timeline": [
+  {
+   "t_s": 0.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.5,
+   "pread64": 1.7,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 1.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 17592186044418.4,
+   "write": 0.0
+  },
+  {
+   "t_s": 3.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 9.9,
+   "write": 0.1
+  },
+  {
+   "t_s": 3.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 9.6,
+   "write": 0.0
+  },
+  {
+   "t_s": 4.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 6.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 4.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 11.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 5.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 5.2,
+   "write": 0.0
+  },
+  {
+   "t_s": 5.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 6.3,
+   "write": 0.0
+  },
+  {
+   "t_s": 6.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 10.2,
+   "write": 0.0
+  },
+  {
+   "t_s": 6.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 5.9,
+   "write": 0.0
+  },
+  {
+   "t_s": 7.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 17592186044420.1,
+   "write": 0.0
+  },
+  {
+   "t_s": 7.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 2.5,
+   "write": 0.0
+  },
+  {
+   "t_s": 8.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 2.7,
+   "write": 0.0
+  },
+  {
+   "t_s": 8.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 7.9,
+   "write": 0.0
+  },
+  {
+   "t_s": 9.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 26.4,
+   "write": 0.0
+  },
+  {
+   "t_s": 9.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 34.3,
+   "write": 0.0
+  },
+  {
+   "t_s": 10.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 8.6,
+   "write": 0.0
+  },
+  {
+   "t_s": 10.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 2.5,
+   "write": 0.0
+  },
+  {
+   "t_s": 11.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 7.0,
+   "pread64": 7.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 10.8,
+   "write": 0.0
+  },
+  {
+   "t_s": 11.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 5.3,
+   "write": 0.0
+  },
+  {
+   "t_s": 12.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 2.2,
+   "write": 0.0
+  },
+  {
+   "t_s": 13.0,
+   "nvme_setup_cmd": 0.2,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 1.5,
+   "write": 0.0
+  },
+  {
+   "t_s": 13.5,
+   "nvme_setup_cmd": 6.7,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 10.3,
+   "write": 0.0
+  },
+  {
+   "t_s": 16.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 1.5,
+   "write": 0.0
+  },
+  {
+   "t_s": 16.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3.8,
+   "write": 0.0
+  },
+  {
+   "t_s": 17.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 11.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 17.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 32.0,
+   "write": 0.1
+  },
+  {
+   "t_s": 18.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 11.1,
+   "write": 0.0
+  },
+  {
+   "t_s": 18.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 7.0,
+   "pread64": 7.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 44.4,
+   "write": 0.4
+  },
+  {
+   "t_s": 19.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 28.8,
+   "write": 0.0
+  },
+  {
+   "t_s": 19.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 13.3,
+   "write": 0.0
+  },
+  {
+   "t_s": 20.0,
+   "nvme_setup_cmd": 788.2,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 1.6,
+   "write": 0.0
+  },
+  {
+   "t_s": 20.5,
+   "nvme_setup_cmd": 1033.2,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 21.0,
+   "nvme_setup_cmd": 1043.8,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 21.5,
+   "nvme_setup_cmd": 1027.4,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 22.0,
+   "nvme_setup_cmd": 792.5,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 22.5,
+   "nvme_setup_cmd": 1041.5,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 23.0,
+   "nvme_setup_cmd": 1049.8,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 23.5,
+   "nvme_setup_cmd": 801.9,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 24.0,
+   "nvme_setup_cmd": 1030.2,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 24.5,
+   "nvme_setup_cmd": 1046.8,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 25.0,
+   "nvme_setup_cmd": 1033.8,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 25.5,
+   "nvme_setup_cmd": 790.7,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 26.0,
+   "nvme_setup_cmd": 1054.2,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 26.5,
+   "nvme_setup_cmd": 1049.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 27.0,
+   "nvme_setup_cmd": 942.8,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 29.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 7.0,
+   "pread64": 7.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 57.3,
+   "write": 0.1
+  },
+  {
+   "t_s": 30.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 250.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 30.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 140.7,
+   "write": 0.0
+  },
+  {
+   "t_s": 31.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 2.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 34.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 17592186044417.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 34.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 1460151441686532.0,
+   "write": 4.1
+  },
+  {
+   "t_s": 35.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 5260063627280387.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 35.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3676766883282944.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 36.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3360107534483456.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 36.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3342515348439040.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 37.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3360107534483456.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 37.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3430476278661120.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 38.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3465660650749952.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 38.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3764727813505024.5,
+   "write": 0.0
+  },
+  {
+   "t_s": 39.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3448068464705536.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 39.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3553621580972032.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 40.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3448068464705536.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 40.5,
+   "nvme_setup_cmd": 0.1,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3571213767016449.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 41.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 1.0907155347537928e+16,
+   "write": 4.1
+  },
+  {
+   "t_s": 41.5,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 8497025859452928.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 42.0,
+   "nvme_setup_cmd": 176.8,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 176.8,
+   "pwrite64": 176.8,
+   "read": 8461841487364096.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 42.5,
+   "nvme_setup_cmd": 258.1,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 258.1,
+   "pwrite64": 258.1,
+   "read": 8901646138474496.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 43.0,
+   "nvme_setup_cmd": 264.3,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 264.2,
+   "pwrite64": 264.2,
+   "read": 1.45135534866432e+16,
+   "write": 0.0
+  },
+  {
+   "t_s": 43.5,
+   "nvme_setup_cmd": 266.9,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 266.9,
+   "pwrite64": 266.9,
+   "read": 9288674231451648.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 44.0,
+   "nvme_setup_cmd": 300.1,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 300.1,
+   "pwrite64": 300.1,
+   "read": 9482188277940224.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 44.5,
+   "nvme_setup_cmd": 275.6,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 275.6,
+   "pwrite64": 275.6,
+   "read": 9640517952339968.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 45.0,
+   "nvme_setup_cmd": 265.1,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 265.1,
+   "pwrite64": 265.1,
+   "read": 7793338417676288.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 45.5,
+   "nvme_setup_cmd": 278.4,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 277.4,
+   "pwrite64": 277.4,
+   "read": 1.205064744042496e+16,
+   "write": 0.0
+  },
+  {
+   "t_s": 46.0,
+   "nvme_setup_cmd": 267.8,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 267.8,
+   "pwrite64": 267.8,
+   "read": 9710886696517632.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 46.5,
+   "nvme_setup_cmd": 266.9,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 266.9,
+   "pwrite64": 266.9,
+   "read": 9235897673318400.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 47.0,
+   "nvme_setup_cmd": 286.1,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 286.1,
+   "pwrite64": 286.1,
+   "read": 9570149208162304.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 47.5,
+   "nvme_setup_cmd": 303.6,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 303.6,
+   "pwrite64": 303.6,
+   "read": 9904400743006208.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 48.0,
+   "nvme_setup_cmd": 268.6,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 268.6,
+   "pwrite64": 268.6,
+   "read": 8549802417586176.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 48.5,
+   "nvme_setup_cmd": 266.9,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 266.9,
+   "pwrite64": 266.9,
+   "read": 8092405580431360.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 49.0,
+   "nvme_setup_cmd": 282.6,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 282.6,
+   "pwrite64": 282.6,
+   "read": 9200713301229568.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 49.5,
+   "nvme_setup_cmd": 273.9,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 273.9,
+   "pwrite64": 273.9,
+   "read": 9640517952339968.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 50.0,
+   "nvme_setup_cmd": 282.6,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 282.6,
+   "pwrite64": 282.6,
+   "read": 9007199254740992.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 50.5,
+   "nvme_setup_cmd": 342.3,
+   "pread": 127.8,
+   "pread64": 127.8,
+   "pwrite": 213.5,
+   "pwrite64": 213.5,
+   "read": 9816439812784128.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 51.0,
+   "nvme_setup_cmd": 997.6,
+   "pread": 965.2,
+   "pread64": 965.2,
+   "pwrite": 32.4,
+   "pwrite64": 32.4,
+   "read": 1.240249116131328e+16,
+   "write": 0.0
+  },
+  {
+   "t_s": 51.5,
+   "nvme_setup_cmd": 1030.5,
+   "pread": 989.4,
+   "pread64": 989.4,
+   "pwrite": 41.1,
+   "pwrite64": 41.1,
+   "read": 6333186975989760.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 52.0,
+   "nvme_setup_cmd": 1043.7,
+   "pread": 1011.3,
+   "pread64": 1011.3,
+   "pwrite": 32.4,
+   "pwrite64": 32.4,
+   "read": 7318349394477056.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 52.5,
+   "nvme_setup_cmd": 877.1,
+   "pread": 801.9,
+   "pread64": 801.9,
+   "pwrite": 75.2,
+   "pwrite64": 75.2,
+   "read": 8743316464074752.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 53.0,
+   "nvme_setup_cmd": 149.6,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 149.6,
+   "pwrite64": 149.6,
+   "read": 5031365208702976.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 56.0,
+   "nvme_setup_cmd": 1.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 0.0,
+   "write": 0.0
+  },
+  {
+   "t_s": 57.0,
+   "nvme_setup_cmd": 0.0,
+   "pread": 0.0,
+   "pread64": 0.0,
+   "pwrite": 0.0,
+   "pwrite64": 0.0,
+   "read": 3.9,
+   "write": 0.1
+  }
+ ]
+}

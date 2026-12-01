@@ -1,0 +1,13 @@
+== block requests on nvme1n1 attributed to the enclosing syscall on the issuing thread
+unattributed(pid 165031): reqs=4 dev_bytes=20480 (0.02 MiB) sizes_KiB={4: 3, 8: 1} dev_lat_us mean=93.1 med=94.3 max=101.9
+unattributed(pid 2415): reqs=1 dev_bytes=4096 (0.00 MiB) sizes_KiB={4: 1} dev_lat_us mean=115.1 med=115.1 max=115.1
+pread(3KiB,POSIX): reqs=2000 dev_bytes=16384000 (15.62 MiB) sizes_KiB={8: 2000} dev_lat_us mean=214.9 med=166.4 max=648.0
+pread64(1MiB,cuFile): reqs=200 dev_bytes=209715200 (200.00 MiB) sizes_KiB={1024: 200} dev_lat_us mean=516.6 med=512.8 max=572.9
+== syscalls (OSRT) and bytes returned (OSRT file access)
+pread(3KiB,POSIX): calls=2000 mean_us=244.7 med_us=195.6 sum_ms=489.4
+pread64(1MiB,cuFile): calls=200 mean_us=583.8 med_us=578.4 sum_ms=116.8
+[(0, 2200, 215859200)]
+== per-op NVTX ranges (kvikio/cuFile) and CUDA copies nested in them
+::size_t, std::size_t, std::size_t, int): n=2000 mean_us=451.5 med_us=257.3 p95_us=539.1 sum_thread_ms=903.0 copies(kind,n,bytes)=[(1, 2000, 6144000)]
+:cuFileRead: n=200 mean_us=953.2 med_us=636.0 p95_us=682.5 sum_thread_ms=190.6 copies(kind,n,bytes)=[(8, 200, 209715200)]
+copyKind enum: [(1, 'CUDA_MEMCPY_KIND_HTOD', 'Host-to-Device'), (8, 'CUDA_MEMCPY_KIND_DTOD', 'Device-to-Device'), (10, 'CUDA_MEMCPY_KIND_PTOP', 'Peer-to-Peer')]

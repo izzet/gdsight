@@ -1,0 +1,7 @@
+Attaching 10 probes...
+
+
+@toolkit[cuFileBufRegister]: 4
+@toolkit[cuFileReadAsync]: 170
+@toolkit[cuFileWriteAsync]: 496
+

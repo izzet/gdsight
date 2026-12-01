@@ -1,0 +1,49 @@
+######## r2_base
+== block requests on nvme1n1 attributed to the enclosing syscall on the issuing thread
+unattributed(pid 165031): reqs=4 dev_bytes=20480 (0.02 MiB) sizes_KiB={4: 3, 8: 1} dev_lat_us mean=93.1 med=94.3 max=101.9
+unattributed(pid 2415): reqs=1 dev_bytes=4096 (0.00 MiB) sizes_KiB={4: 1} dev_lat_us mean=115.1 med=115.1 max=115.1
+pread ret=3072: reqs=2000 dev_bytes=16384000 (15.62 MiB) sizes_KiB={8: 2000} dev_lat_us mean=214.9 med=166.4 max=648.0
+pread64 ret=1048576: reqs=200 dev_bytes=209715200 (200.00 MiB) sizes_KiB={1024: 200} dev_lat_us mean=516.6 med=512.8 max=572.9
+== syscalls (OSRT) and bytes returned (OSRT file access)
+pread64 ret=1048576: calls=200 mean_us=583.8 med_us=578.4 sum_ms=116.8
+pread ret=3072: calls=2000 mean_us=244.7 med_us=195.6 sum_ms=489.4
+== per-op NVTX ranges (kvikio/cuFile) and CUDA copies nested in them
+::size_t, std::size_t, std::size_t, int): n=2000 mean_us=451.5 med_us=257.3 p95_us=539.1 sum_thread_ms=903.0 copies(kind,n,bytes)=[(1, 2000, 6144000)]
+:cuFileRead: n=200 mean_us=953.2 med_us=636.0 p95_us=682.5 sum_thread_ms=190.6 copies(kind,n,bytes)=[(8, 200, 209715200)]
+read phase (first pread start .. last pread end): +720.0ms .. +962.4ms = 242.4 ms
+######## r3_coal16k
+== block requests on nvme1n1 attributed to the enclosing syscall on the issuing thread
+unattributed(pid 166617): reqs=4 dev_bytes=20480 (0.02 MiB) sizes_KiB={4: 3, 8: 1} dev_lat_us mean=90.7 med=90.9 max=99.4
+unattributed(pid 2941): reqs=1 dev_bytes=4096 (0.00 MiB) sizes_KiB={4: 1} dev_lat_us mean=96.4 med=96.4 max=96.4
+pread64 ret=16384: reqs=375 dev_bytes=6144000 (5.86 MiB) sizes_KiB={16: 375} dev_lat_us mean=105.5 med=107.4 max=254.2
+pread64 ret=1048576: reqs=200 dev_bytes=209715200 (200.00 MiB) sizes_KiB={1024: 200} dev_lat_us mean=510.4 med=510.5 max=668.7
+== syscalls (OSRT) and bytes returned (OSRT file access)
+pread64 ret=16384: calls=375 mean_us=127.6 med_us=129.1 sum_ms=47.9
+pread64 ret=1048576: calls=200 mean_us=575.3 med_us=574.7 sum_ms=115.1
+== per-op NVTX ranges (kvikio/cuFile) and CUDA copies nested in them
+Traceback (most recent call last):
+  File "/home/cc/repro/survey/out/e35/c3_nsight/analyze.py", line 44, in <module>
+    print(f"{nm[-40:]}: n={len(R)} mean_us={st.mean(d):.1f} med_us={st.median(d):.1f} p95_us={sorted(d)[int(.95*len(d))]:.1f} sum_thread_ms={sum(d)/1e3:.1f} copies(kind,n,bytes)={cp}")
+                                            ^^^^^^^^^^
+  File "/usr/lib/python3.12/statistics.py", line 486, in mean
+    raise StatisticsError('mean requires at least one data point')
+statistics.StatisticsError: mean requires at least one data point
+read phase (first pread start .. last pread end): +699.0ms .. +895.1ms = 196.1 ms
+######## r4_thr0
+== block requests on nvme1n1 attributed to the enclosing syscall on the issuing thread
+unattributed(pid 166765): reqs=4 dev_bytes=20480 (0.02 MiB) sizes_KiB={4: 3, 8: 1} dev_lat_us mean=89.6 med=87.2 max=102.7
+unattributed(pid 2472): reqs=1 dev_bytes=4096 (0.00 MiB) sizes_KiB={4: 1} dev_lat_us mean=109.2 med=109.2 max=109.2
+pread64 ret=8192: reqs=2000 dev_bytes=16384000 (15.62 MiB) sizes_KiB={8: 2000} dev_lat_us mean=101.8 med=106.9 max=287.1
+pread64 ret=1048576: reqs=200 dev_bytes=209715200 (200.00 MiB) sizes_KiB={1024: 200} dev_lat_us mean=508.4 med=511.0 max=575.4
+== syscalls (OSRT) and bytes returned (OSRT file access)
+pread64 ret=8192: calls=2000 mean_us=121.2 med_us=125.7 sum_ms=242.4
+pread64 ret=1048576: calls=200 mean_us=574.1 med_us=576.1 sum_ms=114.8
+== per-op NVTX ranges (kvikio/cuFile) and CUDA copies nested in them
+Traceback (most recent call last):
+  File "/home/cc/repro/survey/out/e35/c3_nsight/analyze.py", line 44, in <module>
+    print(f"{nm[-40:]}: n={len(R)} mean_us={st.mean(d):.1f} med_us={st.median(d):.1f} p95_us={sorted(d)[int(.95*len(d))]:.1f} sum_thread_ms={sum(d)/1e3:.1f} copies(kind,n,bytes)={cp}")
+                                            ^^^^^^^^^^
+  File "/usr/lib/python3.12/statistics.py", line 486, in mean
+    raise StatisticsError('mean requires at least one data point')
+statistics.StatisticsError: mean requires at least one data point
+read phase (first pread start .. last pread end): +707.4ms .. +1171.9ms = 464.5 ms

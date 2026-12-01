@@ -1,0 +1,60 @@
+verdict: ACT: cuFile stream reads (170) and writes (496) hold the caller until their I/O completes (84.9% of the I/O phase) and 1 more
+  process 277693 lmcache: I/O phase 24.383 s, 666 operations, GPU computing 0.1% of it
+
+problems (pass the 5% gate)
+  [async_blocking] cuFile stream reads (170) and writes (496) hold the caller until their I/O completes  (20.700 s, 84.9%)
+      async calls: 170 reads, 496 writes
+      time inside the blocking calls: 20.720 s (85.0% of the I/O phase)
+      device read time that falls inside the read calls: 87.3%
+      device write time that falls inside the write calls: 91.9%
+      fix: cuFile performs stream I/O inside the call when the stream is registered without the flags that promise sizes, file offsets and buffer offsets are fixed and 4 KiB-aligned at submission (for example cuFileStreamRegister(stream, 0x7) instead of 0xF). Register with 0xF when that holds. Measured here: on cuFile 1.13, 0xF makes writes return early and reads about 2x faster (no 1 MiB staged split) though reads still complete inside the call; cuFile 1.20 makes 0x7 reads asynchronous but not writes.
+  [pipeline_stall] the GPU waits for data 100.0% of the run, mostly in cufile_internal  (21.784 s, 33.2%)
+      windows: 1 (whole I/O span)
+      U (stall share): 100.0%
+      U over all windows: 100.0%
+      U median / max over windows: 100.0% / 100.0%
+      bound on any I/O fix B = 1/(1 - U_max): 3303x
+      busiest I/O thread: cuFile(277838) 31.7%
+      stall in device: 12.2%
+      stall in os_io: 1.7%
+      stall in gpu_copy: 0.2%
+      stall in cuda_mem: 0.1%
+      stall in cufile_internal: 18.9%
+      stall in cufile_api: 0.1%
+      fix: The I/O threads have headroom but the data is not ready when compute needs it: prefetch earlier or deeper so reads overlap the previous steps' compute.
+
+minor problems (below the gate)
+  [buffer_registration] 4 buffer registrations take 0.027 s  (0.027 s, 0.1%)
+      registrations: 4
+      registered: sizes not recorded
+      time (union): 0.027 s
+      longest: 9.19 ms
+      cuFile reads staged through cuFile's buffer: 0 of 170
+      fix: Registration pins and maps the buffer before any read; on the P2PDMA path it maps one 4 KiB page at a time and holds locks that stall concurrent reads. When the reads are staged anyway, it buys nothing: load without it (fastsafetensors: use_buf_register=False) or register one buffer once and reuse it.
+  [small_copies] 35 small copies of median 2.6 KiB take 0.018 s while no other I/O runs  (0.018 s, 0.1%)
+      copies: 35
+      median size: 2.6 KiB
+      time while no other I/O runs: 0.018 s
+      time in copies (union): 0.019 s
+      executed as host-to-device: 35
+      fix: Each small copy pays a launch and a synchronization. Copy larger pieces: whole chunks or 2-D regions in one call (cudaMemcpy2D), or lay the data out so each copy is large (for HDF5 with the GDS driver: chunks that span full rows, or a driver that copies whole chunks).
+  [pinned_alloc_stall] pinned buffer allocation inside the I/O phase holds I/O threads for 0.96 ms  (0.96 ms, 0.0%)
+      allocation calls / pool requests in the phase: 8
+      time (union, in the phase): 0.96 ms
+      fix: The library allocates its pinned bounce buffers on first use, while reads wait. Allocate them before the I/O starts (warm the pool) or size the pool up front.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.015 s  (0.015 s, 0.1%)
+      setup time: 0.015 s
+      before the I/O phase: 0.015 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 24.383 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 3.0% of the I/O phase, reading 55.9 MiB/s  (0.721 s, 3.0%)
+      device bytes read: 1.3 GiB
+      I/O phase: 24.383 s
+      device busy (union of requests in flight): 0.721 s
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+note: cuFile call sizes and buffers not recorded (cuFile's NVTX ranges carry no arguments): GDSight cuFile probes (cuFile's NVTX ranges carry no arguments)

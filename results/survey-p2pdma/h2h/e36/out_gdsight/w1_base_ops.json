@@ -1,0 +1,71 @@
+{
+ "trace": "/home/cc/screen/out_gdsight/w1_base.pfw.gz",
+ "files": [
+  "/mnt/nvme1/gdsight-survey/h5small/chunk256k.h5"
+ ],
+ "nested_preads": 1051,
+ "nested_cross_thread": 0,
+ "p2p_without_op": 0,
+ "registered_ranges": [],
+ "buffers_traced": true,
+ "commands": {
+  "cmd_other_files": 4,
+  "cmd_spans_ops": 1029,
+  "cmd_by_address+time": 89,
+  "cmd_by_address": 98,
+  "cmd_by_address_first_byte": 940
+ },
+ "classes": {
+  "cuFile host-staged": {
+   "ops": 1051,
+   "req_MiB": 256.05,
+   "share_of_bytes": 1.0,
+   "dev_MiB": 256.05,
+   "dev_over_req": 1.0,
+   "cmds": 1127,
+   "offset_4k_aligned": 2,
+   "size_4k_multiple": 1024,
+   "threads": 1,
+   "top_sizes": [
+    [
+     262144,
+     1024
+    ],
+    [
+     2616,
+     19
+    ],
+    [
+     512,
+     3
+    ],
+    [
+     48,
+     2
+    ]
+   ],
+   "dur_us_p50": 58,
+   "dur_us_p99": 204,
+   "cmd_sizes": [
+    [
+     262144,
+     941
+    ],
+    [
+     131072,
+     65
+    ],
+    [
+     126976,
+     32
+    ],
+    [
+     135168,
+     31
+    ]
+   ],
+   "nested_preads": 1051,
+   "nested_distinct_bufs": 60
+  }
+ }
+}

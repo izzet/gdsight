@@ -1,0 +1,2 @@
+{"workload": "kvikio_read", "file": "/mnt/nvme1/gdstrace-smoke/test.dat", "bytes": 1073741824, "seconds": 0.5491, "gib_s": 1.821, "register_s": 0.0, "gib_s_incl_register": 1.821, "call_size": 1073741824, "shift": 0, "host": false, "register": false, "kvikio": "26.10.00", "compat_mode": "2", "task_size": "4194304", "num_threads": "1", "gds_threshold": "16384", "bounce_buffer_size": "16777216"}
+STATS_READY 172763

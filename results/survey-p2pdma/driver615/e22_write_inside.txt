@@ -1,0 +1,12 @@
+== 0x7
+NVMe write cmds during the store span: 432 of which inside an enqueue call: 430
+MiB written inside each enqueue (median / p10 / p90): 14.0 0.0 14.0
+libc pwrite events: 0 threads: [] sizes: []
+enqueue thread: [(491609, 64)]
+enqueue ms p10/50/90/99: [0.0, 14.7, 14.9, 15.0]
+== 0xF
+NVMe write cmds during the store span: 96 of which inside an enqueue call: 89
+MiB written inside each enqueue (median / p10 / p90): 0.0 0.0 14.0
+libc pwrite events: 0 threads: [] sizes: []
+enqueue thread: [(492499, 64)]
+enqueue ms p10/50/90/99: [0.0, 0.0, 14.9, 15.5]
