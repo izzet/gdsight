@@ -4,7 +4,8 @@
 Builds one row per application read and attributes the device work to it:
 
   operations   cuFileRead / cuFileReadAsync / batch entries (cuFile plugin, with offset, size, corr_id),
-               and libc pread calls that are NOT nested inside a cuFileRead on the same thread.
+               and reads recorded with offset and buffer (sys_io's pread64/preadv/preadv2 on a data file; the libc
+               pread / libc_preadv* probes in older traces) that are NOT nested inside a cuFileRead.
                A pread nested inside a cuFileRead (same thread, or a cuFile worker thread reading inside
                the op's 4 KiB-rounded range while it is in flight) is part of that cuFile call (on the PCI P2PDMA
                transport cuFile issues its direct read as an O_DIRECT pread into GPU memory; with a host
@@ -40,7 +41,35 @@ CUFILE_OPS = ("cuFileRead", "cuFileReadAsync", "batchentry")
 P2P_EVENTS = ("pci_p2pdma_map_segment", "__pci_p2pdma_update_state", "nvfs_get_p2p_dma_mapping")  # 2nd: kernels 6.17+
 
 
-POSIX_READS = {"pread", "libc_preadv", "libc_preadv2"}  # fread has no file offset, so it is not attributed
+POSIX_READS = {"pread", "libc_preadv", "libc_preadv2"}  # cuFile plugin's libc probes (traces before datacrumbs#9)
+SYS_READS = {"pread64", "preadv", "preadv2"}  # sys_io's system calls, recorded with offset and buffer since #9
+
+
+def data_file_hashes(ev, files):
+    """File hashes whose path record names one of the data files (paths may be stored truncated: match a suffix)."""
+    out = set()
+    for e in ev:
+        if e.get("name") == "SH":
+            v = e.get("args", {}).get("value") or ""
+            if v and any(f == v or f.endswith(v) for f in files):
+                out.add(e["args"].get("hash"))
+    return out
+
+
+def posix_read(e, data_hashes):
+    """A read recorded with its file offset and buffer: a libc probe event (older traces), or a sys_io system call
+    on a data file (one record per call, since datacrumbs#9). fread has no file offset, so it is not attributed."""
+    if e.get("cat") == "cufile":
+        return e.get("name") in POSIX_READS
+    if e.get("cat") == "custom1" and e.get("name") in SYS_READS:
+        g = e.get("args", {})
+        return "offset" in g and g.get("fhash") in data_hashes
+    return False
+
+
+def req_size(g):
+    """Bytes requested: sys_io's req (its size is what the call returned), else the libc probe's size."""
+    return int(g.get("req", g.get("size", 0)))
 
 def thread_of(e):
     """Thread id of an event. DataCrumbs' Chrome writer stores bpf_get_current_pid_tgid() as
@@ -122,9 +151,10 @@ def main():
     nested = cross_thread = 0
     child_bufs = collections.defaultdict(set)
     all_win = sorted(w for ws in win.values() for w in ws)
+    data_hashes = data_file_hashes(ev, a.file)
     for e in ev:
-        # libc reads GDSight captures with offset, size and buffer: pread and the vector forms (libc_preadv*)
-        if e.get("name") not in POSIX_READS or e.get("cat") != "cufile":
+        # reads recorded with offset, size and buffer: sys_io system calls on a data file, or the libc probes
+        if not posix_read(e, data_hashes):
             continue
         g = e.get("args", {})
         if not g.get("size"):
@@ -138,7 +168,7 @@ def main():
             # cuFile splits a large read across its worker threads (execution.max_request_parallelism),
             # so a nested pread can run on another thread: take the cuFileRead in flight whose byte
             # range, rounded out to 4 KiB, contains the pread's range.
-            po, pe = int(g.get("offset", 0)), int(g.get("offset", 0)) + int(g["size"])
+            po, pe = int(g.get("offset", 0)), int(g.get("offset", 0)) + req_size(g)
             for s, en, i in all_win:
                 if s > e["ts"]:
                     break
@@ -157,7 +187,7 @@ def main():
                 child_bufs[parent].add(g["buf"])
         else:
             ops.append(dict(kind="POSIX", api=e["name"], tid=thread_of(e), ts=e["ts"], dur=e.get("dur", 0),
-                            offset=int(g.get("offset", 0)), size=int(g["size"]), corr_id=None,
+                            offset=int(g.get("offset", 0)), size=req_size(g), corr_id=None,
                             buf=g.get("buf"), registered=None,
                             p2p=0, nested_preads=0, cmds=0, dev_bytes=0))
 
