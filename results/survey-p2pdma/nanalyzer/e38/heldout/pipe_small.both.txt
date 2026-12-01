@@ -1,0 +1,40 @@
+verdict: ACT: the GPU waits for data 96.6% of each step, mostly in io_library (96.5% of the I/O phase)
+  process 258261 env: I/O phase 14.340 s, 196608 operations, GPU computing 3.4% of it
+
+problems (pass the 5% gate)
+  [pipeline_stall] the GPU waits for data 96.6% of each step, mostly in io_library  (13.884 s, 96.5%)
+      windows: 12 steps (NVTX)
+      U of the median step: 96.6%
+      U over all windows: 96.4%
+      U median / max over windows: 96.6% / 96.7%
+      bound on any I/O fix B = 1/(1 - U_max): 30.1x
+      busiest I/O thread: python(258368) 99.9%
+      stall in device: 6.3%
+      stall in os_io: 16.3%
+      stall in gpu_copy: 2.8%
+      stall in cuda_mem: 10.9%
+      stall in io_library: 31.5%
+      stall in app_io: 28.5%
+      fix: The thread doing the I/O is busy 99.9% of the time: it cannot keep up. Read with more threads (KvikIO: KVIKIO_NTHREADS; more loader workers) or make each read cheaper.
+
+minor problems (below the gate)
+  [pinned_alloc_stall] pinned buffer allocation inside the I/O phase holds I/O threads for 0.376 s  (0.376 s, 2.6%)
+      allocation calls / pool requests in the phase: 589825
+      time (union, in the phase): 0.376 s
+      fix: The library allocates its pinned bounce buffers on first use, while reads wait. Allocate them before the I/O starts (warm the pool) or size the pool up front.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 1.181 s  (1.181 s, 7.6%)
+      setup time: 1.181 s
+      before the I/O phase: 1.181 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 14.340 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 6.4% of the I/O phase, reading 53.9 MiB/s  (0.915 s, 6.4%)
+      device bytes read: 773.3 MiB
+      I/O phase: 14.340 s
+      device busy (union of requests in flight): 0.915 s
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+[read 16.5244 s, analyze 1.14601 s, 5098274 events]

@@ -1,0 +1,18 @@
+            A                         B
+process     222703 env   |   224657 env
+span        7.169 s   2.767 s   (A/B 2.591x)
+I/O phase   4.534 s   0.117 s   (A/B 38.83x)
+U           100.0%   100.0%
+  device: 0.155 s -> 0.095 s
+  os_io: 0.038 s -> 0.009 s
+  gpu_copy: 0.463 s -> 0.000 s
+  cuda_mem: 3.466 s -> 0.001 s
+  cufile_internal: 0.001 s -> 0.000 s
+  cufile_api: 0.017 s -> 0.006 s
+  idle: 0.394 s -> 0.005 s
+
+problems in A only (gone in B): small_copies
+problems in B only (new in B): host_staged
+problems in both:
+verdict A: ACT: 261888 small copies of median 1.0 KiB take 3.925 s while no other I/O runs (87.3% of the I/O phase)
+verdict B: ACT: 140 of 140 cuFile calls read through host memory (78.3% of the I/O phase)

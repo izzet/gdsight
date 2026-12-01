@@ -1,0 +1,60 @@
+verdict: ACT: cuFile stream reads (734) and writes (496) hold the caller until their I/O completes (68.2% of the I/O phase) and 1 more
+  process 283621 : I/O phase 13.570 s, 1230 operations, GPU computing 0.0% of it
+  process 283958 : I/O phase 26.043 s, 0 operations, GPU computing 0.0% of it
+
+problems (pass the 5% gate)
+  [async_blocking] cuFile stream reads (734) and writes (496) hold the caller until their I/O completes  (9.254 s, 68.2%)
+      async calls: 734 reads, 496 writes
+      time inside the blocking calls: 9.254 s (68.2% of the I/O phase)
+      reads whose linked DMA and device commands all happened before they returned: 636 of 734 calls
+      writes whose linked DMA and device commands all happened before they returned: 437 of 496 calls
+      calls whose I/O ran on another thread while the caller waited: 1073 of 1073 calls with linked work (thread 284489)
+      fix: cuFile performs stream I/O inside the call when the stream is registered without the flags that promise sizes, file offsets and buffer offsets are fixed and 4 KiB-aligned at submission (for example cuFileStreamRegister(stream, 0x7) instead of 0xF). Register with 0xF when that holds. Measured here: on cuFile 1.13, 0xF makes writes return early and reads about 2x faster (no 1 MiB staged split) though reads still complete inside the call; cuFile 1.20 makes 0x7 reads asynchronous but not writes.
+  [small_copies] 737 small copies of median 1.0 KiB take 6.518 s while no other I/O runs  (6.518 s, 25.0%)
+      copies: 737
+      median size: 1.0 KiB
+      time while no other I/O runs: 6.518 s
+      time in copies (union): 6.565 s
+      requested kind (cudaMemcpyKind 1): 673
+      requested kind (cudaMemcpyKind 2): 64
+      fix: Each small copy pays a launch and a synchronization. Copy larger pieces: whole chunks or 2-D regions in one call (cudaMemcpy2D), or lay the data out so each copy is large (for HDF5 with the GDS driver: chunks that span full rows, or a driver that copies whole chunks).
+
+minor problems (below the gate)
+  [small_copies] 45 small copies of median 3.1 KiB take 0.483 s while no other I/O runs  (0.483 s, 3.6%)
+      copies: 45
+      median size: 3.1 KiB
+      time while no other I/O runs: 0.483 s
+      time in copies (union): 0.484 s
+      requested kind (cudaMemcpyKind 1): 45
+      fix: Each small copy pays a launch and a synchronization. Copy larger pieces: whole chunks or 2-D regions in one call (cudaMemcpy2D), or lay the data out so each copy is large (for HDF5 with the GDS driver: chunks that span full rows, or a driver that copies whole chunks).
+  [buffer_registration] 4 buffer registrations take 0.026 s  (0.026 s, 0.2%)
+      registrations: 4
+      registered: 56.0 MiB
+      time (union): 0.026 s
+      longest: 8.23 ms
+      calls into registered buffers with staged reads: 0 of 734
+      fix: Registration pins and maps the buffer before any read; on the P2PDMA path it maps one 4 KiB page at a time and holds locks that stall concurrent reads. When the reads are staged anyway, it buys nothing: load without it (fastsafetensors: use_buf_register=False) or register one buffer once and reuse it.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.023 s  (0.023 s, 0.2%)
+      setup time: 0.023 s
+      before the I/O phase: 0.023 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 13.570 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive reads 419.9 MiB/s over the I/O phase (busy time not recorded)
+      device bytes read: 5.6 GiB
+      I/O phase: 13.570 s
+      busy time: needs request completions: nsys --ftrace=block/block_rq_issue,block/block_rq_complete (tracing_on=0 first)
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+  [device_bound] the drive reads 557.8 MiB/s over the I/O phase (busy time not recorded)
+      device bytes read: 14.2 GiB
+      I/O phase: 26.043 s
+      busy time: needs request completions: nsys --ftrace=block/block_rq_issue,block/block_rq_complete (tracing_on=0 first)
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+
+not measured
+  pinned_alloc_stall: needs cuda_api (nsys --trace=cuda)
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)

@@ -1,0 +1,19 @@
+            A                         B
+process     230586 env   |   232797 env
+span        4.354 s   4.307 s   (A/B 1.010x)
+I/O phase   0.999 s   0.783 s   (A/B 1.276x)
+U           100.0%   100.0%
+  device: 0.110 s -> 0.077 s
+  os_io: 0.147 s -> 0.077 s
+  gpu_copy: 0.000 s -> 0.000 s
+  cuda_mem: 0.085 s -> 0.002 s
+  cufile_internal: 0.001 s -> 0.001 s
+  cufile_api: 0.000 s -> 0.000 s
+  io_library: 0.650 s -> 0.620 s
+  idle: 0.005 s -> 0.006 s
+
+problems in A only (gone in B): pinned_alloc_stall posix_path_reads read_amplification single_io_thread
+problems in B only (new in B):
+problems in both:
+verdict A: ACT: 2000 reads of median 3.0 KiB bypass GDS (POSIX path) (98.0% of the I/O phase) and 3 more
+verdict B: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 95.8% of the I/O phase, reading 2.8 GiB/s
