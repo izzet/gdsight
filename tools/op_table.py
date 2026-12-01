@@ -34,6 +34,8 @@ CUFILE_OPS = ("cuFileRead", "cuFileReadAsync", "batchentry")
 P2P_EVENTS = ("pci_p2pdma_map_segment", "__pci_p2pdma_update_state", "nvfs_get_p2p_dma_mapping")  # 2nd: kernels 6.17+
 
 
+POSIX_READS = {"pread", "libc_preadv", "libc_preadv2"}  # fread has no file offset, so it is not attributed
+
 def thread_of(e):
     """Thread id of an event. DataCrumbs' Chrome writer stores bpf_get_current_pid_tgid() as
     pid = low 32 bits (the thread id) and tid = high 32 bits (the process id), so the thread is "pid"."""
@@ -114,7 +116,8 @@ def main():
     child_bufs = collections.defaultdict(set)
     all_win = sorted(w for ws in win.values() for w in ws)
     for e in ev:
-        if e.get("name") != "pread" or e.get("cat") != "cufile":
+        # libc reads GDSight captures with offset, size and buffer: pread and the vector forms (libc_preadv*)
+        if e.get("name") not in POSIX_READS or e.get("cat") != "cufile":
             continue
         g = e.get("args", {})
         if not g.get("size"):
@@ -146,7 +149,7 @@ def main():
             if g.get("buf") is not None:
                 child_bufs[parent].add(g["buf"])
         else:
-            ops.append(dict(kind="POSIX", api="pread", tid=thread_of(e), ts=e["ts"], dur=e.get("dur", 0),
+            ops.append(dict(kind="POSIX", api=e["name"], tid=thread_of(e), ts=e["ts"], dur=e.get("dur", 0),
                             offset=int(g.get("offset", 0)), size=int(g["size"]), corr_id=None,
                             buf=g.get("buf"), registered=None,
                             p2p=0, nested_preads=0, cmds=0, dev_bytes=0))
