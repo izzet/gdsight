@@ -1,0 +1,33 @@
+verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 99.8% of the I/O phase, reading 2.9 GiB/s
+  process 247359 env: I/O phase 1.363 s, 1024 operations, GPU computing 0.0% of it
+
+minor problems (below the gate)
+  [staged_through_cufile] 1024 GDS reads (4.0 GiB) are staged through cuFile's buffer and copied  (0.021 s, 1.5%)
+      staged reads: 1024
+      direct reads: 0
+      basis: GPU memory mapped, then device-to-device copies to the application's buffer
+      copy time outside compute: 0.021 s
+      fix: The destination buffer is not registered, so cuFile DMAs into its own GPU buffer and copies. The copy is fast on the GPU; register the buffer only if this copy time matters, since registration has its own cost (see buffer_registration).
+  [pinned_alloc_stall] pinned buffer allocation inside the I/O phase holds I/O threads for 1.47 ms  (1.47 ms, 0.1%)
+      allocation calls / pool requests in the phase: 4
+      time (union, in the phase): 1.47 ms
+      fix: The library allocates its pinned bounce buffers on first use, while reads wait. Allocate them before the I/O starts (warm the pool) or size the pool up front.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.861 s  (0.861 s, 38.7%)
+      setup time: 0.861 s
+      before the I/O phase: 0.861 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 1.363 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 99.8% of the I/O phase, reading 2.9 GiB/s  (1.360 s, 99.8%)
+      device bytes read: 4.0 GiB
+      I/O phase: 1.363 s
+      device busy (union of requests in flight): 1.360 s
+      fix: Requests are in flight for nearly the whole phase: the device's read rate bounds this I/O, so changes above it will not shorten it much. Faster or more drives, or reading less, would.
+
+not measured
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)
+[read 0.944157 s, analyze 0.03115 s, 388905 events]

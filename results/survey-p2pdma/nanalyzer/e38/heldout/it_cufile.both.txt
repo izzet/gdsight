@@ -1,0 +1,31 @@
+verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 94.8% of the I/O phase, reading 2.8 GiB/s
+  process 316725 VLLM::EngineCor: I/O phase 5.132 s, 1824 operations, GPU computing 0.0% of it
+
+minor problems (below the gate)
+  [buffer_registration] 1 buffer registrations take 0.236 s, yet most registered reads are still staged through cuFile's buffer  (0.236 s, 4.6%)
+      registrations: 1
+      registered: 1.0 GiB
+      time (union): 0.236 s
+      longest: 0.236 s
+      calls into registered buffers with staged reads: 1824 of 1824
+      cuFile's device reads landing in the registered buffer: 0 of 14541
+      fix: Registration pins and maps the buffer before any read; on the P2PDMA path it maps one 4 KiB page at a time and holds locks that stall concurrent reads. When the reads are staged anyway, it buys nothing: load without it (fastsafetensors: use_buf_register=False) or register one buffer once and reuse it.
+  [pinned_alloc_stall] pinned buffer allocation inside the I/O phase holds I/O threads for 0.021 s  (0.021 s, 0.4%)
+      allocation calls / pool requests in the phase: 36
+      time (union, in the phase): 0.021 s
+      fix: The library allocates its pinned bounce buffers on first use, while reads wait. Allocate them before the I/O starts (warm the pool) or size the pool up front.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.029 s  (0.029 s, 0.6%)
+      setup time: 0.029 s
+      before the I/O phase: 0.029 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 5.132 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 94.8% of the I/O phase, reading 2.8 GiB/s  (4.865 s, 94.8%)
+      device bytes read: 14.2 GiB
+      I/O phase: 5.132 s
+      device busy (union of requests in flight): 4.865 s
+      fix: Requests are in flight for nearly the whole phase: the device's read rate bounds this I/O, so changes above it will not shorten it much. Faster or more drives, or reading less, would.

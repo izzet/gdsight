@@ -1,0 +1,44 @@
+verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive moves 1.4 GiB/s over the I/O phase (busy time not recorded) (within what the inputs show; not recorded: gpu_copies)
+  process 324927 : I/O phase 0.699 s, 273 operations, GPU computing 0.0% of it
+
+minor problems (below the gate)
+  [posix_path_reads] 1 reads of median 1000 B bypass GDS (POSIX path)  (0.29 ms, 0.0%)
+      reads: 1
+      median size: 1000 B
+      bytes requested: 1000 B
+      threads: 1
+      time in the reads (union): 0.29 ms
+      device bytes: 4.0 KiB (409.6% of requested)
+      fix: Small POSIX reads in a process that reads its data with GDS: often file headers or metadata parsed per file. Read them once (cache headers, keep files open), batch them, or move them off the path that feeds the GPU.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.683 s  (0.682 s, 49.4%)
+      setup time: 0.683 s
+      before the I/O phase: 0.682 s
+      inside the I/O phase: 1.12 ms
+      I/O phase: 0.699 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [read_amplification] posix reads: the device reads 4.09x the requested bytes
+      reads: 1
+      requested: 1000 B
+      device: 4.0 KiB
+      unaligned (offset or size not 4 KiB multiples): 1 of 1
+      fix: Unaligned or sub-block reads make the device read every 4 KiB block they touch (and readahead more). Align offsets and sizes to 4 KiB, or read larger contiguous ranges.
+  [staged_through_cufile] 272 GDS reads (1.0 GiB) are staged through cuFile's buffer and copied
+      staged reads: 272
+      direct reads: 0
+      basis: cuFile's reads target its own buffer, not the application's
+      copy time outside compute: not measured (nsys --trace=cuda)
+      fix: The destination buffer is not registered, so cuFile DMAs into its own GPU buffer and copies. The copy is fast on the GPU; register the buffer only if this copy time matters, since registration has its own cost (see buffer_registration).
+  [device_bound] the drive moves 1.4 GiB/s over the I/O phase (busy time not recorded)
+      device bytes read / written: 1.0 GiB / 0 B
+      issued by this process: 100.0%
+      I/O phase: 0.699 s
+      busy time: needs request completions: nsys --ftrace=block/block_rq_issue,block/block_rq_complete (tracing_on=0 first)
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+
+not measured
+  pinned_alloc_stall: needs cuda_api (nsys --trace=cuda)
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)

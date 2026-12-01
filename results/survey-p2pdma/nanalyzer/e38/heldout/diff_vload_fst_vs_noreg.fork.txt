@@ -1,0 +1,18 @@
+            A                         B
+process     294211 VLLM::EngineCor   |   298234 VLLM::EngineCor
+span        21.277 s   17.027 s   (A/B 1.249x)
+I/O phase   11.514 s   7.288 s   (A/B 1.579x)
+U           100.0%   100.0%
+  device: 5.147 s -> 5.215 s
+  os_io: 0.216 s -> 0.173 s
+  gpu_copy: 0.021 s -> 0.021 s
+  cuda_mem: 0.479 s -> 0.021 s
+  cufile_internal: 1.050 s -> 0.000 s
+  cufile_api: 2.760 s -> 0.008 s
+  idle: 1.840 s -> 1.849 s
+
+problems in A only (gone in B): buffer_registration
+problems in B only (new in B):
+problems in both:
+verdict A: ACT: 4 buffer registrations take 3.251 s, yet most reads are still staged through cuFile's buffer (37.1% of the I/O phase)
+verdict B: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 99.7% of the I/O phase, reading 2.9 GiB/s

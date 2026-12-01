@@ -1,0 +1,16 @@
+verdict: ACT: cuFile driver / handle setup takes 0.961 s (100.0% of the I/O phase)
+  process 257310 : I/O phase 0.961 s, 0 operations, GPU computing 0.0% of it
+
+problems (pass the 5% gate)
+  [setup_cost] cuFile driver / handle setup takes 0.961 s  (0.961 s, 100.0%)
+      setup time: 0.961 s
+      before the I/O phase: 0.00 ms
+      inside the I/O phase: 0.961 s
+      I/O phase: 0.961 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+not measured
+  pinned_alloc_stall: needs cuda_api (nsys --trace=cuda)
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)
+note: no cuFile data calls or library POSIX reads/writes found
+[read 0.363149 s, analyze 0.0327542 s, 436973 events]

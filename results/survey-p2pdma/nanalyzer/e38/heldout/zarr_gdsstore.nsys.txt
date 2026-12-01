@@ -1,0 +1,56 @@
+verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 69.1% of the I/O phase, reading 1.4 GiB/s
+  process 324548 env: I/O phase 0.761 s, 273 operations, GPU computing 2.5% of it
+
+minor problems (below the gate)
+  [staged_through_cufile] 272 GDS reads (1.0 GiB) are staged through cuFile's buffer and copied  (4.62 ms, 0.6%)
+      staged reads: 272
+      direct reads: 0
+      basis: GPU memory mapped, then device-to-device copies to the application's buffer
+      copy time outside compute: 4.62 ms
+      fix: The destination buffer is not registered, so cuFile DMAs into its own GPU buffer and copies. The copy is fast on the GPU; register the buffer only if this copy time matters, since registration has its own cost (see buffer_registration).
+  [pinned_alloc_stall] pinned buffer allocation inside the I/O phase holds I/O threads for 1.65 ms  (1.65 ms, 0.2%)
+      allocation calls / pool requests in the phase: 2
+      time (union, in the phase): 1.65 ms
+      fix: The library allocates its pinned bounce buffers on first use, while reads wait. Allocate them before the I/O starts (warm the pool) or size the pool up front.
+  [posix_path_reads] 1 reads of median 1000 B bypass GDS (POSIX path)  (0.22 ms, 0.0%)
+      reads: 1
+      median size: 1000 B
+      bytes requested: 1000 B
+      threads: 1
+      time in the reads (union): 0.22 ms
+      device bytes: 4.0 KiB (409.6% of requested)
+      fix: These reads are below KvikIO's GDS threshold (KVIKIO_GDS_THRESHOLD, 16 KiB by default), so they go through POSIX into a host bounce buffer and are copied to the GPU. Coalesce neighbouring small reads into reads of at least the threshold, 4 KiB-aligned, or lower the threshold.
+  [read_amplification] posix reads: the device reads 4.09x the requested bytes  (0.08 ms, 0.0%)
+      reads: 1
+      requested: 1000 B
+      device: 4.0 KiB
+      unaligned (offset or size not 4 KiB multiples): 1 of 1
+      device time of these reads: 0.11 ms
+      fix: Unaligned or sub-block reads make the device read every 4 KiB block they touch (and readahead more). Align offsets and sizes to 4 KiB, or read larger contiguous ranges.
+  [small_copies] 1085 copies of median 1.0 MiB take 0.07 ms while no other I/O runs  (0.07 ms, 0.0%)
+      copies: 1085
+      median size: 1.0 MiB
+      time while no other I/O runs: 0.07 ms
+      time in copies (union): 0.020 s
+      executed as host-to-device: 15
+      executed as device-to-host: 30
+      executed as device-to-device: 1040
+      copy size holding half of the copy time: 0 B
+      fix: Each small copy pays a launch and a synchronization. Copy larger pieces: whole chunks or 2-D regions in one call (cudaMemcpy2D), or lay the data out so each copy is large (for HDF5 with the GDS driver: chunks that span full rows, or a driver that copies whole chunks).
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.719 s  (0.717 s, 48.5%)
+      setup time: 0.719 s
+      before the I/O phase: 0.717 s
+      inside the I/O phase: 1.44 ms
+      I/O phase: 0.761 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 69.1% of the I/O phase, reading 1.4 GiB/s  (0.526 s, 69.1%)
+      device bytes read / written: 1.0 GiB / 0 B
+      issued by this process: 100.0%
+      I/O phase: 0.761 s
+      device busy (union of requests in flight): 0.526 s
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+note: cuFile call sizes and buffers not recorded (cuFile's NVTX ranges carry no arguments): GDSight cuFile probes (cuFile's NVTX ranges carry no arguments)
