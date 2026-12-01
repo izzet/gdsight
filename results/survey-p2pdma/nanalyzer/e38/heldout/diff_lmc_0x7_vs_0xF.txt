@@ -1,0 +1,18 @@
+            A                         B
+process     277693 lmcache   |   282051 lmcache
+span        74.592 s   63.860 s   (A/B 1.168x)
+I/O phase   65.548 s   55.034 s   (A/B 1.191x)
+U           100.0%   100.0%
+  device: 7.992 s -> 9.138 s
+  os_io: 1.090 s -> 0.400 s
+  gpu_copy: 0.160 s -> 0.004 s
+  cuda_mem: 0.068 s -> 0.059 s
+  cufile_internal: 12.421 s -> 1.111 s
+  cufile_api: 0.054 s -> 0.052 s
+  idle: 43.744 s -> 44.243 s
+
+problems in A only (gone in B):
+problems in B only (new in B):
+problems in both: async_blocking pipeline_stall
+verdict A: ACT: cuFile stream reads (170) and writes (496) hold the caller until their I/O completes (84.9% of the I/O phase) and 1 more
+verdict B: ACT: cuFile stream reads (678) and writes (496) hold the caller until their I/O completes (66.8% of the I/O phase) and 1 more

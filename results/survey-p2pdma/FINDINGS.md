@@ -429,6 +429,25 @@ than recomputing. The flag fix is necessary, not sufficient: with KV this large 
 
 ---
 
+**Refined by E38 (nanalyzer over Nsight and GDSight traces of the same runs).**
+1. **0xF on cuFile 1.13 in the microbenchmark (E36 W3, E37 W3):** the "returns in ~2 ms" holds for the writes only.
+   - **Writes:** median `cuFileWriteAsync` call 8 µs; 12.7% of device write time falls inside write calls.
+   - **Reads:** still finish inside the call. All DMA linked to a call happens before it returns (45 of 64 calls
+     with links), and 99.3% of device read time falls inside read calls (Nsight block requests).
+   - **Where the speedup comes from:** the reads are about 2x faster per call (median 5.2 ms vs 10.0 ms). That is
+     consistent with the Nsight analyst's E36 observation that 0x7 splits each 14 MiB request into staged 1 MiB
+     pieces and 0xF does not.
+   - The table above already hints at this: 0xF reads spend 0.21 s of 0.36 s inside the calls.
+2. **0xF in LMCache's server** (E37 `lmc_0xF`, cuFile 1.13), the writes do not return early either. Both sources
+   agree:
+   - GDSight: 437 of 496 writes did all their linked work before returning;
+   - Nsight: 88% of device write time falls inside the write calls;
+   - the stream calls hold 67% of the server's I/O phase, against 85% with 0x7;
+   - round 2 is still much faster (14.0 → 4.7 s).
+
+   Why the server's writes block while the microbenchmark's return early is not determined. One untested
+   possibility: the server waits on the stream between submissions.
+
 ## C5 (confirmation; target deprecated). Dynamo KVBM reads its disk tier back in per-layer 32 KiB pieces
 
 **Setting.** Dynamo KVBM 1.6.1 (`kvbm[cu12]`, NIXL 1.3.2) with vLLM 0.32 (`DynamoConnector`, engine

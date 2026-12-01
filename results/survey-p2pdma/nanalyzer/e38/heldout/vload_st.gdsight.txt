@@ -1,0 +1,23 @@
+verdict: ACT: 515 small copies of median 7.0 KiB take 6.549 s while no other I/O runs (51.9% of the I/O phase)
+  process 273250 : I/O phase 12.615 s, 0 operations, GPU computing 0.0% of it
+
+problems (pass the 5% gate)
+  [small_copies] 515 small copies of median 7.0 KiB take 6.549 s while no other I/O runs  (6.549 s, 51.9%)
+      copies: 515
+      median size: 7.0 KiB
+      time while no other I/O runs: 6.549 s
+      time in copies (union): 6.577 s
+      requested kind (cudaMemcpyKind 1): 515
+      fix: Each small copy pays a launch and a synchronization. Copy larger pieces: whole chunks or 2-D regions in one call (cudaMemcpy2D), or lay the data out so each copy is large (for HDF5 with the GDS driver: chunks that span full rows, or a driver that copies whole chunks).
+
+observations
+  [device_bound] the drive reads 1.1 GiB/s over the I/O phase (busy time not recorded)
+      device bytes read: 14.2 GiB
+      I/O phase: 12.615 s
+      busy time: needs request completions: nsys --ftrace=block/block_rq_issue,block/block_rq_complete (tracing_on=0 first)
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+
+not measured
+  pinned_alloc_stall: needs cuda_api (nsys --trace=cuda)
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)
+note: no cuFile data calls or library POSIX reads/writes found

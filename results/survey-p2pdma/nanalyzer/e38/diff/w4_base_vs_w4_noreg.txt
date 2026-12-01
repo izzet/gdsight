@@ -1,0 +1,18 @@
+            A                         B
+process     239367 env   |   241596 env
+span        15.672 s   11.672 s   (A/B 1.342x)
+I/O phase   8.840 s   4.906 s   (A/B 1.802x)
+U           100.0%   100.0%
+  device: 4.782 s -> 4.873 s
+  os_io: 0.013 s -> 0.010 s
+  gpu_copy: 0.011 s -> 0.010 s
+  cuda_mem: 0.619 s -> 0.004 s
+  cufile_internal: 0.484 s -> 0.000 s
+  cufile_api: 2.930 s -> 0.008 s
+  idle: 0.001 s -> 0.001 s
+
+problems in A only (gone in B): buffer_registration
+problems in B only (new in B):
+problems in both:
+verdict A: ACT: 4 buffer registrations take 3.304 s, yet most reads are still staged through cuFile's buffer (39.1% of the I/O phase)
+verdict B: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 99.9% of the I/O phase, reading 2.9 GiB/s

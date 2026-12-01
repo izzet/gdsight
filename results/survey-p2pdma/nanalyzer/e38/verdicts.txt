@@ -1,0 +1,15 @@
+nsight w1: verdict: ACT: 261888 small copies of median 1.0 KiB take 3.918 s while no other I/O runs (87.5% of the I/O phase)
+nsight w2: verdict: ACT: 2000 reads of median 3.0 KiB bypass GDS (POSIX path) (98.3% of the I/O phase) and 3 more
+nsight w3: verdict: ACT: cuFile stream reads (64) and writes (64) hold the caller until their I/O completes (96.8% of the I/O phase)
+nsight w4: verdict: ACT: 4 buffer registrations take 3.305 s, yet most reads are still staged through cuFile's buffer (39.4% of the I/O phase)
+nsight w5: verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 99.8% of the I/O phase, reading 2.9 GiB/s
+gdsight w1: verdict: ACT: 261888 small copies of median 1.0 KiB take 2.746 s while no other I/O runs (72.7% of the I/O phase)
+gdsight w2: verdict: ACT: all 200 cuFile reads run on one thread, busy 91.4% of the I/O phase (91.4% of the I/O phase) and 1 more
+gdsight w3: verdict: ACT: cuFile stream reads (64) and writes (64) hold the caller until their I/O completes (96.7% of the I/O phase)
+gdsight w4: verdict: ACT: 4 buffer registrations take 3.145 s, yet most registered reads are still staged through cuFile's buffer (35.5% of the I/O phase)
+gdsight w5: verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive reads 2.9 GiB/s over the I/O phase (busy time not recorded) (within what the inputs show; not recorded: gpu_copies)
+both w1: verdict: ACT: 261888 small copies of median 1.0 KiB take 2.682 s while no other I/O runs (59.3% of the I/O phase)
+both w2: verdict: ACT: 2000 reads of median 3.0 KiB bypass GDS (POSIX path) (97.7% of the I/O phase) and 3 more
+both w3: verdict: ACT: cuFile stream reads (64) and writes (64) hold the caller until their I/O completes (96.8% of the I/O phase)
+both w4: verdict: ACT: 4 buffer registrations take 3.151 s, yet most registered reads are still staged through cuFile's buffer (35.5% of the I/O phase)
+both w5: verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 99.8% of the I/O phase, reading 2.9 GiB/s

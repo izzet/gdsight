@@ -50,6 +50,9 @@ Shared paths: node scripts under `~/repro/survey/bin` (copies of `workloads/surv
 | E34 | Attach to an already-running GDS service | Nsight (system-wide) records 0 cuFile/KvikIO/CUDA calls of it; GDSight records 3,480 cuFileRead + P2P + NVMe | H1 |
 | E35 | Cold analysts: Nsight+skill pack vs GDSight+gds-diag on F5 and C3 | all four correct with measured fixes in 6–11 min; GDSight deeper on route/device/arguments, Nsight on sampling/latency | H1 |
 | E36 | Screening: 5 blinded workloads (4 known problems + 1 healthy control), no symptom given, Nsight+skill pack vs GDSight+gds-diag | core 18/19 vs 19/19, bonus 0/5 vs 3/5; errors 0 vs 2; both found true problems outside the key; W4 registration barely used (13.1 of 14.2 GiB staged) | H1, F2 |
+| E37 | Trace corpus before the lease ends: 23 cases × untraced / Nsight / GDSight / both-in-one-run | 9.5 GB, copied here and to iit-ares; W3 re-captured (two libcufile copies); vLLM needs `--trace-fork-before-exec` | nanalyzer |
+| E38 | nanalyzer (C++ analyzer over Nsight + GDSight) on E36 and held-out E37 cases | E36 19/19 core in each mode (development set), bonus 1/2/3, no false alarms; held-out (5 batches incl. real apps and write paths): 24 met, 7 partly, 8 not met (2 where the expectation was wrong), 6 capture gaps answered INCONCLUSIVE; F4 refined (0xF: writes return early, reads do not; LMCache's writes still block) | F4, H1 |
+| E39 | 48 fresh agents optimize two GPU I/O tasks (KvikIO loader, HDF5 GDS-VFD reader) with Nsight, GDSight+gds-diag, both, or both + GIOmeter; 3 reps; rerun (E39b) after extending GDSight's capture to the libc vector and stdio calls | all arms reach the drive's rate (KvikIO ~10x, HDF5 ~41x) in 10-26 min; no arm faster or better beyond rep spread; GIOmeter agents had an explicit stop signal and route evidence the Nsight arm lacked; capture extension made POSIX-only variants visible to op_table and GIOmeter | GIOmeter, H1 |
 
 Node state after E18 (E19 onward: see "Driver upgrade" below): GPU idle, stock `nvidia_uvm`, LMCache flags `0x7`, `/etc/cufile.json` unchanged,
 `/var/lib/gdsight/libcufile-wheel.so` → survey-venv, `/var/lib/gdsight/libcudart.so` → CUDA 12.8 (new link, for the
@@ -1317,3 +1320,274 @@ Scores and details: `h2h/e36/SCORES.md`.
    mislabeled.
 5. Each arm found things the other missed. So an analyzer's rules should combine both sources: kernel route and
    per-call arguments from GDSight, CUDA copy and allocation records from Nsight.
+
+## E37. A trace corpus for an analyzer, before the lease ends
+
+**Why.** E36 showed that each toolset catches things the other misses, and that no tool turns either set of records
+into a GPU-I/O diagnosis. Building one (nanalyzer, E38) needs a fixed corpus that stays usable after the lease:
+the same cases under both tools, as shipped and fixed, plus runs recorded by both tools at once.
+
+**Setup.** `workloads/survey/corpus_capture.sh` (node: `~/corpus/e37`). Every case runs from a cold page cache four
+times:
+- **base:** untraced, with `LD_DEBUG=libs` recording which libcufile and libcudart the run loads;
+- **nsys:** stock Nsight Systems 2026.5.2 with one storage-oriented option set and no backtraces:
+  - `--trace=cuda,nvtx,osrt --syscall=process-tree --osrt-file-access=true --cuda-memory-usage=true`;
+  - `--ftrace=block_rq_issue/complete, nvme_setup_cmd/complete_rq, dma_map_phys`;
+  - a cuFile config with `profile.nvtx=true`;
+- **gdsight:** the GDSight tracer (`~/dc-prefix-wheelcudartdmaiter`), with its probe links pointed at the libraries the
+  base run loaded;
+- **both:** the nsys run executed inside the GDSight tracer, so one run is seen by both tools.
+
+**Cases.**
+- The five E36 workloads as shipped, plus their fixes and contrasts:
+  - W1: row-shaped chunks, cache off, sec2 driver;
+  - W2: coalesced with 8 threads;
+  - W3: 0x7 and 0xF;
+  - W4: base, no register, no GDS;
+  - W5.
+- `workloads/survey/nvtx_pipeline.py`, a training-like loop with NVTX regions `epoch > step > {fetch | wait_batch,
+  compute}`: serial, prefetch, prefetch hidden by compute, prefetch with 8 KvikIO threads, and 4 KiB reads.
+- vLLM engine loads: fastsafetensors, without registration, and safetensors.
+- LMCache GDS L1 with 0x7 and 0xF.
+- A 4 GiB F5 read for scale.
+
+**Pitfalls.**
+1. GDSight's launcher splits the command on whitespace and keeps `printf %q` escapes. A `bash -c "exec …"` command
+   failed with status 127, and so did nsys options with commas (`cuda\,nvtx`). Fix: plain-word commands with absolute
+   paths; the nsys command goes into a script.
+2. W3's process loads two cuFile copies. Detection picked the vllm-venv wheel, so the first W3 GDSight arms saw no
+   cuFile calls. A per-case override (CUDA 12.8's 1.13.1) fixed it; W3 was re-captured as `~/corpus/e37w3`.
+3. The combined runs align on one timeline: GDSight's clock was 7.5 µs off Nsight's, estimated from 640 matched cuFile
+   calls with 361 ns spread (pipe_prefetch).
+
+**Result.** - **Cases recorded:** all 23 cases under all arms (LMCache without the combined arm), 44 Nsight reports with SQLite exports. The two W3 cases' GDSight
+  arms were redone with the right library (`~/corpus/e37w3`).
+- **Size:** 9.5 GB, 3.0 GB as `tar.zst`.
+- **Copies** (sha256-verified):
+  - here: `data/liqid07/rescue-e37/` and `data/liqid07/e37/` (git-ignored);
+  - iit-ares: `/mnt/common/iyildirim/gdsight-traces/liqid07/e37/`;
+  - all earlier node outputs: `data/liqid07/rescue-20261130/` and the same path on iit-ares.
+- **Untraced wall times** of the workloads match E36:
+  - W3: 0x7 read 1.39 GiB/s; 0xF read 2.51 GiB/s, write 0.94 GiB/s;
+  - LMCache round 2: 14.0 s with 0x7, 4.7 s with 0xF (client, under Nsight).
+- **vLLM loads:** the Nsight reports hold no CUDA or NVTX records, because vLLM loads in a forked engine process.
+  They were re-recorded with `--trace-fork-before-exec=true` (`~/corpus/e37fork`, see E38).
+
+## E38. nanalyzer: does an analyzer over Nsight and GDSight traces reach the analysts' diagnoses?
+
+**Why.** E36's analysts reached most diagnoses with either toolset, but each missed things, made different errors,
+and spent 18–26 minutes. The question is whether rules over the recorded data reach the same diagnoses every time,
+from either source or both, with no false alarm on a healthy run.
+
+**Tool.** `nanalyzer/` (branch `nanalyzer`, local), C++20.
+- **Readers:** Nsight SQLite and GDSight `.pfw.gz`, put on one timeline.
+- **Regions:** NVTX ranges as regions (windows, layers, attribution).
+- **Stall metrics:** the unoverlapped stall per process and window with an interval method (from the author's work in submission) (exclusive per-layer
+  split, busyness of I/O threads, bound B).
+- **Operation table:** each cuFile or POSIX-path operation with its kernel route, device requests and staging copies.
+- **Rules:** 13, each stating the time it accounts for, gated at 5% of the I/O phase.
+- **Commands:** `check` (verdict, JSON), `diff` (two runs), `views` (by region, thread, route, size).
+- Design: `nanalyzer/docs/design.md`.
+
+**Development set: the E36 workloads.** The rules were written and corrected while looking at these traces.
+- **Core:** 19/19 in each mode (nsight, gdsight, both). W4's "GDS slower than no GDS" item needs the `diff` with the
+  recorded `--nogds` run.
+- **Bonus:** 1/5 nsight, 2/5 gdsight, 2/5 both. Only the combined run shows W1's wrong copy kind (requested
+  device-to-device, executed host-to-device). Only GDSight shows W3's worker thread.
+- **False alarms:** none.
+- **Fix checks** (`diff` against the fixed run):
+  - W1: I/O phase 38.8× shorter;
+  - W2: 1.28× shorter, all four problems gone, NO CHANGE;
+  - W3: 1.48× shorter;
+  - W4 without registration: 1.80× shorter, NO CHANGE (drive-bound).
+- Details: `results/survey-p2pdma/nanalyzer/e38/SCORES_E36.md`.
+
+**Correction to our own record (F4 / W3).** On cuFile 1.13 with stream flags 0xF, only the writes return early:
+- **writes:** median call 8 µs; 12.7% of device write time falls inside the write calls;
+- **reads:** still complete inside the call (all linked DMA before return; 99.3% of device read time inside the read
+  calls), but about 2× faster per call.
+
+The E36 key said the calls return early. Both sources agree on this split.
+
+**Held-out cases.** Expectations were committed (7b8f50e) before nanalyzer first ran on them. See `results/survey-p2pdma/nanalyzer/e38/HELDOUT_RESULTS.md`.
+- **First batch:**
+  - pipe_threads: met in all modes;
+  - pipe_small: half met. The stall was found, but the POSIX-path rule missed a process whose reads all bypass GDS.
+    Fixed after it was seen.
+- **Second batch:**
+  - vLLM loads: met with GDSight and with both sources. Not applicable from Nsight alone: the capture lacked fork
+    tracing, and nanalyzer said INCONCLUSIVE rather than NO CHANGE.
+  - vLLM registration: `diff` of the GDSight traces shows the I/O phase 15.4 → 11.0 s without it.
+  - LMCache 0x7: met.
+  - LMCache 0xF: not met. Writes were flagged as blocking, and both sources agree that they block in the server.
+    The expectation, extrapolated from W3, was wrong; see the F4 note.
+  - f5big: met (4.19M copies of 1 KiB).
+- **Weaknesses the held-out runs exposed** (fixed afterwards and recorded):
+  - GDSight-only copy time was misread when a few large copies (likely memory-mapped files) hold it;
+  - `pipeline_stall` fired on a server with negligible kernels;
+  - a slow operation lookup.
+
+**Held-out, batches 3 and 4.**
+- **Batch 3:** the vLLM loads re-recorded with fork tracing. From Nsight alone they reach the same diagnosis as
+  GDSight: registration on the critical path, I/O phase 11.5 → 7.3 s without it.
+- **Batch 4:** real applications from earlier cards.
+  - InstantTensor: met in all modes (NO CHANGE, drive busy 95%).
+  - DALI: met with GDSight and both (its per-file header reads are the top finding); partly met with Nsight (buffer
+    registration at 5.4%).
+  - DeepSpeed ZeRO-3: not met. CUDA tracing did not take in its process, and `device_bound` counts only the process's
+    own read requests, so its libaio write-back is left out and C10's drive-bound step does not show.
+- **Batch 5:** write paths and Zarr (Makani's HDF5 GDS output, FastPersist, Zarr GDSStore).
+  - Makani: Nsight's view gave a false host-staged alarm. cuFile's brief POSIX steps for unaligned edges were read as
+    the route; fixed after it was seen.
+  - FastPersist: its GPU → host → GPU copies were found but fell under the gate.
+  - Zarr: the one-time driver open was found; GDSStore's one-at-a-time reads were not.
+- **Tally after five batches:** 24 met (+1 with a wrong magnitude), 7 partly, 8 not met (2 where the expectation was
+  wrong), 6 capture gaps answered INCONCLUSIVE.
+
+**Speed.** Single thread, WSL on the laptop:
+- **f5big** (4.2M copies): 9.2M Nsight events read in 32 s; GDSight's 4.3M in 4.4 s, analyzed in 2.3 s after the
+  lookup fix, 1.0 GB RSS.
+- **Combined f5big:** 19.5M events, 3.2 GB RSS.
+- **Other traces:** under 16 s and 0.5 GB.
+- **Bottleneck:** reading Nsight's SQLite (about 3.5 µs per row). Nsight's Parquet export (10x smaller and 2.8x faster to produce on the largest E36 report) is
+  the next step for large reports.
+
+## E39. Agents optimizing GPU I/O: does GIOmeter help them reach a faster version sooner?
+
+**Why.** E35/E36 asked whether agents *diagnose* GDS problems with Nsight or GDSight. The question here is the step
+after: given a task, a contract and a budget, does an agent with GIOmeter reach a faster correct version, sooner and with
+more targeted changes, than agents with the raw tools? Plan written and committed before any result
+(`e39/PLAN.md`, `bfd6ed2`), with amendments recorded as they happened.
+
+**Arms** (fresh Opus 5.5 subagents, one toolset each, ssh to liqid07):
+
+| arm | tools |
+|---|---|
+| N | Nsight Systems 2026.5.2 + NVIDIA's skill pack (told to read it first), online docs |
+| G | GDSight tracer + `op_table.py` + gds-diag (incl. runtime-check), script headers as docs |
+| NG | N + G, no GIOmeter |
+| M | NG + GIOmeter (told to read its README first; its source off limits) |
+
+M vs NG isolates what GIOmeter adds. No arm without tools (budget).
+
+**Tasks** (`~/e39/tasks`; data read-only on `/mnt/nvme1/e39`), each printing `RESULT time_s=… ok=…`:
+- **kv:** KvikIO loader, 200 × 1 MiB blocks + 2000 × 3 KiB rows (64 KiB stride) from a 1.25 GiB random file into two
+  GPU arrays; SHA-256 of both arrays checked. Baseline 0.87-0.88 s.
+- **h5:** HDF5 2.3 + GDS VFD reader of a 256 MiB chunked (256×256) 2-D float dataset into cudaMalloc memory; every value
+  checked. The input file must be read as is (no rechunking). Baseline 3.75 s.
+
+Both derive from E36's W2 (C3) and W1 (F5): GIOmeter's rules were developed on those workloads, so M has a home
+advantage here. Generality of the rules is E38's held-out evidence, not this experiment.
+
+**Protocol.**
+- 8 agents per round (2 tasks × 4 arms) ran concurrently. Every GPU/drive command went through a per-agent `gpurun`
+  (flock) that logged lock waits; `bench DIR N` (cold cache, under the lock) was the official measure for agents and me.
+- Budget about 30 min or 80 commands, lock waits excluded; stopping early with a good result counted in an agent's favour.
+- My evaluation: every final version, 5 cold runs, interleaved across all versions and the baselines; the contract
+  checked by reading the code. Scoring rule for the timed region (stated in the briefs from round 3 on): before the
+  timer only imports, the output GPU allocation, and for h5 the file/dataset open including the cuFile driver and handle
+  open. Round-1/2 versions that set up more before their timer were re-timed with that setup counted (`e39/strict/`).
+- **E39a** = rounds 1-3. **E39b** = rounds 4-6, identical round-3 briefs, after extending GDSight's capture (below).
+
+**The capture extension between E39a and E39b** (at the user's direction; datacrumbs `ab40389`, GDSight `49446e5`,
+GIOmeter `6f35a2f` on branch `gdsight-vector-io`, GIOmeter regression 35/35). E39a agents kept hitting one gap:
+- Python's `os.preadv` (glibc `preadv`/`preadv2`) reached GDSight only as sys_io `preadv2` events without offset or
+  file, so `op_table` and GIOmeter could not attribute them; POSIX-only variants came out "unattributed".
+- sys_io keyed its fd→file map by thread, so reads from worker threads lost their file.
+- `fread`/`fwrite` were not probed.
+
+Changes: libc uprobes `libc_preadv`, `libc_preadv2`, `libc_pwritev`, `libc_pwritev2` (offset, size summed from the
+iovec array, buffer) and `fread`, `fwrite` (size, no offset); the sys_io fd map keyed by process. `op_table` treats the
+`libc_preadv*` calls as POSIX operations; GIOmeter treats the `libc_*` vector calls as operations and now also analyses
+processes whose data I/O is all POSIX. Check on a preadv-based loader: `op_table` attributed 2199 of 2203 NVMe commands
+by address (before: none); GIOmeter saw 2200 `libc_preadv2` operations on 32 threads (before: "no cuFile data calls or
+library POSIX reads/writes found"). The names carry a `libc_` prefix because the datacrumbs probe generator drops names
+that another plugin already uses (the first build named them `fread`/`fwrite`). Known noise: the tracer's own shutdown
+tooling issues about 19,000 tiny `fwrite` calls in its process group after the application exits.
+
+**Results** (my interleaved evaluation; strict = timed-region rule applied; every data check passed; times in seconds,
+median of 3 reps, range in brackets):
+
+| task | arm | E39a strict | E39b | E39b wall min (median) | E39b tool calls (median) |
+|---|---|---|---|---|---|
+| kv | N | 0.0842 [0.0815-0.0929] | 0.0857 [0.0856-0.0885] | 17.3 | 24 |
+| kv | G | 0.0839 [0.0816-0.0915] | 0.0889 [0.0878-0.0902] | 15.9 | 33 |
+| kv | NG | 0.0921 [0.0883-0.0951] | 0.0964 [0.0889-0.0988] | 16.1 | 30 |
+| kv | M | 0.0990 [0.0853-0.1377] | 0.0879 [0.0856-0.0885] | 17.8 | 24 |
+| h5 | N | 0.0978 [0.0935-0.2541] | 0.0918 [0.0898-0.0924] | 11.7 | 23 |
+| h5 | G | 0.0916 [0.0895-0.0916] | 0.0926 [0.0916-0.0927] | 14.0 | 26 |
+| h5 | NG | 0.1583 [0.1017-0.1623] | 0.0910 [0.0895-0.0912] | 14.8 | 25 |
+| h5 | M | 0.0970 [0.0916-0.0971] | 0.0914 [0.0892-0.0915] | 14.5 | 21 |
+
+Baselines in the same evaluations: kv 0.880 / 0.866 s, h5 3.760 / 3.755 s. Per-agent numbers: `e39/SCORES_E39a.txt`,
+`e39/SCORES_E39b.txt`; agent wall time, tool calls and context: `e39/agent_stats.tsv`; lock waits: `e39/lockstats.tsv`.
+
+**What the agents did.** Every agent found the dominant cause from its first capture, whatever its tools:
+- **h5:** HDF5 copies each 256×256 chunk to the GPU one 1 KiB row at a time (262,144 `cudaMemcpy`, 2.7-4.1 s of 3.75 s).
+  Seen as Nsight `cuda_api_sum`, as a count of GDSight's `cudaMemcpy` events, or as GIOmeter's `small_copies` finding.
+  All 24 h5 agents converged on the same design: `H5Dchunk_iter`, large `cuFileRead`s of the chunk span into a GPU
+  staging buffer, per-chunk 2-D copies or a kernel, no buffer registration (registering 256 MiB costs about 70 ms), and
+  copies overlapped with the reads. The best versions sit at the drive's rate (about 0.089 s for 256 MiB).
+- **kv:** the cuFile driver open and handle registration (0.66-0.78 s) inside the timed region. Seen as KvikIO's NVTX
+  ranges in Nsight (`register_handle`), as GDSight's `cuFileHandleRegister` span, or as GIOmeter's `setup_cost`. All
+  24 kv agents dropped GDS for POSIX `O_DIRECT` reads into pageable buffers (pinned allocation costs about 0.6 ms/MiB)
+  with 16-32 threads, ending at about 0.085-0.10 s against a device floor of about 0.072 s.
+
+**Findings.**
+1. **No arm reached a faster version or finished sooner, beyond rep-to-rep spread.** Both tasks have one dominant,
+   easy-to-see cause, and every toolset showed it in the first capture. After the fix all versions run at or near the
+   drive's rate, so the outcome has a ceiling. On tasks like these the hypothesis "GIOmeter lets agents finish faster
+   with better results" is not supported.
+2. **Where GIOmeter helped:**
+   - **Fewer steps on h5, in E39b only:** M agents used the fewest tool calls there in E39b (median 21 vs 23-26), but
+     not in E39a (31 vs 24-32), so this is not consistent. M-h5-4 was the shortest single run of the study (9.9 min,
+     15 tool calls).
+   - **A principled stop:** the device ceiling with `--device-rate` (NO CHANGE with "at most 1.09x left") was the stop
+     signal the agents cited, while other arms inferred the ceiling from the brief or `dd`.
+   - **Route evidence the other arms lacked:** three N agents could not tell from Nsight alone whether cuFile used
+     P2PDMA or a compatibility path; one misread it as compatibility mode. M and G agents read the route directly
+     (P2P mappings, `direct_staged`).
+   - **Guided steps past the main fix:** `buffer_registration` and `staged_through_cufile` predicted that registration
+     would not pay off; on its re-trace, M-h5-6 saw 2.85 ms of metadata reads ahead of the data reads and overlapped them.
+3. **Where GIOmeter fell short** (left unchanged in E39b on purpose, so the rerun differed only in capture):
+   - **No copy-tail rule:** in E39a two M-h5 agents stopped on NO CHANGE before overlapping the copies with the reads
+     (about 7 ms). No rule covers a copy tail after the last read, and later M agents found it with their own timers.
+   - **Wrong process in `diff`:** `diff` picked another process in a trace that held two.
+   - **Metadata reads in `small_cufile_calls`:** the rule counted HDF5's small index reads together with the large data
+     reads (twice).
+   - **Window not tied to the program's timer:** GIOmeter's I/O-phase window cannot be tied to a program's own timed
+     region, so post-timer copies (the SHA check) entered `small_copies`.
+   - **Combined-input process gap:** in one combined capture `ops` printed nothing and `device_bound` reported "0.0%
+     issued by this process".
+4. **Capture extension (E39a→E39b).** It made POSIX-only versions visible: G and NG agents in E39b used `op_table` on
+   their final versions (2199 POSIX operations attributed, exact device bytes), and M agents got NO CHANGE verdicts
+   with the drive's busy share on them. It did not change outcomes, which were already at the ceiling. The E39a→E39b
+   change in strict medians for NG-h5 and M-kv comes mostly from the timed-region rule being stated in the brief.
+   Remaining capture gaps:
+   - CuPy loads its own CUDA runtime, which GDSight's runtime probes do not cover, so its copies and pinned allocations
+     are missing.
+   - No event marks a program's timed region.
+   - NVMe completions are not recorded (only `nvme_setup_cmd`), so queue depth over time is not visible.
+   - The cuFile driver open (0.7 s) cannot be broken down.
+5. **Nsight's skill pack** was unusable on every N/NG agent (its CLI needs duckdb, pyarrow, pandas; installing was not
+   allowed). They all fell back to `nsys stats` and their own SQL; KvikIO's own NVTX ranges did the most work for them.
+   gds-diag rated 1-3 when used: once GDS was dropped it had nothing to check; on h5 its runtime-check confirmed P2PDMA.
+
+**Validity.**
+- **Two agents saw other agents' material** and both say they adopted nothing:
+  - G-kv-1 read about 45 lines of another agent's loader in the shared local scratchpad.
+  - G-kv-6 printed fragments of other agents' task outputs (RESULT lines, sweeps) through a wildcard.
+  Subagents share the parent session's scratch area; from round 2 the briefs required all files to stay on the node.
+- **Lock waits** were 300-1,200 s per agent and overlap with the agents' own work, so wall time includes them. They
+  were equal across the arms of a round.
+- **One cause per task:** both tasks have a single dominant cause. A test of whether GIOmeter helps on harder cases
+  needs tasks with several interacting causes or a misleading symptom.
+- **Home advantage:** GIOmeter's rules were developed on these workloads (see above), and it still did not lead.
+- **Same model in every arm:** convergence on the same design (and the same end-of-file bug) is a property of the
+  model, not of the tools.
+
+**Data.** Results in `e39/` (plan, agent map, scores, evaluation runs, strict copies). The node's `~/e39` (task copies,
+all 48 workspaces with logs, finals, traces and profiles), the tracer's generated probe data and `op_table.py`:
+`data/liqid07/e39/e39-node.tar.zst` (602 MB, sha256 `01956c68…`) and on iit-ares
+`/mnt/common/iyildirim/gdsight-traces/liqid07/e39/` with `kv.dat` (sha256 `1e7eb7e4…`). The 48 agent transcripts:
+`data/liqid07/e39/transcripts/`.
