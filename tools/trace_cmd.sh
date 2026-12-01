@@ -29,8 +29,14 @@ sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
 mark=$(mktemp); sleep 1
 LOG=${OUT%.pfw.gz}.log
 # setsid: datacrumbs_run's cleanup kills by process group; keep it away from the caller.
-printf -v app '%q ' "$@"
+# datacrumbs_run runs --app without a shell, so shell quoting (printf %q escapes commas, spaces, quotes) would
+# reach the program as literal backslashes. Run the command from a generated script instead: bash interprets
+# the quoting there, the script starts in the caller's directory, and exec keeps the traced process ID.
+app=$(mktemp --suffix=.sh "${TMPDIR:-/tmp}/trace_cmd.XXXXXX")
+{ echo '#!/usr/bin/env bash'; printf 'cd %q || exit 1\n' "$PWD"; printf 'exec'; printf ' %q' "$@"; echo; } > "$app"
+chmod +x "$app"
 setsid timeout "${TIMEOUT:-600}" datacrumbs_run --app "$app" > "$LOG" 2>&1 < /dev/null || true
+rm -f "$app"
 # If datacrumbs_run ended without stopping its server (it did so under `set -e` when the app exited non-zero,
 # fixed in the izzet/datacrumbs fork, or when `timeout` killed it), the trace is still empty and the server keeps
 # running into the next run. Stop it here and wait for the trace to be written.
