@@ -21,7 +21,13 @@ Builds one row per application read and attributes the device work to it:
                if the command was issued on the op's own thread (sync=1). Commands outside the data files
                are reported as 'other files'.
 
-Usage: op_table.py TRACE --file DATAFILE [--file DATAFILE ...] [--csv OPS.csv] [--json SUMMARY.json]
+  setup        cuFileHandleRegister (the first one opens the cuFile driver), cuFileBufRegister and
+               cuFileBufDeregister: count, total and longest call.
+  device       from nvme_complete_rq (issue to completion, tracer with izzet/datacrumbs#6): busy time (union of
+               the commands in flight), span, busy share, latency percentiles, mean and peak commands in flight.
+  timeline     with --timeline MS: MiB the drive was asked for per MS-millisecond bin, from the first command.
+
+Usage: op_table.py TRACE --file DATAFILE [--file DATAFILE ...] [--csv OPS.csv] [--json SUMMARY.json] [--timeline MS]
 Needs filefrag (e2fsprogs) on the node that holds the files. Standard library only.
 """
 from __future__ import annotations
@@ -81,6 +87,7 @@ def main():
     ap.add_argument("--file", action="append", required=True, help="data file the workload reads")
     ap.add_argument("--csv", help="write one row per op")
     ap.add_argument("--json", help="write the summary as JSON")
+    ap.add_argument("--timeline", type=float, metavar="MS", help="add MiB issued to the drive per MS-millisecond bin")
     a = ap.parse_args()
 
     ev = load(a.trace)
@@ -294,6 +301,10 @@ def main():
             dur_us_p50=pct(s["durs"], 50), dur_us_p99=pct(s["durs"], 99),
             cmd_sizes=cmd_sizes[c].most_common(4),
             nested_preads=s["nested"], nested_distinct_bufs=len(s["child_bufs"]))
+    summary["setup"] = setup_costs(ev)
+    summary["device"] = device_busy(ev)
+    if a.timeline:
+        summary["timeline_MiB_per_bin"] = dict(bin_ms=a.timeline, MiB=timeline(ev, a.timeline))
     print(json.dumps(summary, indent=1, default=str))
     if a.json:
         with open(a.json, "w") as f:
@@ -304,6 +315,56 @@ def main():
             w.writeheader()
             for op in ops:
                 w.writerow(dict(cls=cls_of(op), **op))
+
+
+def setup_costs(ev):
+    """One-time costs: handle registration (the first opens the cuFile driver) and buffer (de)registration."""
+    out = {}
+    for name in ("cuFileHandleRegister", "cuFileBufRegister", "cuFileBufDeregister"):
+        d = [e.get("dur", 0) for e in ev if e.get("name") == name and e.get("cat") == "cufile"]
+        if d:
+            out[name] = dict(calls=len(d), total_ms=round(sum(d) / 1e3, 3), longest_ms=round(max(d) / 1e3, 3))
+    return out
+
+
+def device_busy(ev):
+    """Drive busy time and queue depth from NVMe completions (issue to completion per command)."""
+    iv = sorted((e["ts"], e["ts"] + e.get("dur", 0)) for e in ev if e.get("name") == "nvme_complete_rq")
+    if not iv:
+        n = sum(1 for e in ev if e.get("name") == "nvme_setup_cmd")
+        return dict(completions=0, commands_issued=n,
+                    note="no NVMe completions in the trace (they need the tracer from izzet/datacrumbs#6)")
+    busy, (s0, e0) = 0, iv[0]
+    for a, b in iv[1:]:
+        if a > e0:
+            busy += e0 - s0
+            s0, e0 = a, b
+        else:
+            e0 = max(e0, b)
+    busy += e0 - s0
+    span = max(b for _, b in iv) - iv[0][0]
+    edges = sorted([(a, 1) for a, _ in iv] + [(b, -1) for _, b in iv])
+    depth = peak = 0
+    for _, d in edges:
+        depth += d
+        peak = max(peak, depth)
+    lat = [b - a for a, b in iv]
+    return dict(completions=len(iv), busy_ms=round(busy / 1e3, 3), span_ms=round(span / 1e3, 3),
+                busy_share=round(busy / span, 4) if span else None,
+                latency_us_p50=pct(lat, 50), latency_us_p99=pct(lat, 99),
+                inflight_mean=round(sum(lat) / span, 2) if span else None, inflight_peak=peak)
+
+
+def timeline(ev, bin_ms):
+    """MiB issued to the drive per bin, from the first NVMe command."""
+    cmds = sorted((e["ts"], int(e.get("args", {}).get("size", 0))) for e in ev if e.get("name") == "nvme_setup_cmd")
+    if not cmds:
+        return []
+    t0, w = cmds[0][0], bin_ms * 1e3
+    bins = collections.Counter()
+    for t, size in cmds:
+        bins[int((t - t0) // w)] += size
+    return [round(bins.get(i, 0) / 2**20, 2) for i in range(max(bins) + 1)]
 
 
 def cls_of(op):
