@@ -1,0 +1,51 @@
+verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive moves 861.2 MiB/s over the I/O phase (busy time not recorded) (within what the inputs show; not recorded: gpu_copies)
+  process 319734 : I/O phase 4.702 s, 36 operations, GPU computing 0.0% of it
+
+minor problems (below the gate)
+  [host_staged] 12 of 26 cuFile calls read through host memory  (0.99 ms, 0.0%)
+      calls: 12
+      bytes: 16.8 KiB
+      time in the calls: 0.99 ms
+      basis: no GPU memory mapping; cuFile read into host memory
+      fix: The data does not reach GPU memory by DMA: either the destination buffer is in host memory (a library cache) or GDS cannot serve this file and cuFile falls back to its POSIX path. Read straight into GPU memory where the library allows it, and check the file system with gds-diag / gdscheck.
+  [small_copies] 16 small copies of median 584 B take 0.19 ms while no other I/O runs  (0.19 ms, 0.0%)
+      copies: 16
+      median size: 584 B
+      time while no other I/O runs: 0.19 ms
+      time in copies (union): 0.19 ms
+      requested kind (cudaMemcpyKind 1): 16
+      copy size holding half of the copy time: 584 B
+      fix: Each small copy pays a launch and a synchronization. Copy larger pieces: whole chunks or 2-D regions in one call (cudaMemcpy2D), or lay the data out so each copy is large (for HDF5 with the GDS driver: chunks that span full rows, or a driver that copies whole chunks).
+  [posix_path_reads] 10 reads of median 328 B bypass GDS (POSIX path)  (0.07 ms, 0.0%)
+      reads: 10
+      median size: 328 B
+      bytes requested: 2.8 KiB
+      threads: 1
+      time in the reads (union): 0.07 ms
+      fix: Small POSIX reads in a process that reads its data with GDS: often file headers or metadata parsed per file. Read them once (cache headers, keep files open), batch them, or move them off the path that feeds the GPU.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.023 s  (0.023 s, 0.5%)
+      setup time: 0.023 s
+      before the I/O phase: 0.023 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 4.702 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [staged_through_cufile] 14 GDS reads (4.0 GiB) are staged through cuFile's buffer and copied
+      staged reads: 14
+      direct reads: 0
+      basis: cuFile's reads target its own buffer, not the application's
+      copy time outside compute: not measured (nsys --trace=cuda)
+      fix: The destination buffer is not registered, so cuFile DMAs into its own GPU buffer and copies. The copy is fast on the GPU; register the buffer only if this copy time matters, since registration has its own cost (see buffer_registration).
+  [device_bound] the drive moves 861.2 MiB/s over the I/O phase (busy time not recorded)
+      device bytes read / written: 8.0 KiB / 4.0 GiB
+      issued by this process: 100.0%
+      I/O phase: 4.702 s
+      busy time: needs request completions: nsys --ftrace=block/block_rq_issue,block/block_rq_complete (tracing_on=0 first)
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+
+not measured
+  pinned_alloc_stall: needs cuda_api (nsys --trace=cuda)
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)

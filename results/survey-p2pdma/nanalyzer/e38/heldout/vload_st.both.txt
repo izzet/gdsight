@@ -1,0 +1,23 @@
+verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 58.9% of the I/O phase, reading 1.1 GiB/s (within what the inputs show; not recorded: gpu_copies)
+  process 275137 VLLM::EngineCor: I/O phase 13.053 s, 0 operations, GPU computing 0.0% of it
+
+minor problems (below the gate)
+  [small_copies] 515 small copies of median 7.0 KiB take 0.294 s while no other I/O runs  (0.294 s, 2.2%)
+      copies: 515
+      median size: 7.0 KiB
+      time while no other I/O runs: 0.294 s
+      time in copies (union): 6.755 s
+      requested kind (cudaMemcpyKind 1): 515
+      fix: Each small copy pays a launch and a synchronization. Copy larger pieces: whole chunks or 2-D regions in one call (cudaMemcpy2D), or lay the data out so each copy is large (for HDF5 with the GDS driver: chunks that span full rows, or a driver that copies whole chunks).
+
+observations
+  [device_bound] the drive is busy 58.9% of the I/O phase, reading 1.1 GiB/s  (7.691 s, 58.9%)
+      device bytes read: 14.7 GiB
+      I/O phase: 13.053 s
+      device busy (union of requests in flight): 7.691 s
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+
+not measured
+  pinned_alloc_stall: needs cuda_api (nsys --trace=cuda)
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)
+note: no cuFile data calls or library POSIX reads/writes found

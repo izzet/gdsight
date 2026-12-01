@@ -1,0 +1,50 @@
+verdict: ACT: all 200 cuFile reads run on one thread, busy 91.4% of the I/O phase (91.4% of the I/O phase) and 1 more
+  process 192581 : I/O phase 0.208 s, 2200 operations, GPU computing 0.0% of it
+
+problems (pass the 5% gate)
+  [single_io_thread] all 200 cuFile reads run on one thread, busy 91.4% of the I/O phase  (0.190 s, 91.4%)
+      cuFile thread: 192653
+      cuFile calls: 200
+      busy: 91.4%
+      threads doing the library's other I/O: 8
+      fix: The I/O library hands every cuFile read to one worker thread (KvikIO: KVIKIO_NTHREADS, default 1). Give it more threads so cuFile reads proceed in parallel.
+  [posix_path_reads] 2000 reads of median 3.0 KiB bypass GDS (POSIX path)  (0.143 s, 68.7%)
+      reads: 2000
+      median size: 3.0 KiB
+      bytes requested: 5.9 MiB
+      threads: 8
+      time in the reads (union): 0.143 s
+      device bytes: 15.6 MiB (266.7% of requested)
+      fix: These reads are below the I/O library's GDS threshold (KvikIO: KVIKIO_GDS_THRESHOLD, 16 KiB by default), so they go through POSIX into a host bounce buffer and are copied to the GPU. Coalesce neighbouring small reads into reads of at least the threshold, 4 KiB-aligned, or lower the threshold.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.688 s  (0.688 s, 76.8%)
+      setup time: 0.688 s
+      before the I/O phase: 0.688 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 0.208 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [read_amplification] posix reads: the device reads 2.66x the requested bytes
+      reads: 2000
+      requested: 5.9 MiB
+      device: 15.6 MiB
+      unaligned (offset or size not 4 KiB multiples): 2000 of 2000
+      fix: Unaligned or sub-block reads make the device read every 4 KiB block they touch (and readahead more). Align offsets and sizes to 4 KiB, or read larger contiguous ranges.
+  [staged_through_cufile] 200 GDS reads (200.0 MiB) are staged through cuFile's buffer and copied
+      staged reads: 200
+      direct reads: 0
+      basis: cuFile's reads target its own buffer, not the application's
+      copy time outside compute: not measured (nsys --trace=cuda)
+      fix: The destination buffer is not registered, so cuFile DMAs into its own GPU buffer and copies. The copy is fast on the GPU; register the buffer only if this copy time matters, since registration has its own cost (see buffer_registration).
+  [device_bound] the drive reads 1.0 GiB/s over the I/O phase (busy time not recorded)
+      device bytes read: 215.6 MiB
+      I/O phase: 0.208 s
+      busy time: needs request completions: nsys --ftrace=block/block_rq_issue,block/block_rq_complete (tracing_on=0 first)
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+
+not measured
+  pinned_alloc_stall: needs cuda_api (nsys --trace=cuda)
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)
+[read 0.0471841 s, analyze 0.00741819 s, 44746 events]

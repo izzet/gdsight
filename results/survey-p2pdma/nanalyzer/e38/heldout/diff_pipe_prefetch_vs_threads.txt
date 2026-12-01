@@ -1,0 +1,20 @@
+            A                         B
+process     250382 env   |   254737 env
+span        6.330 s   5.718 s   (A/B 1.107x)
+I/O phase   3.426 s   2.689 s   (A/B 1.274x)
+U            69.2%    60.2%
+  device: 0.944 s -> 0.305 s
+  os_io: 0.189 s -> 0.097 s
+  gpu_copy: 0.004 s -> 0.000 s
+  cuda_mem: 0.017 s -> 0.004 s
+  cufile_internal: 0.018 s -> 0.000 s
+  cufile_api: 0.004 s -> 0.000 s
+  io_library: 1.018 s -> 1.008 s
+  app_io: 0.016 s -> 0.026 s
+  idle: 0.162 s -> 0.176 s
+
+problems in A only (gone in B): pipeline_stall
+problems in B only (new in B):
+problems in both:
+verdict A: ACT: the GPU waits for data 47.8% of each step, mostly in device (47.6% of the I/O phase)
+verdict B: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 84.5% of the I/O phase, reading 2.5 GiB/s

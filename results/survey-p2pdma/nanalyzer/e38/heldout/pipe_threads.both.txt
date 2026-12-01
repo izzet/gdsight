@@ -1,0 +1,46 @@
+verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 83.5% of the I/O phase, reading 2.5 GiB/s
+  process 256073 env: I/O phase 0.998 s, 640 operations, GPU computing 97.3% of it
+
+minor problems (below the gate)
+  [pinned_alloc_stall] pinned buffer allocation inside the I/O phase holds I/O threads for 4.35 ms  (4.35 ms, 0.4%)
+      allocation calls / pool requests in the phase: 8
+      time (union, in the phase): 4.35 ms
+      fix: The library allocates its pinned bounce buffers on first use, while reads wait. Allocate them before the I/O starts (warm the pool) or size the pool up front.
+  [staged_through_cufile] 640 GDS reads (2.5 GiB) are staged through cuFile's buffer and copied  (0.30 ms, 0.0%)
+      staged reads: 640
+      direct reads: 0
+      basis: GPU memory mapped, then device-to-device copies to the application's buffer
+      copy time outside compute: 0.30 ms
+      fix: The destination buffer is not registered, so cuFile DMAs into its own GPU buffer and copies. The copy is fast on the GPU; register the buffer only if this copy time matters, since registration has its own cost (see buffer_registration).
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 1.160 s  (1.160 s, 53.8%)
+      setup time: 1.160 s
+      before the I/O phase: 1.160 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 0.998 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 83.5% of the I/O phase, reading 2.5 GiB/s  (0.834 s, 83.5%)
+      device bytes read: 2.5 GiB
+      I/O phase: 0.998 s
+      device busy (union of requests in flight): 0.834 s
+      fix: Requests are in flight for nearly the whole phase: the device's read rate bounds this I/O, so changes above it will not shorten it much. Faster or more drives, or reading less, would.
+  [pipeline_stall] I/O is hidden behind compute: the GPU waits 0.1% of each step  (1.41 ms, 0.1%)
+      windows: 40 steps (NVTX)
+      U of the median step: 0.1%
+      U over all windows: 2.8%
+      U median / max over windows: 0.1% / 24.5%
+      bound on any I/O fix B = 1/(1 - U_max): 1.32x
+      busiest I/O thread: python(256183) 94.5%
+      stall in device: 2.3%
+      stall in os_io: 0.1%
+      stall in gpu_copy: 0.0%
+      stall in cuda_mem: 0.1%
+      stall in cufile_internal: 0.0%
+      stall in cufile_api: 0.0%
+      stall in io_library: 0.1%
+      stall in app_io: 0.0%
+      fix: No I/O change is expected to shorten the steps.
+[read 0.929393 s, analyze 0.0339824 s, 382166 events]
