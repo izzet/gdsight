@@ -7,6 +7,8 @@ import gzip
 import io
 import json
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
@@ -190,6 +192,23 @@ class Inputs(TraceCase):
             self.assertEqual(main(["--json", "-", path]), 0)
         s = json.loads(out.getvalue())
         self.assertEqual(s["device"]["attributed"], {"address": None, "corr_id": 1, "thread": 0, "sole": 0})
+
+    def test_reader_that_stops_early(self):
+        """gdsight-analyze ... | head: no traceback, status 0, and a --json FILE is still written."""
+        path = self.write([ev("cuFileRead", "cufile", 1000, 100, size=4096, offset=0, buf=1 << 40, corr_id=7)])
+        out = os.path.join(self.dir.name, "out.json")
+        for args in (["--json", out, path], ["--json", "-", path]):
+            r, w = os.pipe()
+            os.close(r)  # the reader is gone before the first byte: every write fails with EPIPE
+            try:
+                p = subprocess.run([sys.executable, "-m", "gdsight_analyzer", *args], stdout=w,
+                                   stderr=subprocess.PIPE, text=True, timeout=300)
+            finally:
+                os.close(w)
+            self.assertNotIn("Traceback", p.stderr, args)
+            self.assertEqual(p.returncode, 0, args)
+        with open(out) as f:
+            self.assertEqual(json.load(f)["device"]["attributed"]["corr_id"], 0)
 
 
 if __name__ == "__main__":

@@ -5,13 +5,15 @@ and kind of operation, how many operations on how many threads, the bytes they a
 route they took, and what the NVMe device did for them, with the basis each command was attributed
 on. It reports; it does not diagnose.
 
-Exit status: 0, or 2 for a trace it cannot read.
+Exit status: 0, or 2 for a trace it cannot read. A reader that stops early (gdsight-analyze ... |
+head) is not an error.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 
 from .attribute import analyze
@@ -33,13 +35,15 @@ def main(argv=None) -> int:
         print(f"gdsight-analyze: {e}", file=sys.stderr)
         return 2
     summary = summarize(analyze(trace))
-    if args.json == "-":
-        json.dump(summary, sys.stdout, indent=1)
-        sys.stdout.write("\n")
-        return 0
-    sys.stdout.write(text(summary))
-    if args.json:
+    if args.json and args.json != "-":
         with open(args.json, "w") as f:
             json.dump(summary, f, indent=1)
             f.write("\n")
+    try:
+        sys.stdout.write(json.dumps(summary, indent=1) + "\n" if args.json == "-" else text(summary))
+        sys.stdout.flush()
+    except BrokenPipeError:
+        # The reader stopped early. Point stdout at /dev/null, so that the flush at exit does not
+        # fail again (the pattern the Python docs give for SIGPIPE).
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
     return 0
