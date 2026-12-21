@@ -1,0 +1,341 @@
+#!/usr/bin/env bash
+# gdsight-trace: run one app under the GDSight tracer (DataCrumbs built with GDSight's plugins) and
+# keep its trace. Signs the probe file, starts the tracer as root, runs the app as the caller, then
+# stops the tracer, which writes the trace on the way out. See docs/design/gdsight-trace.md.
+#
+#   gdsight-trace [-c CONFIG] [-p FRAGMENT]... [-o TRACE.pfw.gz] -- APP [ARGS...]
+#
+#   -c CONFIG    host config: a name from <prefix>/share/gdsight/probes (gdsight-nvfs, the default;
+#                gdsight-p2pdma; gdsight-p2pdma-dmaiter) or a path to one
+#   -p FRAGMENT  probe fragment appended to it: a name from the same folder (cuda-copies) or a path;
+#                repeatable
+#   -o TRACE     where the trace goes (default ./gdsight-<date>-<time>.pfw.gz); the tracer's log goes
+#                beside it, ending in .log instead of .pfw.gz
+#
+# The app runs as the caller, in the foreground, with the caller's environment. To bound its run
+# time, put timeout inside: gdsight-trace -- timeout 300 APP.
+#
+# Exit status: the app's; 125 when tracing failed (the tracer did not start, so the app did not
+# run, or no trace was written); 130 when interrupted before the app ran. A Ctrl-C while the app
+# runs reaches the app; the trace is kept. Before the app runs, it stops the tracer and drops the
+# trace of its start; the log stays.
+#
+# Needs passwordless sudo. Environment: GDSIGHT_CACHE_DIR (signed probe files, default
+# ~/.cache/gdsight), GDSIGHT_READY_TIMEOUT (seconds, default 300), GDSIGHT_DRAIN (seconds between
+# the app's exit and stopping the tracer, default 1).
+set -uo pipefail
+# Note a Ctrl-C from the start: bash drops one that arrives while a child it waits for exits normally.
+interrupted=
+trap 'interrupted=1' INT TERM
+
+# ---- the installation ---------------------------------------------------------------------------
+prefix=$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)
+user=$(id -un)  # the tracer writes the trace for this user
+probe_manager_mode="@GDSIGHT_PROBE_MANAGER@"  # LOCAL: sign through a probe manager started here
+probes_dir=$prefix/share/gdsight/probes
+tracer_bin=$prefix/sbin/datacrumbs
+manager_bin=$prefix/sbin/datacrumbs_probe_manager
+configurator=$prefix/bin/datacrumbs_probe_configurator
+manager_socket=$prefix/share/datacrumbs/data/datacrumbs-probe-manager.sock
+cache=${GDSIGHT_CACHE_DIR:-${XDG_CACHE_HOME:-$HOME/.cache}/gdsight}
+ready_timeout=${GDSIGHT_READY_TIMEOUT:-300}
+drain=${GDSIGHT_DRAIN:-1}
+resign_days=6  # signatures expire after 7 days (DATACRUMBS_PROBE_SIGNATURE_TTL_SECONDS)
+
+# ---- what the steps share -----------------------------------------------------------------------
+config=gdsight-nvfs  # -c, as given
+fragments=()         # -p, as given
+out=                 # -o: where the trace goes
+app=()               # the app and its arguments
+config_file=         # -c and -p, resolved to files
+fragment_files=()
+log=                 # the tracer's log, beside the trace
+work=                # a temporary folder for this run
+signed_dir=          # the cache entry for this host config
+signed=              # its signed probe file
+manager_started=     # set while a probe manager this run started may be running
+manager_pid=
+tracer_started=      # set while the tracer this run started may be running
+tracer_pid=
+run_id=
+trace=               # where the tracer writes its trace, from its log
+app_status=
+
+# ---- messages and the tracer's log --------------------------------------------------------------
+say() { printf 'gdsight-trace: %s\n' "$*" >&2; }
+usage() { awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; }
+# Before the app runs, a Ctrl-C ends the run with 130. Once it has run, the Ctrl-C was the app's.
+check_interrupted() {
+  [ -n "$interrupted" ] && [ -z "$app_status" ] || return 0
+  say "interrupted"
+  exit 130
+}
+fail() { check_interrupted; say "$*"; exit 125; }  # a Ctrl-C may be why a command failed
+log_value() { sed -n "s/.*$1//p" "$log" 2>/dev/null | head -1; }  # the text after LABEL in the log
+
+# ---- processes started as root ------------------------------------------------------------------
+# A root process starts with sudo -b, in its own session, so a Ctrl-C at the terminal reaches only
+# the app. It writes its pid as the first line of its log. The caller cannot signal or wait for a
+# root process, so it watches /proc/<pid>/comm and signals through sudo.
+#
+# These helpers read the log and /proc with bash's own `read`, never in a $(...) subshell: a Ctrl-C
+# kills a subshell, and an empty answer would make a running tracer look gone and leave it running.
+
+start_as_root() {  # LOGFILE CMD...
+  local logfile=$1
+  shift
+  : >"$logfile"
+  # shellcheck disable=SC2024  # the log is the caller's file, opened by the caller's shell
+  sudo -n -b setsid bash -c 'echo "pid $$"; exec "$@"' bash "$@" >>"$logfile" 2>&1 </dev/null
+}
+
+# Sets VAR to the pid LOG names, once that process has exec'd its command (until then it is bash),
+# waiting up to TENTHS tenths of a second.
+await_pid() {  # VAR LOG TENTHS
+  local first='' found='' i
+  for ((i = 0; i < $3; i++)); do
+    read -r first 2>/dev/null <"$2"
+    [[ $first =~ ^pid\ ([0-9]+)$ ]] && { found=${BASH_REMATCH[1]}; break; }
+    sleep 0.1
+  done
+  for ((i = 0; i < 100; i++)); do
+    is_running "$found" bash || break
+    sleep 0.01
+  done
+  printf -v "$1" '%s' "$found"
+}
+
+is_running() {  # PID COMM
+  local comm=
+  [ -n "$1" ] && read -r comm 2>/dev/null <"/proc/$1/comm" && [ "$comm" = "$2" ]
+}
+
+stop_as_root() {  # PID COMM SECONDS SIGNAL
+  local pid=$1 comm=$2 secs=$3 sig=$4 i
+  is_running "$pid" "$comm" || return 0
+  sudo -n kill -"$sig" "$pid" 2>/dev/null
+  for ((i = 0; i < secs * 10; i++)); do
+    is_running "$pid" "$comm" || return 0
+    sleep 0.1
+  done
+  say "$comm (pid $pid) still running after ${secs}s; killing it"
+  sudo -n kill -KILL "$pid" 2>/dev/null
+}
+
+# ---- the steps ----------------------------------------------------------------------------------
+
+# -c, -p, -o and the app. Resolves the host config and fragments to files.
+parse_args() {
+  local f p
+  while [ $# -gt 0 ]; do
+    case $1 in
+    -c | -p | -o)
+      [ $# -ge 2 ] || { say "$1 needs a value"; exit 125; }
+      case $1 in
+      -c) config=$2 ;;
+      -p) fragments+=("$2") ;;
+      -o) out=$2 ;;
+      esac
+      shift 2
+      ;;
+    -h | --help) usage; exit 0 ;;
+    --) shift; break ;;
+    -*) say "unknown option $1"; usage >&2; exit 125 ;;
+    *) break ;;
+    esac
+  done
+  [ $# -gt 0 ] || { usage >&2; exit 125; }
+  app=("$@")
+
+  config_file=$(probe_file "$config") || fail "no host config '$config' (looked in $probes_dir)"
+  for f in "${fragments[@]}"; do
+    p=$(probe_file "$f") || fail "no probe fragment '$f' (looked in $probes_dir)"
+    fragment_files+=("$p")
+  done
+  [ -n "$out" ] || out=gdsight-$(date +%Y%m%d-%H%M%S).pfw.gz
+  mkdir -p "$(dirname "$out")" || exit 125
+  out=$(readlink -f "$out")
+  log=${out%.pfw.gz}.log
+  [ "$log" != "$out" ] || log=$out.log
+}
+
+probe_file() {  # NAME: a name from the probes folder, with or without .yaml, or a path
+  local f
+  for f in "$1" "$probes_dir/$1" "$probes_dir/$1.yaml"; do
+    [ -f "$f" ] && { readlink -f "$f"; return 0; }
+  done
+  return 1
+}
+
+# The tracer is installed, sudo needs no password, and no other tracer is running: only one can
+# trace at a time.
+check_can_trace() {
+  local others
+  [ -x "$tracer_bin" ] || fail "no tracer at $tracer_bin"
+  sudo -n true 2>/dev/null || fail "needs passwordless sudo: the tracer runs as root"
+  if others=$(pgrep -x datacrumbs); then
+    say "a DataCrumbs tracer is already running (pid ${others//$'\n'/ }); only one can trace at a time."
+    fail "Stop it with: sudo kill -INT ${others//$'\n'/ }"
+  fi
+}
+
+# A signed probe file for the host config: reused if signed in the last $resign_days days.
+sign_probe_file() {
+  compose_host_config
+  check_interrupted  # a Ctrl-C may have cut the cache key short
+  signature_is_recent && return 0
+  start_probe_manager
+  sign
+  stop_probe_manager
+}
+
+# The host config from -c and the -p fragments, in $work/host.yaml. Its signed file is cached in
+# $cache/<key>/, keyed by the prefix, the composed config and the tracer binary.
+compose_host_config() {
+  local f key
+  cp "$config_file" "$work/host.yaml"
+  for f in "${fragment_files[@]}"; do
+    printf '\n' >>"$work/host.yaml"
+    sed 's/^/  /' "$f" >>"$work/host.yaml"
+  done
+  key=$( { echo "$prefix"; cat "$work/host.yaml" "$tracer_bin"; } | sha256sum | cut -c1-16)
+  signed_dir=$cache/$key
+  signed=$signed_dir/probes.json.gz
+}
+
+signature_is_recent() { [ -n "$(find "$signed" -mtime -"$resign_days" 2>/dev/null)" ]; }
+
+# sudo datacrumbs_probe_manager. Signing goes through it; a local-mode build's manager listens on
+# a Unix socket. A manager already running is used and left running.
+start_probe_manager() {
+  local i
+  [ "$probe_manager_mode" = LOCAL ] || return 0
+  pgrep -f "^$manager_bin" >/dev/null && return 0
+  check_interrupted  # a Ctrl-C may have killed pgrep: do not take a running manager's socket
+  sudo -n rm -f "$manager_socket"  # a manager that did not exit cleanly leaves its socket behind
+  manager_started=1
+  start_as_root "$work/manager.log" "$manager_bin"
+  await_pid manager_pid "$work/manager.log" 100
+  for ((i = 0; i < 300; i++)); do
+    [ -S "$manager_socket" ] && return 0
+    check_interrupted
+    is_running "$manager_pid" datacrumbs_prob ||
+      { cat "$work/manager.log" >&2; fail "the probe manager exited"; }
+    sleep 0.1
+  done
+  cat "$work/manager.log" >&2
+  fail "the probe manager did not open $manager_socket"
+}
+
+# datacrumbs_probe_configurator host.yaml probes.json.gz
+sign() {
+  mkdir -p "$signed_dir" || exit 125
+  cp "$work/host.yaml" "$signed_dir/host.yaml"
+  rm -f "$signed"
+  say "signing $(basename "$config_file")${fragments[*]:+ + ${fragments[*]}} -> $signed"
+  if ! "$configurator" "$signed_dir/host.yaml" "$signed" >"$signed_dir/sign.log" 2>&1 ||
+    [ ! -s "$signed" ]; then
+    rm -f "$signed"
+    check_interrupted
+    tail -20 "$signed_dir/sign.log" >&2
+    fail "signing failed (log: $signed_dir/sign.log)"
+  fi
+}
+
+# sudo kill -TERM <manager pid>. The manager handles no signals; SIGTERM is never ignored for it.
+stop_probe_manager() {
+  [ -n "$manager_started" ] || return 0
+  [ -n "$manager_pid" ] || await_pid manager_pid "$work/manager.log" 30
+  stop_as_root "$manager_pid" datacrumbs_prob 30 TERM
+  manager_started=
+}
+
+# sudo datacrumbs <probes> <run-id> <user>. The tracer names its ready file and its trace in its
+# log; it is ready when the ready file exists.
+start_tracer() {
+  local t0=${EPOCHREALTIME/./} ready start=$SECONDS tenths attach missing
+  check_interrupted
+  run_id=gdsight$(date +%Y%m%d%H%M%S)$$
+  tracer_started=1
+  start_as_root "$log" "$tracer_bin" "$signed" "$run_id" "$user"
+  await_pid tracer_pid "$log" 100
+  [ -n "$tracer_pid" ] || { check_interrupted; fail "could not start the tracer (log: $log)"; }
+  until ready=$(log_value "Ready file: ") && [ -n "$ready" ] && [ -e "$ready" ]; do
+    check_interrupted
+    if ! is_running "$tracer_pid" datacrumbs; then
+      tail -30 "$log" >&2
+      fail "the tracer exited before it was ready (log: $log)"
+    fi
+    if [ $((SECONDS - start)) -ge "$ready_timeout" ]; then
+      tail -30 "$log" >&2
+      fail "the tracer was not ready after ${ready_timeout}s (log: $log)"
+    fi
+    sleep 0.1
+  done
+  trace=$(log_value "Trace file path: ")
+  attach=$(log_value "Runtime probe attachment summary: ")
+  tenths=$(( (${EPOCHREALTIME/./} - t0) / 100000 ))
+  say "tracer ready in $((tenths / 10)).$((tenths % 10))s${attach:+: $attach}"
+  missing=$(sed -n 's/.*[Pp]robe \([^ ]*\) .*not attached.*/\1/p' "$log" | sort -u | tr '\n' ' ')
+  [ -z "$missing" ] || say "not attached (absent on this machine): $missing"
+}
+
+# The app, as the caller, in the foreground. A Ctrl-C reaches it; its exit status is ours.
+run_app() {
+  check_interrupted
+  say "run $run_id: ${app[*]}"
+  "${app[@]}"
+  app_status=$?
+  sleep "$drain"  # the tracer takes the app's last events before it stops
+}
+
+# sudo kill -INT <tracer pid>. The tracer writes its trace, then exits.
+stop_tracer() {
+  [ -n "$tracer_started" ] || return 0
+  [ -n "$tracer_pid" ] || await_pid tracer_pid "$log" 30
+  stop_as_root "$tracer_pid" datacrumbs 120 INT
+  tracer_started=
+}
+
+# Moves the trace to -o and reports it.
+save_trace() {
+  if [ -z "$trace" ] || ! { [ -f "$trace" ] || sudo -n test -f "$trace"; }; then
+    tail -20 "$log" >&2
+    fail "no trace written (expected ${trace:-a path in the log}; log: $log)"
+  fi
+  # shellcheck disable=SC2024  # the trace goes to a file the caller owns
+  mv -f "$trace" "$out" 2>/dev/null || { sudo -n cat "$trace" >"$out" && sudo -n rm -f "$trace"; } ||
+    fail "could not move $trace to $out"
+  say "trace: $out ($(du -h "$out" | cut -f1), $(log_value "Total events: ") events," \
+    "$(log_value "Failed events: ") failed); app exit status $app_status"
+}
+
+# ---- on exit ------------------------------------------------------------------------------------
+# Stops what this run started. A tracer still running here was stopped before the app ran: its
+# trace holds only the tracer's own start, so it is dropped; the log stays.
+# shellcheck disable=SC2317  # called from the EXIT trap
+cleanup() {
+  local start_trace
+  if [ -n "$tracer_started" ]; then
+    stop_tracer
+    start_trace=$(log_value "Trace file path: ")
+    [ -z "$start_trace" ] || rm -f "$start_trace" 2>/dev/null || sudo -n rm -f "$start_trace"
+  fi
+  stop_probe_manager
+  rm -rf "$work"
+}
+
+main() {
+  parse_args "$@"  # -c, -p, -o and the app
+  check_can_trace  # tracer installed, passwordless sudo, no other tracer running
+  work=$(mktemp -d "${TMPDIR:-/tmp}/gdsight-trace.XXXXXX") || exit 125
+  trap cleanup EXIT
+  sign_probe_file  # reuse a signature from the last 6 days, or sign a new one
+  start_tracer     # sudo datacrumbs <probes> <run-id> <user>, then wait until ready
+  run_app          # the app, as the caller
+  stop_tracer      # sudo kill -INT <tracer pid>: the tracer writes the trace
+  save_trace       # move the trace to -o and report
+  exit "$app_status"
+}
+
+main "$@"

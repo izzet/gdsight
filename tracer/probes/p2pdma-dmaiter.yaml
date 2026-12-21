@@ -1,0 +1,10 @@
+# Kernel PCI P2PDMA marker for kernels 6.17 and later (plugin gdsight_marker), category p2pdma.
+# Those kernels map block I/O with the DMA iterator API: __pci_p2pdma_update_state runs once per
+# request whose pages are P2P (GPU BAR) memory, and not for host-staged reads (checked on
+# 7.0.0-1025-nvidia: 1024 calls for a 1 GiB GPU-direct gdsio read in 1 MiB requests).
+- name: p2pdma
+  probe: custom
+  type: custom
+  plugin: gdsight_marker
+  targets:
+    - {program: gds_marker, function: __pci_p2pdma_update_state}

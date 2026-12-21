@@ -1,0 +1,34 @@
+# cuFile calls (plugin gdsight_cufile), category cufile. A capture_probes entry: the host configs in
+# this folder include it.
+#
+# binary is the libcufile the traced application loads. auto:libcufile.so.0 finds the CUDA
+# toolkit's copy (ldconfig, $CUDA_HOME, /usr/local/cuda). An application that loads libcufile from
+# a Python wheel (nvidia-cufile-cu12, as PyTorch and KvikIO installs do) needs that file's path
+# instead, because a uprobe fires only for the file it is attached to.
+#
+# Each function is one event, named after it. cuFileBatchIOSubmit also writes one record per batch
+# entry (args: entry, size, offset, cookie, corr_id), and cuFileBatchIOGetStatus one per completion
+# it reaps (args: cookie).
+- name: cufile
+  probe: custom
+  type: custom
+  plugin: gdsight_cufile
+  targets:
+    - {program: gds_cufile_rw_entry, function: cuFileRead, binary: "auto:libcufile.so.0"}
+    - {program: gds_cufile_exit, function: cuFileRead, binary: "auto:libcufile.so.0", ret: true}
+    - {program: gds_cufile_rw_entry, function: cuFileWrite, binary: "auto:libcufile.so.0"}
+    - {program: gds_cufile_exit, function: cuFileWrite, binary: "auto:libcufile.so.0", ret: true}
+    - {program: gds_cufile_async_entry, function: cuFileReadAsync, binary: "auto:libcufile.so.0"}
+    - {program: gds_cufile_exit, function: cuFileReadAsync, binary: "auto:libcufile.so.0", ret: true}
+    - {program: gds_cufile_async_entry, function: cuFileWriteAsync, binary: "auto:libcufile.so.0"}
+    - {program: gds_cufile_exit, function: cuFileWriteAsync, binary: "auto:libcufile.so.0", ret: true}
+    - {program: gds_cufile_batch_submit_entry, function: cuFileBatchIOSubmit, binary: "auto:libcufile.so.0"}
+    - {program: gds_cufile_exit, function: cuFileBatchIOSubmit, binary: "auto:libcufile.so.0", ret: true}
+    - {program: gds_cufile_status_entry, function: cuFileBatchIOGetStatus, binary: "auto:libcufile.so.0"}
+    - {program: gds_cufile_status_exit, function: cuFileBatchIOGetStatus, binary: "auto:libcufile.so.0", ret: true}
+    - {program: gds_cufile_handle_register_entry, function: cuFileHandleRegister, binary: "auto:libcufile.so.0"}
+    - {program: gds_cufile_exit, function: cuFileHandleRegister, binary: "auto:libcufile.so.0", ret: true}
+    - {program: gds_buf_register_entry, function: cuFileBufRegister, binary: "auto:libcufile.so.0"}
+    - {program: gds_plain_exit, function: cuFileBufRegister, binary: "auto:libcufile.so.0", ret: true}
+    - {program: gds_buf_deregister_entry, function: cuFileBufDeregister, binary: "auto:libcufile.so.0"}
+    - {program: gds_plain_exit, function: cuFileBufDeregister, binary: "auto:libcufile.so.0", ret: true}

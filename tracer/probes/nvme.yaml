@@ -1,0 +1,12 @@
+# NVMe commands (plugin gdsight_nvme), category block. nvme_setup_cmd writes one record per command
+# issued (dur 0; args size, sector, op, and corr_id and sync when it belongs to a cuFile call).
+# The completion functions write one interval record per traced command (ts = issue time, dur =
+# latency); a command completes through one or the other.
+- name: block
+  probe: custom
+  type: custom
+  plugin: gdsight_nvme
+  targets:
+    - {program: gds_nvme_setup_cmd, function: nvme_setup_cmd}
+    - {program: gds_nvme_complete, function: nvme_complete_rq}
+    - {program: gds_nvme_complete, function: nvme_complete_batch_req}

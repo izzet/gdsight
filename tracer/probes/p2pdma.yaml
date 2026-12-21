@@ -1,0 +1,10 @@
+# Kernel PCI P2PDMA marker (plugin gdsight_marker), category p2pdma: the upstream GDS transport
+# (CUDA 12.8 or later with use_pci_p2pdma), which bypasses nvidia-fs. One point record per
+# scatter-gather segment mapped to GPU BAR memory, with the corr_id of the cuFile call; host-staged
+# reads fire none. Kernels 6.17 and later have no pci_p2pdma_map_segment: use p2pdma-dmaiter.yaml.
+- name: p2pdma
+  probe: custom
+  type: custom
+  plugin: gdsight_marker
+  targets:
+    - {program: gds_marker, function: pci_p2pdma_map_segment}
