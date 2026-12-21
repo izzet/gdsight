@@ -26,4 +26,16 @@ jobs:
       - name: ShellCheck (errors only)
         run: '{ git ls-files "*.sh"; echo tracer/bin/gdsight-trace.in; } | xargs shellcheck --severity=error'
       - name: Python syntax (py_compile)
-        run: python -m py_compile $(git ls-files 'tools/*.py' 'workloads/*.py' 'chameleon/*.py' 'tracer/*.py')
+        run: python -m py_compile $(git ls-files 'tools/*.py' 'workloads/*.py' 'chameleon/*.py' 'tracer/*.py' 'analyzer/*.py')
+
+  analyzer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install gdsight-analyze
+        run: python -m pip install ./analyzer
+      - name: Unit tests
+        run: python -m unittest discover -s analyzer/tests -v
