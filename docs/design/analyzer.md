@@ -268,8 +268,11 @@ build's `sys_io` records them). GIOmeter reads the old form (ids swapped back) a
   with its names translated would still give wrong per-thread numbers without saying so.
   `gdsight-analyze` rejects old traces by their event names and says why. The tests convert the
   old traces they use (names, and pid and tid); that helper is not installed.
-- **Names** (2026-12-21). Folder `analyzer/`, command `gdsight-analyze`. Distribution `gdsight`
-  and import package `gdsight.analyzer`, so the trace tooling can join the same package later.
+- **Names** (2026-12-21). Folder `analyzer/`, command `gdsight-analyze`, distribution
+  `gdsight-analyzer` (not `gdsight`, which would clash with other GDSight projects' packages).
+  The import package is `gdsight.analyzer`, in a `gdsight` namespace package (no
+  `gdsight/__init__.py`), so other `gdsight-*` distributions can add `gdsight.*` modules
+  without sharing a file.
 - **dftracer-utils** (2026-12-21): a development pre-release is fine. One exact version is
   pinned; it moves when a fix or a stable release with the needed API is wanted.
 
