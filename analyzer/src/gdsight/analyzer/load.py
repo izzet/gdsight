@@ -73,11 +73,23 @@ def index_dir() -> str:
     return os.path.join(cache, "gdsight", "dftindex")
 
 
+def quiet_library() -> None:
+    """dftracer-utils logs each step of building a trace's index at level info, on stderr: keep
+    its warnings and errors only."""
+    try:
+        from dftracer.utils.runtime import set_log_level
+
+        set_log_level("warn")
+    except (ImportError, AttributeError):  # the API is young; a missing setter is not an error
+        pass
+
+
 def load(path: str) -> Trace:
     if not os.path.isfile(path):
         raise TraceError(f"{path}: no such file")
     start = time.monotonic()
     idx = index_dir()
+    quiet_library()
     try:
         os.makedirs(idx, exist_ok=True)
         events = TraceViewer(path, index_dir=idx, record_schema=SCHEMA).collect()
