@@ -6,6 +6,8 @@
 *.qcow2
 __pycache__/
 *.pyc
+*.egg-info/
+analyzer/build/
 
 # local tooling and editor config
 .claude/

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gdsight"
+version = "1.2.0.dev0"
+description = "Report what happened to each I/O operation of a GDSight trace, across the layers"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+# A development pre-release: TraceViewer and the record schemas the analyzer reads DataCrumbs
+# traces with are not in a stable release yet. Pinned exactly; see docs/design/analyzer.md.
+dependencies = ["dftracer-utils==0.0.14.post125.dev0"]
+
+[project.scripts]
+gdsight-analyze = "gdsight.analyzer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
