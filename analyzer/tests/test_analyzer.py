@@ -11,10 +11,10 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 
-from gdsight.analyzer import analyze, load
-from gdsight.analyzer.cli import main
-from gdsight.analyzer.load import TraceError
-from gdsight.analyzer.report import summarize
+from gdsight_analyzer import analyze, load
+from gdsight_analyzer.cli import main
+from gdsight_analyzer.load import TraceError
+from gdsight_analyzer.report import summarize
 
 P = 100  # the application's process
 

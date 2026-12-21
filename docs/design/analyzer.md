@@ -184,7 +184,7 @@ none of them, but the report's per-file grouping needs 1 and 2.
 analyzer/
   pyproject.toml          # package and the gdsight-analyze command; dftracer-utils pinned
   README.md
-  src/gdsight/analyzer/
+  src/gdsight_analyzer/
     cli.py                # gdsight-analyze
     load.py               # the trace, through dftracer-utils
     ops.py                # operations, commands, markers, copies
@@ -269,10 +269,8 @@ build's `sys_io` records them). GIOmeter reads the old form (ids swapped back) a
   `gdsight-analyze` rejects old traces by their event names and says why. The tests convert the
   old traces they use (names, and pid and tid); that helper is not installed.
 - **Names** (2026-12-21). Folder `analyzer/`, command `gdsight-analyze`, distribution
-  `gdsight-analyzer` (not `gdsight`, which would clash with other GDSight projects' packages).
-  The import package is `gdsight.analyzer`, in a `gdsight` namespace package (no
-  `gdsight/__init__.py`), so other `gdsight-*` distributions can add `gdsight.*` modules
-  without sharing a file.
+  `gdsight-analyzer` and import package `gdsight_analyzer` (not `gdsight`, which would clash
+  with other GDSight projects' packages).
 - **dftracer-utils** (2026-12-21): a development pre-release is fine. One exact version is
   pinned; it moves when a fix or a stable release with the needed API is wanted.
 

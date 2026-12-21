@@ -14,10 +14,7 @@ requires-python = ">=3.9"
 dependencies = ["dftracer-utils==0.0.14.post125.dev0"]
 
 [project.scripts]
-gdsight-analyze = "gdsight.analyzer.cli:main"
+gdsight-analyze = "gdsight_analyzer.cli:main"
 
-# gdsight is a namespace package (no __init__.py): other gdsight-* distributions can add their own
-# gdsight.* modules beside gdsight.analyzer without sharing a file.
 [tool.setuptools.packages.find]
 where = ["src"]
-namespaces = true
