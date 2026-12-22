@@ -56,6 +56,142 @@ Each diagnosis resolves to a specific layout or configuration change, measured b
 The paper measures the nvidia-fs transport; [`results/p2pdma/`](results/p2pdma/README.md) repeats the
 HDF5 case on the kernel PCI P2PDMA transport.
 
+## Trace your own application (preview)
+
+Two commands: `gdsight-trace` runs an application under the tracer and writes one trace file, and
+`gdsight-analyze` turns that file into a report. The application needs no changes.
+
+> **Preview.** On a GPU node without NVMe, the cuFile, CUDA-copy and system-call probes were checked
+> against a test program with known I/O. The NVMe, nvidia-fs and P2PDMA probes of this build have
+> not been checked on a GDS node yet. Run [the check](#2-check-the-machine) before relying on a
+> report. To reproduce the paper, use the released build ([Reproducing](#reproducing)) instead.
+
+### 1. Install
+
+You need:
+
+- Linux on x86_64, kernel 5.17 or later with BTF (`ls /sys/kernel/btf/vmlinux`). Tested on Ubuntu
+  24.04 with kernel 6.8.
+- CUDA with GDS (`libcufile`), and a GDS setup as in [Requirements](#requirements).
+- `sudo` without a password prompt: the tracer runs as root, your application does not.
+
+Packages, on Ubuntu:
+
+```bash
+sudo apt-get install -y build-essential cmake ninja-build git pkg-config clang llvm-dev libclang-dev \
+  libelf-dev libssl-dev libcap-dev libyaml-cpp-dev libjson-c-dev zlib1g-dev libsqlite3-dev jq \
+  python3-venv "linux-headers-$(uname -r)"
+```
+
+The build also needs libbpf 1.5.0 and bpftool 7.5.0, which Ubuntu does not package. These steps
+build them into the same prefix as the tracer; nothing is installed outside it.
+
+```bash
+git clone https://github.com/izzet/gdsight.git && cd gdsight    # submodules are not needed
+export GDSIGHT=$HOME/gdsight-install
+
+git clone --recurse-submodules --branch v7.5.0 https://github.com/libbpf/bpftool.git build/bpftool
+make -C build/bpftool/libbpf/src -j"$(nproc)" PREFIX="$GDSIGHT" LIBDIR="$GDSIGHT/lib" install
+make -C build/bpftool/src -j"$(nproc)" prefix="$GDSIGHT" install-bin
+
+export PATH=$GDSIGHT/bin:$GDSIGHT/sbin:$PATH PKG_CONFIG_PATH=$GDSIGHT/lib/pkgconfig
+cmake -S tracer -B build/tracer -G Ninja -DCMAKE_INSTALL_PREFIX="$GDSIGHT"
+cmake --build build/tracer        # fetches DataCrumbs at a pinned commit; builds and installs
+
+python3 -m venv "$GDSIGHT/venv"
+"$GDSIGHT/venv/bin/pip" install ./analyzer
+ln -s "$GDSIGHT/venv/bin/gdsight-analyze" "$GDSIGHT/bin/"
+```
+
+In a new shell, only `export PATH=$HOME/gdsight-install/bin:$PATH` is needed. To uninstall, delete
+`~/gdsight-install`, `~/.cache/gdsight` and the checkout.
+
+### 2. Check the machine
+
+This traces a small test program that makes every traced cuFile and CUDA call, then compares the
+trace with what the program did. `DATA` is a directory on the GDS-mounted NVMe drive:
+
+```bash
+PREFIX=$GDSIGHT SKIP_BUILD=1 DATA=/mnt/nvme1 tracer/test/node_check.sh
+```
+
+It ends with `PASS: 0 problem(s) in N expected records`. Read the `not attached` line too: it names
+the probes this machine cannot use, and a PASS does not cover them. On a GDS machine
+`nvme_setup_cmd` must not be in it, nor the marker of your transport (`nvfs_*` for nvidia-fs,
+`pci_p2pdma_map_segment` for P2PDMA). For P2PDMA, put `CONFIG=gdsight-p2pdma` in front.
+
+### 3. Trace
+
+```bash
+gdsight-trace -o run.pfw.gz -- ./my_app --its-args              # nvidia-fs
+gdsight-trace -c gdsight-p2pdma -o run.pfw.gz -- ./my_app       # PCI P2PDMA
+gdsight-trace -p cuda-copies -o run.pfw.gz -- ./my_app          # also record CUDA copies
+```
+
+- **Transport:** on kernels 6.17 and later, P2PDMA needs `-c gdsight-p2pdma-dmaiter`.
+- **CUDA copies:** add `-p cuda-copies` when a library may stage GPU data through host memory
+  (HDF5, KvikIO). It is off by default because these calls can be very frequent.
+- **Python wheels:** KvikIO and PyTorch may load their own `libcufile` from a wheel. The default
+  probes attach to the CUDA toolkit's copy and would record no cuFile calls. Point them at the file
+  the application loads:
+
+  ```bash
+  lib=$(readlink -f "$(find "$VIRTUAL_ENV" -name 'libcufile.so.0*' | head -1)")
+  sed "s#auto:libcufile.so.0#$lib#" "$GDSIGHT/share/gdsight/probes/gdsight-nvfs.yaml" > wheel.yaml
+  gdsight-trace -c ./wheel.yaml -o run.pfw.gz -- python my_app.py
+  ```
+
+- **Exit status:** the application's own, or 125 when tracing failed. The tracer's log is beside the
+  trace (`run.log`). `gdsight-trace --help` lists the rest.
+- **Before sharing a trace:** the tracer records every process on the machine while it runs,
+  including the names of the files they open.
+
+### 4. Report
+
+```bash
+gdsight-analyze run.pfw.gz                     # text
+gdsight-analyze --json report.json run.pfw.gz  # text, and the same numbers as JSON
+```
+
+From a run of the KvikIO retrieval mix, shortened:
+
+```
+process 77414
+  cuFileRead  route=direct_staged  file -
+    ops=200 threads=1 time=0.188 s  requested=200.0 MiB  sizes: 1 MiB x200
+    device: cmds=200 bytes=200.0 MiB (1.00x)  basis: corr_id 200
+  pread64  route=posix  file -
+    ops=2000 threads=8 time=0.136 s  requested=5.9 MiB  sizes: 3 KiB x2000
+    device: cmds=2000 bytes=15.6 MiB (2.67x)  basis: thread 2000
+```
+
+Here 200 reads went through GDS, and the drive read exactly what they asked for. The other 2,000
+went around GDS, and the drive read 2.67 times what they asked for. (The trace is from the released
+build, converted to the new format.) The fields to read first:
+
+- **`route`:** `direct` (NVMe to the application's GPU buffer), `direct_staged` (NVMe to cuFile's own
+  GPU buffer, then copied to the application's), `host_staged` (through host memory), `posix` (not a
+  cuFile call) or `unknown`.
+- **`device`:** the NVMe commands caused by those operations, and their bytes over the bytes
+  requested.
+- **`basis`:** how each command was matched to an operation. The report does not use addresses yet,
+  so commands of overlapping asynchronous reads may be left unattributed; it says how many.
+
+The analyzer needs no GPU and no root, so it can run on another machine. It reads only traces from
+`gdsight-trace`, not those of the released v1.1.0 build. It reports numbers and does not diagnose.
+[`analyzer/README.md`](analyzer/README.md) explains every field.
+
+### If something goes wrong
+
+| what you see | what to do |
+|---|---|
+| `needs passwordless sudo` | give your user a `NOPASSWD` rule; a cached password can expire during a long run |
+| `a DataCrumbs tracer is already running` | one tracer per machine: stop it with the command the message prints |
+| `signing failed` | usually `libcufile` was not found: set `CUDA_HOME` to the CUDA folder and retry |
+| no cuFile calls in the report | the application loaded another `libcufile`: see "Python wheels" above |
+| `nvme  no NVMe commands` | `nvme_setup_cmd` did not attach (see `run.log`), or the file is not on a local NVMe drive |
+| `route=host_staged` everywhere | GDS is in compatibility mode: check `gdscheck -p` |
+
 ## Where the code lives
 
 The eBPF plugins are not in upstream DataCrumbs. They live in a fork, pinned here as the
@@ -78,6 +214,8 @@ branch `develop`). The offline attribution is in this repository, under [`tools/
 
 | path | what |
 |---|---|
+| [`tracer/`](tracer/CMakeLists.txt) | the preview tracer build and `gdsight-trace` ([design](docs/design/gdsight-trace.md)) |
+| [`analyzer/`](analyzer/README.md) | `gdsight-analyze`, the report of one trace |
 | [`tools/`](tools/README.md) | offline attribution and scoring, experiment drivers, figure generation |
 | [`workloads/`](workloads/README.md) | GDS workloads (cuFile C programs; KvikIO, NIXL, HDF5, DALI and other library readers) |
 | [`chameleon/`](chameleon/README.md) | bring-up and smoke toolkit for a Chameleon bare-metal GPU node |

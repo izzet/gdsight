@@ -8,6 +8,7 @@ __pycache__/
 *.pyc
 *.egg-info/
 analyzer/build/
+/build/
 
 # local tooling and editor config
 .claude/
