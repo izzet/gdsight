@@ -3,7 +3,7 @@
 #define GDSIGHT_TRACER_PLUGIN_GDSIGHT_CORR_BPF_H
 
 /* Cross-layer correlation ids, shared by the gdsight_cufile, gdsight_nvme and
- * gdsight_marker plugins.
+ * gdsight_transport plugins.
  *
  * Each cuFile call gets a corr_id, its entry timestamp. Device-layer events (NVMe commands, nvidia-fs
  * and P2PDMA markers) carry the corr_id of the cuFile call they belong to, so the analysis

@@ -1,11 +1,11 @@
-# Test only, not part of any host config: the marker program on ext4's read and write entry points.
+# Test only, not part of any host config: the gdsight_transport program on ext4's read and write entry points.
 # Every file read or write then records the corr_id of the cuFile call it belongs to, so a check can
 # see both correlation paths (the calling thread, and cuFile's worker threads) even when GDS falls
 # back to POSIX I/O and there are no nvidia-fs or NVMe events. node_check.sh adds it.
 - name: corrtest
   probe: custom
   type: custom
-  plugin: gdsight_marker
+  plugin: gdsight_transport
   targets:
-    - {program: gds_marker, function: ext4_file_read_iter}
-    - {program: gds_marker, function: ext4_file_write_iter}
+    - {program: gds_transport, function: ext4_file_read_iter}
+    - {program: gds_transport, function: ext4_file_write_iter}

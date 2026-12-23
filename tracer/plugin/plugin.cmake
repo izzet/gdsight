@@ -1,5 +1,5 @@
 # GDSight's probes, as four DataCrumbs plugins: one per event layout. The probe files in ../probes
-# choose which functions they attach to. gdsight_cufile, gdsight_nvme and gdsight_marker share the
+# choose which functions they attach to. gdsight_cufile, gdsight_nvme and gdsight_transport share the
 # correlation maps in gdsight_corr.bpf.h, which gdsight_cufile defines.
 datacrumbs_add_plugin(
   NAME
@@ -27,9 +27,9 @@ datacrumbs_add_plugin(
 )
 datacrumbs_add_plugin(
   NAME
-  gdsight_marker
+  gdsight_transport
   BPF
-  marker.bpf.c
+  transport.bpf.c
   DECODER
-  marker_decode.cpp
+  transport_decode.cpp
 )

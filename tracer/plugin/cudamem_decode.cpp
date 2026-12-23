@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Trace args of gdsight_cudamem records. The copy's kind is written as "offset", as GDSight traces
-// have always done; count and buf are left out when zero.
+// Trace args of gdsight_cudamem records: size and kind (cudaMemcpyKind), count and buf. count and buf
+// are left out when zero.
 #include <datacrumbs/server/process/plugin_decoder.h>
 
 #include "cudamem.bpf.h"
@@ -15,7 +15,7 @@ datacrumbs::EventWithId* decode_cudamem_event(const void* data, size_t size, uin
   auto* args = new DataCrumbsArgs();
   if (event->size != 0) {
     args->emplace("size", event->size);
-    args->emplace("offset", event->kind);
+    args->emplace("kind", event->kind);
   }
   if (event->count != 0) args->emplace("count", event->count);
   if (event->buf != 0) args->emplace("buf", event->buf);

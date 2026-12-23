@@ -74,7 +74,10 @@ static void record(const char* name, const char* kind, unsigned long long size,
                    int io) {
   fprintf(manifest, "{\"name\":\"%s\",\"kind\":\"%s\"", name, kind);
   if (size != NONE) fprintf(manifest, ",\"size\":%llu", size);
-  if (offset != NONE) fprintf(manifest, ",\"offset\":%llu", offset);
+  // A CUDA copy has no offset: the argument is its cudaMemcpyKind ("kind" in the trace; the manifest
+  // uses "kind" for call | entry | done).
+  if (offset != NONE)
+    fprintf(manifest, ",\"%s\":%llu", strstr(name, "Memcpy") ? "copy_kind" : "offset", offset);
   if (count != NONE) fprintf(manifest, ",\"count\":%llu", count);
   if (buf != NONE) fprintf(manifest, ",\"buf\":%llu", buf);
   if (entry != NONE) fprintf(manifest, ",\"entry\":%llu", entry);
@@ -272,7 +275,7 @@ int main(int argc, char** argv) {
     cuFileBatchIODestroy(batch);
   }
 
-  // ---- CUDA runtime copies: size = bytes, offset = cudaMemcpyKind, buf = destination ----
+  // ---- CUDA runtime copies: size = bytes, kind = cudaMemcpyKind, buf = destination ----
   char* host = NULL;
   CUDA_OK(cudaMallocHost((void**)&host, 4 * MiB));
   char* dev2 = NULL;
