@@ -274,14 +274,14 @@ def build(trace: Trace) -> Records:
                         keep.append(k)
         if keep:
             inside = cu.take(keep)
-            c = columns(inside, "name", "pid", "tid", "ts", "dur", "args.size", "args.offset")
+            c = columns(inside, "name", "pid", "tid", "ts", "dur", "args.size", "args.kind")
             raw = []
             runtime = collections.defaultdict(list)
             for k in range(len(inside)):
                 name, ts = c["name"][k], c["ts"][k]
                 end = ts + (c["dur"][k] or 0)
                 raw.append((name, c["pid"][k], c["tid"][k], ts, end, _int(c["args.size"][k]) or 0,
-                            _copy_kind(name, _int(c["args.offset"][k]))))
+                            _copy_kind(name, _int(c["args.kind"][k]))))
                 if name.startswith("cudaMemcpy"):
                     runtime[(c["pid"][k], c["tid"][k])].append((ts, end))
             for r in raw:
@@ -306,7 +306,7 @@ def _union(spans):
 
 
 def _copy_kind(name: str, kind: Optional[int]) -> str:
-    if name.startswith("cudaMemcpy"):  # the runtime's cudaMemcpyKind, recorded as "offset"
+    if name.startswith("cudaMemcpy"):  # the runtime's cudaMemcpyKind
         return {0: "htoh", 1: "htod", 2: "dtoh", 3: "dtod"}.get(kind, "other")
     for k in ("HtoD", "DtoH", "DtoD"):
         if k in name:
