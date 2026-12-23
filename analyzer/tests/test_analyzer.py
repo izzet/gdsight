@@ -30,7 +30,7 @@ def sh(h, path):
 
 
 def nvme(ts, tid=P, pid=P, size=4096, **args):
-    return ev("nvme_setup_cmd", "block", ts, 0, pid, tid, size=size, sector=8, op=args.pop("op", 0), **args)
+    return ev("nvme_setup_cmd", "nvme", ts, 0, pid, tid, size=size, sector=8, op=args.pop("op", 0), **args)
 
 
 class TraceCase(unittest.TestCase):
@@ -111,8 +111,8 @@ class Routes(TraceCase):
         res = self.run_on([
             ev("cuFileRead", "cufile", 1000, 100, size=1 << 20, offset=0, buf=1 << 40, corr_id=7),
             ev("pci_p2pdma_map_segment", "p2pdma", 1010, 0, tid=200, corr_id=7),
-            ev("cudaMemcpyAsync", "cuda", 1050, 10, size=1 << 20, offset=3, buf=1 << 40),  # DtoD
-            ev("cudaMemcpy", "cuda", 5000, 10, size=1 << 20, offset=1, buf=1 << 40),  # outside the call
+            ev("cudaMemcpyAsync", "cudamem", 1050, 10, size=1 << 20, offset=3, buf=1 << 40),  # DtoD
+            ev("cudaMemcpy", "cudamem", 5000, 10, size=1 << 20, offset=1, buf=1 << 40),  # outside the call
         ])
         self.assertEqual(self.op(res, "cuFileRead").route, "direct_staged")
         self.assertEqual(res.copies_unattributed, 1)

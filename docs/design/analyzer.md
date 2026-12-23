@@ -55,7 +55,7 @@ layers
   yes sys_io        system calls
   yes kernel route  P2PDMA mappings
   yes nvme          NVMe commands, with corr_id and sync
-   -  cuda copies   (gdsight-trace -p cuda-copies)
+   -  cudamem       (gdsight-trace -p cudamem)
    -  extent map    (not recorded by gdsight-trace yet: address basis not measured)
 
 process 77414
