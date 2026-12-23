@@ -1,8 +1,8 @@
 # analyzer: what happened to each I/O operation, across the layers
 
 Status: design agreed (2026-12-21). The first version is built (2026-12-21, `analyzer/`): load,
-operations, routes, files, the `corr_id`, thread and sole bases, text and JSON; not yet the
-address basis, which needs extent maps (build order below). Replaces the earlier `gdsight-report`
+operations, routes, files, the `corr_id`, thread and sole bases, text and JSON. The
+address basis, which needs extent maps, comes later (build order below). Replaces the earlier `gdsight-report`
 proposal, which was a bash front end over standard-library Python with a Darshan-shaped report.
 
 ## What it is, and what it is not
@@ -231,7 +231,7 @@ What to watch:
   routes, the `corr_id` and thread bases): the stored E37 traces and the KvikIO, NIXL and
   write cases, with pid and tid swapped by hand.
 - **Against the paper's scripts** on the same traces: `xlayer_amp.py`, `compose_score.py`.
-- **The address basis on a GDS node**, where the data files exist: against `lba_match.py`,
+- **The address basis**, where the data files exist: against `lba_match.py`,
   `posix_addr_attr.py`, `batch_addr_attr.py` and `classify_commands.py` on the same trace and file,
   then the paper cases end to end with `gdsight-trace -x`.
 
@@ -252,13 +252,13 @@ build's `sys_io` records them). GIOmeter reads the old form (ids swapped back) a
 ## Build order
 
 1. Tracer gaps 1 to 3 (paths, the file of a cuFile call, the drive). 1 and 2 are done and were
-   checked on a GPU node (2026-12-21); 3 needs a node with NVMe.
+   checked on a GPU node (2026-12-21); 3 is open.
 2. The package with load, operations and the `corr_id`, thread and sole bases; text report.
    Checked against GIOmeter and `xlayer_amp.py` on stored traces. Needs no node. Done
    2026-12-21.
 3. Routes, files, JSON. Done 2026-12-21 (files: paths for POSIX calls, inode and device for
    cuFile calls; a per-file section across operations is not in it).
-4. `gdsight-trace -x` and `X.extents`, then the address basis. Needs a GDS node.
+4. `gdsight-trace -x` and `X.extents`, then the address basis.
 5. README, AGENTS.md, CI.
 
 ## Decisions
