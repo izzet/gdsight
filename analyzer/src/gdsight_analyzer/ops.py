@@ -260,8 +260,8 @@ def build(trace: Trace) -> Records:
     for o in ops:
         if o.layer == "cufile" and not o.entry:
             calls_by_thread[(o.pid, o.tid)].append((o.start, o.end))
-    if "cuda" in cats:
-        cu = ev[ev["cat"] == "cuda"]
+    if "cudamem" in cats:
+        cu = ev[ev["cat"] == "cudamem"]
         copies_total = len(cu)
         spans = {k: _union(v) for k, v in calls_by_thread.items()}
         keep = []

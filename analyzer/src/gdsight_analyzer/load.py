@@ -41,7 +41,7 @@ class TraceError(Exception):
 
 # Names that only traces from before the DataCrumbs plugin build use (docs/design/
 # datacrumbs-plugins.md, "Event names"). Those traces also have pid and tid swapped.
-OLD_CATEGORIES = {"custom1"}
+OLD_CATEGORIES = {"custom1", "block"}
 OLD_NAMES = {"batchentry", "batchdone", "nvfs_io"}
 
 

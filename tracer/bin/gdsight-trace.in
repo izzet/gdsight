@@ -5,10 +5,10 @@
 #
 #   gdsight-trace [-c CONFIG] [-p FRAGMENT]... [-o TRACE.pfw.gz] -- APP [ARGS...]
 #
-#   -c CONFIG    host config: a name from <prefix>/share/gdsight/probes (gdsight-nvfs, the default;
-#                gdsight-p2pdma; gdsight-p2pdma-dmaiter) or a path to one
-#   -p FRAGMENT  probe fragment appended to it: a name from the same folder (cuda-copies) or a path;
-#                repeatable
+#   -c CONFIG    host config: a name from <prefix>/share/gdsight/probes or a path to one (default
+#                gdsight: every layer, for nvidia-fs and PCI P2PDMA)
+#   -p FRAGMENT  probe fragment appended to it: a name from the same folder (cudamem: CUDA memory
+#                copies) or a path; repeatable
 #   -o TRACE     where the trace goes (default ./gdsight-<date>-<time>.pfw.gz); the tracer's log goes
 #                beside it, ending in .log instead of .pfw.gz
 #
@@ -43,11 +43,11 @@ drain=${GDSIGHT_DRAIN:-1}
 resign_days=6  # signatures expire after 7 days (DATACRUMBS_PROBE_SIGNATURE_TTL_SECONDS)
 
 # ---- what the steps share -----------------------------------------------------------------------
-config=gdsight-nvfs  # -c, as given
-fragments=()         # -p, as given
-out=                 # -o: where the trace goes
-app=()               # the app and its arguments
-config_file=         # -c and -p, resolved to files
+config=gdsight  # -c, as given
+fragments=()    # -p, as given
+out=            # -o: where the trace goes
+app=()          # the app and its arguments
+config_file=    # -c and -p, resolved to files
 fragment_files=()
 log=                 # the tracer's log, beside the trace
 work=                # a temporary folder for this run

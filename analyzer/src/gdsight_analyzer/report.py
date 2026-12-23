@@ -83,14 +83,14 @@ def summarize(res: Result) -> dict:
     synced = any(c.sync is not None for c in rec.commands)
     route_cat = [c for c in ("nvidiafs", "p2pdma") if c in cats]
     layers = [
-        ("cufile", "cufile" in cats, "cuFile calls", "the cuFile probes (every host config)"),
-        ("sys_io", "sys_io" in cats, "system calls", "the sys_io probes (every host config)"),
+        ("cufile", "cufile" in cats, "cuFile calls", "the cuFile probes (in the default host config)"),
+        ("sys_io", "sys_io" in cats, "system calls", "the sys_io probes (in the default host config)"),
         ("kernel route", bool(route_cat),
          {"nvidiafs": "nvidia-fs markers", "p2pdma": "P2PDMA mappings"}.get(route_cat[0], "") if route_cat else "",
          "no nvidia-fs or P2PDMA events"),
         ("nvme", bool(rec.commands), "NVMe commands" + (", with corr_id and sync" if synced else ""),
          "no NVMe commands"),
-        ("cuda copies", "cuda" in cats, "CUDA copies", "gdsight-trace -p cuda-copies"),
+        ("cudamem", "cudamem" in cats, "CUDA memory copies", "gdsight-trace -p cudamem"),
         ("extent map", False, "", "not recorded by gdsight-trace yet: address basis not measured"),
     ]
 

@@ -137,7 +137,7 @@ def analyze(trace: Trace) -> Result:
             first.nested_with_buffer += o.nested_with_buffer
             first.nested_into_buffer += o.nested_into_buffer
     for i, o in enumerate(ops):
-        route(ops[unit[i]] if unit[i] != i else o, mapped_recorded, "cuda" in trace.categories)
+        route(ops[unit[i]] if unit[i] != i else o, mapped_recorded, "cudamem" in trace.categories)
         if unit[i] != i:
             o.route, o.route_basis = ops[unit[i]].route, ops[unit[i]].route_basis
     res.seconds = time.monotonic() - start

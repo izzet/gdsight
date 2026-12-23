@@ -7,9 +7,10 @@
  *     nvfs_get_p2p_dma_mapping      the zero-copy P2P DMA path was taken
  *     nvfs_mgroup_pin_shadow_pages  data was staged through a host bounce buffer
  *   kernel PCI P2PDMA (tracer/probes/p2pdma.yaml), which bypasses nvidia-fs
- *     pci_p2pdma_map_segment        one per scatter-gather segment mapped to GPU BAR memory
- *     __pci_p2pdma_update_state     kernels 6.17+, one per request with P2P pages
- *                                   (p2pdma-dmaiter.yaml); host-staged reads fire neither
+ *     pci_p2pdma_map_segment        kernels before 6.16: one per scatter-gather segment mapped to
+ *                                   GPU BAR memory
+ *     __pci_p2pdma_update_state     kernels 6.16 and later: one per request with P2P pages
+ *                                   (host-staged reads fire neither)
  * Each record carries the corr_id of the cuFile call on this thread, so the analysis attributes
  * it by id. */
 #include "marker.bpf.h"

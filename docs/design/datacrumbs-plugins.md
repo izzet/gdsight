@@ -59,24 +59,42 @@ inside the DataCrumbs tree, where every include is commented out.
 tracer/
   CMakeLists.txt         builds DataCrumbs and datacrumbs-utils at pinned commits with plugin/
   plugin/
-    plugin.cmake         three datacrumbs_add_plugin() calls, one per event layout
-    gdsight_corr.bpf.h   corr_id maps, shared by the three (gdsight_cufile defines them)
-    cufile.bpf.{h,c}, cufile_decode.cpp   gdsight_cufile: cuFile calls and CUDA copies (uprobes)
-    nvme.bpf.{h,c},   nvme_decode.cpp     gdsight_nvme: NVMe command issue and completion
-    marker.bpf.{h,c}, marker_decode.cpp   gdsight_marker: nvidia-fs and P2PDMA markers
+    plugin.cmake         four datacrumbs_add_plugin() calls, one per event layout
+    gdsight_corr.bpf.h   corr_id maps, shared by cufile, nvme and marker (gdsight_cufile defines them)
+    cufile.bpf.{h,c},  cufile_decode.cpp    gdsight_cufile: cuFile calls (uprobes)
+    cudamem.bpf.{h,c}, cudamem_decode.cpp   gdsight_cudamem: CUDA memory copies (uprobes)
+    nvme.bpf.{h,c},    nvme_decode.cpp      gdsight_nvme: NVMe command issue and completion
+    marker.bpf.{h,c},  marker_decode.cpp    gdsight_marker: nvidia-fs and P2PDMA markers
   probes/                capture_probes entries, one per layer
-    cufile.yaml, cuda-copies.yaml (optional), nvme.yaml, nvidiafs.yaml, p2pdma.yaml,
-    p2pdma-dmaiter.yaml (kernels 6.17+)
+    cufile.yaml, nvme.yaml, nvidiafs.yaml, p2pdma.yaml, cudamem.yaml (optional)
 ```
 
-The build composes three host configs from these plus DataCrumbs' `sys_io` entry, into
-`<prefix>/share/gdsight/probes`: `gdsight-nvfs.yaml`, `gdsight-p2pdma.yaml` and
-`gdsight-p2pdma-dmaiter.yaml`.
+The build composes one host config, `gdsight.yaml`, from these (all but `cudamem.yaml`) plus
+DataCrumbs' `sys_io` entry, into `<prefix>/share/gdsight/probes`. It covers both GDS transports:
+functions the machine does not have are reported as not attached, and the rest runs.
 
-A plugin has one event type and one decoder, so GDSight is three plugins, one per event layout.
+Naming rules, for the probes here and new ones:
+
+| what | rule | example |
+|---|---|---|
+| probe file | `<layer>.yaml`: the library or driver whose functions it attaches to, lowercase, one word | `nvme.yaml` |
+| `name:` in it, the event category in traces | the same word | `nvme` |
+| `gdsight-trace -p` | the same word | `-p cudamem` |
+| plugin | `gdsight_<layer>`, with sources `<layer>.bpf.{h,c}` and `<layer>_decode.cpp` | `gdsight_nvme` |
+| event | the function it attaches to, unchanged | `nvme_setup_cmd` |
+
+- A layer gets its own plugin when its records have their own fields. `gdsight_marker` is the
+  exception to the plugin rule: its record is only "this function ran, for this `corr_id`", so
+  `nvidiafs` and `p2pdma` (and the test's `corrtest`) share it.
+- One layer is one file. Functions that differ between kernel or library versions are listed
+  together, and those missing on a machine do not attach. `p2pdma.yaml` lists
+  `pci_p2pdma_map_segment` (kernels before 6.16) and `__pci_p2pdma_update_state` (6.16 and later):
+  in the Linux releases checked (6.2, 6.8, 6.14 to 6.18), each has exactly one of them.
+
+A plugin has one event type and one decoder, so GDSight is four plugins, one per event layout.
 nvidia-fs and P2PDMA records had the same layout, so one kprobe program (`gds_marker`) serves
 both; the probe entry's name sets the category. Programs that share a signature are shared across
-functions (one exit program for every cuFile call), since the cookie carries the event id: 20
+functions (one exit program for every cuFile call), since the cookie carries the event id: 21
 programs replace the old fork's 57 (not counting `sys_io`).
 
 Decided: plugins are declared in CMake, not in a YAML manifest. This follows DataCrumbs' existing
@@ -149,15 +167,16 @@ rename table when it loads a trace:
 | `nvidiafs` / `nvfs_io` | `nvidiafs` / `nvfs_io_start_op` |
 | `cufile` / `batchentry`, cookie in `count` | `cufile` / `cuFileBatchIOSubmit`, args `entry` and `cookie` |
 | `cufile` / `batchdone`, cookie in `count`; none for a zero cookie | `cufile` / `cuFileBatchIOGetStatus`, arg `cookie`, also when it is 0 |
-| `block` / `nvme_complete_rq` (both completion paths) | `block` / `nvme_complete_rq` or `nvme_complete_batch_req` |
-| `cufile` / `cudaMemcpy*`, `cuMemcpy*` | `cuda` / same names |
+| `block` / `nvme_setup_cmd` | `nvme` / `nvme_setup_cmd` |
+| `block` / `nvme_complete_rq` (both completion paths) | `nvme` / `nvme_complete_rq` or `nvme_complete_batch_req` |
+| `cufile` / `cudaMemcpy*`, `cuMemcpy*` | `cudamem` / same names |
 
 A `cuFileBatchIOSubmit` record with an `entry` arg is one batch entry; without it, the call.
 
 The probe set is the old fork's newest, `legacy/develop` (`d1da43f`), not main's `4b24f79`. Its
 build variants become probe-file choices: the libcufile path (CUDA 12.6, 12.8, a wheel) is the
-`binary` of each target, the CUDA copy probes are the optional `cuda-copies.yaml`, and the 6.17+
-P2PDMA hook is `p2pdma-dmaiter.yaml`. The variants existed because libbpf fails the whole skeleton
+`binary` of each target, the CUDA copy probes are the optional `cudamem.yaml`, and the P2PDMA hook
+of kernels 6.16 and later is a second function in `p2pdma.yaml`. The variants existed because libbpf fails the whole skeleton
 when a fixed target is missing; run-time attach marks the function invalid and goes on.
 
 The fork's `sys_io` changes (offset, buffer and requested bytes on data calls, `fread`/`fwrite`,
@@ -251,7 +270,8 @@ cmake --build build/tracer
 The build host had Ubuntu 22.04, Linux 5.15 with BTF, clang 14 and gcc 11, and no sudo, so the
 runtime (which needs root) could not be started there; GDS runs need a GDS node.
 
-Checked on that host (2026-12-19), with a fresh build directory:
+Checked on that host (2026-12-19), with a fresh build directory, before the CUDA copies became their
+own plugin and the host configs one (`cuda-copies.yaml` is now `cudamem.yaml`):
 - The build fetches both commits and builds all four plugins (`gdsight_cufile` 16,
   `gdsight_marker` 17, `gdsight_nvme` 18, `sys_io` 19). The manifest lists GDSight's 20
   programs with their sections. The linked object defines each shared map once. A second

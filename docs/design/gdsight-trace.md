@@ -19,12 +19,12 @@ scheduler, and it runs only DataCrumbs' own commands; nothing in GDSight depends
 ## Without gdsight-trace
 
 GDSight is a DataCrumbs plugin, so a build of `tracer/` runs the way DataCrumbs documents
-(docs/run.rst, docs/deployment.rst), with GDSight's host configs:
+(docs/run.rst, docs/deployment.rst), with GDSight's host config:
 
 ```
 P=<prefix>
 sudo $P/sbin/datacrumbs_probe_manager &                       # or its systemd unit
-$P/bin/datacrumbs_probe_configurator $P/share/gdsight/probes/gdsight-nvfs.yaml probes.json.gz
+$P/bin/datacrumbs_probe_configurator $P/share/gdsight/probes/gdsight.yaml probes.json.gz
 sudo $P/sbin/datacrumbs probes.json.gz <run-id> $USER &       # trace path and ready file in its log
 datacrumbs_wrap ./app ...                                     # or ./app: the build traces every process
 sudo kill -INT <tracer pid>                                   # writes the trace
@@ -44,8 +44,8 @@ gdsight-trace [-c CONFIG] [-p FRAGMENT]... [-o TRACE.pfw.gz] -- APP [ARGS...]
 
 | option | meaning |
 |---|---|
-| `-c CONFIG` | host config: a name from `<prefix>/share/gdsight/probes` (`gdsight-nvfs`, the default; `gdsight-p2pdma`; `gdsight-p2pdma-dmaiter`) or a path |
-| `-p FRAGMENT` | a probe fragment appended to it: a name from the same folder (`cuda-copies`) or a path; repeatable |
+| `-c CONFIG` | host config: a name from `<prefix>/share/gdsight/probes` or a path; default `gdsight`, every layer for nvidia-fs and P2PDMA |
+| `-p FRAGMENT` | a probe fragment appended to it: a name from the same folder (`cudamem`) or a path; repeatable |
 | `-o TRACE` | where the trace goes; default `./gdsight-<date>-<time>.pfw.gz`. The tracer's log goes beside it, ending in `.log` instead of `.pfw.gz` |
 
 - The app runs as the calling user, with the caller's environment, in the foreground. Its output
@@ -64,7 +64,7 @@ gdsight-trace -o run1.pfw.gz -- gdsio -f /mnt/nvme1/f -d 0 -w 1 -s 1G -i 1M -x 0
 
 ```
 gdsight-trace: tracer ready in 0.5s: requested=70 attached=64 failed=6
-gdsight-trace: not attached (absent on this machine): block.nvme_setup_cmd ...
+gdsight-trace: not attached (absent on this machine): nvme.nvme_setup_cmd ...
 gdsight-trace: run gdsight2026122023551022348: gdsio ...
 gdsight-trace: trace: ~/run1.pfw.gz (2.0M, 222257 events, 0 failed); app exit status 0
 ```
