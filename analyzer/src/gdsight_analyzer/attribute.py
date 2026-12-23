@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
 from .load import Trace
-from .ops import GPU_MAPPED, HOST_BOUNCE, OpIndex, Records, build
+from .ops import GPU_MAPPED, OpIndex, Records, build
 
 BASES = ("address", "corr_id", "thread", "sole")
 REASONS = ("another process", "no operation in flight", "several in flight")
@@ -88,8 +88,6 @@ def analyze(trace: Trace) -> Result:
             continue
         if name in GPU_MAPPED:
             ops[i].gpu_mapped += 1
-        elif name in HOST_BOUNCE:
-            ops[i].host_bounce += 1
 
     res.copies_unattributed = rec.copies_total - len(rec.copies)
     for name, pid, tid, s, e, size, kind in rec.copies:
@@ -147,8 +145,6 @@ def analyze(trace: Trace) -> Result:
 def route(o, mapped_recorded: bool, copies_recorded: bool) -> None:
     if o.layer == "posix":
         o.route, o.route_basis = "posix", "a POSIX call outside any cuFile call"
-    elif o.host_bounce and not o.gpu_mapped:
-        o.route, o.route_basis = "host_staged", "nvidia-fs staged it through host pages"
     elif o.gpu_mapped:
         if o.copies_dtod and (o.size == 0 or o.copy_bytes * 2 >= o.size):
             o.route = "direct_staged"

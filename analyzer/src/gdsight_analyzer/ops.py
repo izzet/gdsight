@@ -23,9 +23,9 @@ BATCH_STATUS = "cuFileBatchIOGetStatus"
 READ_CALLS = {"read", "pread64", "readv", "preadv", "preadv2", "fread"}
 WRITE_CALLS = {"write", "pwrite64", "writev", "pwritev", "pwritev2", "fwrite"}
 NVME_ISSUE = "nvme_setup_cmd"
-# Kernel-route markers: GPU memory mapped for DMA, or data staged through host bounce pages.
+# Kernel-route markers that mean GPU memory was mapped for the drive's DMA. nvfs_mgroup_pin_shadow_pages
+# is not evidence for a route: nvidia-fs calls it when it maps a buffer, on the direct path too.
 GPU_MAPPED = {"pci_p2pdma_map_segment", "__pci_p2pdma_update_state", "nvfs_get_p2p_dma_mapping"}
-HOST_BOUNCE = {"nvfs_mgroup_pin_shadow_pages"}
 
 
 @dataclass(eq=False)
@@ -49,7 +49,6 @@ class Op:
     dev_bytes: int = 0
     basis: collections.Counter = field(default_factory=collections.Counter)
     gpu_mapped: int = 0  # kernel-route events that mapped GPU memory for it
-    host_bounce: int = 0  # nvidia-fs staged it through host pages
     nested_reads: int = 0  # system calls cuFile made for it
     nested_with_buffer: int = 0  # ... whose buffer the trace records
     nested_into_buffer: int = 0  # ... whose buffer is the application's
