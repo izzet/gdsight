@@ -90,9 +90,9 @@ Naming rules, for the probes here and new ones:
 - An argument is named for what it holds. A CUDA copy's direction is `kind`, not `offset`.
 - One layer is one file. Functions that differ between kernel or library versions are listed
   together, and those missing on a machine do not attach. `p2pdma.yaml` lists
-  `pci_p2pdma_map_segment` (kernels before 6.16) and `__pci_p2pdma_update_state` (6.16 and later).
-  A kernel built with `CONFIG_PCI_P2PDMA` has exactly one of them (checked: 6.2 to 7.0); one built
-  without it, like Ubuntu's 5.19, has neither.
+  `pci_p2pdma_map_segment` (6.0 to 6.15) and `__pci_p2pdma_update_state` (6.16 and later).
+  From 6.0 on, a kernel built with `CONFIG_PCI_P2PDMA` has exactly one of them (checked: 6.2 to 7.0).
+  A kernel built without it, or older than 6.0, has neither.
 
 A plugin has one event type and one decoder, so GDSight is four plugins, one per event layout.
 nvidia-fs and P2PDMA records had the same layout, so one kprobe program (`gds_transport`) serves
@@ -353,7 +353,7 @@ reads and writes with `pread` and `pwrite`.
 
 - The verifier accepts every program on all eight, and everything attaches except the three
   nvidia-fs functions and the P2PDMA functions that kernel does not have (one of the two; both on
-  5.19, which Ubuntu built without P2PDMA).
+  5.19, since the first of them arrived in 6.0).
 - `gds_probe_check`: PASS, 33 of 33 records on each, including the 13 CUDA copies through
   `gdsight_cudamem`.
 - P2PDMA (all but 5.19): 16 reads of 1 MiB with `O_DIRECT` into P2PDMA memory (the drive's controller
