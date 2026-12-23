@@ -1,0 +1,15 @@
+== w1
+{"workload": "h5_gpu_read", "file": "chunk256k.h5", "driver": "gds", "shape": [8192, 8192, 0], "chunk": [256, 256, 0], "rdcc_bytes": 8388608, "read_s": 3.726, "GB_s": 0.072, "bad": -1, "check": true}
+wall=5.85 user=3.79 sys=0.94
+== w2
+LOADER na=200 sa=1048576 nb=2000 sb=3072 threads=8 ops=2200 in 0.854s
+wall=3.60 user=7.37 sys=1.30
+== w3
+{"cufile_version": 1130, "chunks": 64, "chunk_mib": 14, "flags": "0x7", "write": {"total_s": 1.099, "GiB_s": 0.796}, "read": {"total_s": 0.62, "GiB_s": 1.41}}
+wall=7.72 user=8.49 sys=1.84
+== w4
+{"workload": "fst_load", "files": 4, "bytes": 15231271888, "setup_s": 0.6433, "copy_s": 6.4845, "gib_s": 2.188, "gib_s_total": 1.99, "nogds": false, "register": true, "threads": 16, "fastsafetensors": "0.5.0"}
+wall=12.41 user=8.83 sys=7.60
+== w5
+{"workload": "kvikio_read", "file": "/mnt/nvme1/gdsight-survey/gdsio_write.dat", "bytes": 4294967296, "seconds": 1.3631, "gib_s": 2.934, "register_s": 0.0, "gib_s_incl_register": 2.934, "call_size": 4294967296, "shift": 0, "host": false, "register": false, "kvikio": "26.10.00", "compat_mode": "2", "task_size": "4194304", "num_threads": "4", "gds_threshold": "16384", "bounce_buffer_size": "16777216"}
+wall=4.62 user=7.38 sys=1.11

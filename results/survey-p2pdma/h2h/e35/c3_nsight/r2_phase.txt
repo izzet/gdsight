@@ -1,0 +1,21 @@
+  kvikio::FileHandle::FileHandle(const std::string&, const std::string&, start=+   717.3ms dur=     0.0ms tid=165031
+  kvikio::CompatModeManager::CompatModeManager(const std::string&, const start=+     1.1ms dur=   716.2ms tid=165031
+  std::optional<CUfileError> kvikio::CUFileHandleWrapper::register_handl start=+     2.3ms dur=   715.0ms tid=165031
+  void kvikio::CUFileHandleWrapper::unregister_handle()                  start=+   717.3ms dur=     0.0ms tid=165031
+  kvikio::defaults::defaults()                                           start=+     0.6ms dur=     0.5ms tid=165031
+  void kvikio::FileHandle::close()                                       start=+   717.3ms dur=     0.0ms tid=165031
+  void kvikio::FileHandle::close()                                       start=+   717.3ms dur=     0.0ms tid=165031
+read phase (first pread start .. last pread end): +720.0ms .. +962.4ms = 242.4 ms
+CUDA driver API inside register_handle window (any thread):
+  cuCtxCreate_v2               n=   2    312.9 ms
+  cuCtxDestroy_v2              n=   2    191.1 ms
+  cuMemAlloc_v2                n=   2      0.3 ms
+  cuMemFree_v2                 n=   2      0.2 ms
+  cuInit                       n=   2      0.0 ms
+OSRT on the registering thread inside register_handle window:
+  ioctl                        n=1093    403.6 ms
+  usleep                       n=   1    100.1 ms
+  read                         n=1852     54.9 ms
+  mmap64                       n=  28     14.8 ms
+  dup                          n=  16     11.0 ms
+  openat64                     n=3396      5.9 ms

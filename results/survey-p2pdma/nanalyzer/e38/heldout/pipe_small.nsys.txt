@@ -1,0 +1,41 @@
+verdict: ACT: the GPU waits for data 95.8% of each step, mostly in io_library (95.7% of the I/O phase)
+  process 256935 env: I/O phase 11.819 s, 196608 operations, GPU computing 4.1% of it
+
+problems (pass the 5% gate)
+  [pipeline_stall] the GPU waits for data 95.8% of each step, mostly in io_library  (11.365 s, 95.7%)
+      windows: 12 steps (NVTX)
+      U of the median step: 95.8%
+      U over all windows: 95.6%
+      U median / max over windows: 95.8% / 95.9%
+      bound on any I/O fix B = 1/(1 - U_max): 24.6x
+      busiest I/O thread: python(257035) 99.9%
+      stall in device: 4.9%
+      stall in os_io: 4.9%
+      stall in gpu_copy: 3.4%
+      stall in cuda_mem: 11.7%
+      stall in io_library: 39.4%
+      stall in app_io: 31.2%
+      fix: The thread doing the I/O is busy 99.9% of the time: it cannot keep up. Read with more threads (KvikIO: KVIKIO_NTHREADS; more loader workers) or make each read cheaper.
+
+minor problems (below the gate)
+  [pinned_alloc_stall] pinned buffer allocation inside the I/O phase holds I/O threads for 0.412 s  (0.412 s, 3.5%)
+      allocation calls / pool requests in the phase: 589825
+      time (union, in the phase): 0.412 s
+      fix: The library allocates its pinned bounce buffers on first use, while reads wait. Allocate them before the I/O starts (warm the pool) or size the pool up front.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 1.135 s  (1.135 s, 8.8%)
+      setup time: 1.135 s
+      before the I/O phase: 1.135 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 11.819 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 5.0% of the I/O phase, reading 65.4 MiB/s  (0.592 s, 5.0%)
+      device bytes read: 773.3 MiB
+      I/O phase: 11.819 s
+      device busy (union of requests in flight): 0.592 s
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+note: cuFile call sizes and buffers not recorded (cuFile's NVTX ranges carry no arguments): GDSight cuFile probes (cuFile's NVTX ranges carry no arguments)
+[read 14.1865 s, analyze 0.843984 s, 3934517 events]

@@ -1,0 +1,226 @@
+{
+ "cuFileWriteAsync": {
+  "n": 64,
+  "dur_ms_p50": 15.103,
+  "dur_ms_p90": 15.228,
+  "dur_ms_sum": 558.6,
+  "threads": 1,
+  "nvtx_same_thread": [
+   [
+    "cuFileStreamSubmitIo",
+    64
+   ]
+  ],
+  "nvtx_other_threads": [
+   [
+    "nvfs_stream_work",
+    36
+   ],
+   [
+    "nvfs_stream_verify_work",
+    34
+   ]
+  ],
+  "syscall_same_thread": [
+   [
+    "futex",
+    123
+   ],
+   [
+    "sched_yield",
+    70
+   ],
+   [
+    "ioctl",
+    24
+   ],
+   [
+    "mmap",
+    6
+   ],
+   [
+    "write",
+    3
+   ],
+   [
+    "io_setup",
+    1
+   ],
+   [
+    "mprotect",
+    1
+   ],
+   [
+    "rt_sigprocmask",
+    1
+   ]
+  ],
+  "syscall_other_threads": [
+   [
+    "clock_nanosleep",
+    3471
+   ],
+   [
+    "futex",
+    588
+   ],
+   [
+    "poll",
+    200
+   ],
+   [
+    "write",
+    76
+   ],
+   [
+    "read",
+    72
+   ],
+   [
+    "io_submit",
+    36
+   ],
+   [
+    "io_getevents",
+    36
+   ],
+   [
+    "mmap",
+    24
+   ]
+  ],
+  "cuda_api_same_thread": [
+   [
+    "cuLaunchHostFunc",
+    256
+   ],
+   [
+    "cudaLaunchKernel_v7000",
+    64
+   ],
+   [
+    "cuStreamWaitValue32_v2",
+    64
+   ],
+   [
+    "cuMemAlloc_v2",
+    1
+   ],
+   [
+    "cuStreamCreateWithPriority",
+    1
+   ],
+   [
+    "cuMemHostRegister_v2",
+    1
+   ],
+   [
+    "cuMemAllocHost_v2",
+    1
+   ]
+  ],
+  "cuda_api_other_threads": []
+ },
+ "cuFileReadAsync": {
+  "n": 64,
+  "dur_ms_p50": 5.417,
+  "dur_ms_p90": 5.593,
+  "dur_ms_sum": 199.4,
+  "threads": 1,
+  "nvtx_same_thread": [
+   [
+    "cuFileStreamSubmitIo",
+    64
+   ]
+  ],
+  "nvtx_other_threads": [
+   [
+    "nvfs_stream_verify_work",
+    36
+   ],
+   [
+    "nvfs_stream_work",
+    25
+   ]
+  ],
+  "syscall_same_thread": [
+   [
+    "futex",
+    87
+   ],
+   [
+    "sched_yield",
+    70
+   ],
+   [
+    "fstat",
+    41
+   ],
+   [
+    "ioctl",
+    3
+   ],
+   [
+    "write",
+    1
+   ],
+   [
+    "mmap",
+    1
+   ]
+  ],
+  "syscall_other_threads": [
+   [
+    "clock_nanosleep",
+    1238
+   ],
+   [
+    "futex",
+    430
+   ],
+   [
+    "poll",
+    199
+   ],
+   [
+    "write",
+    102
+   ],
+   [
+    "io_getevents",
+    36
+   ],
+   [
+    "io_submit",
+    25
+   ],
+   [
+    "read",
+    13
+   ],
+   [
+    "munmap",
+    8
+   ]
+  ],
+  "cuda_api_same_thread": [
+   [
+    "cuLaunchHostFunc",
+    192
+   ],
+   [
+    "cudaLaunchKernel_v7000",
+    128
+   ],
+   [
+    "cuStreamWaitValue32_v2",
+    64
+   ],
+   [
+    "cuMemAllocHost_v2",
+    1
+   ]
+  ],
+  "cuda_api_other_threads": []
+ }
+}

@@ -1,0 +1,3 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+74.9,34728230,1792,19379.6,18880.0,17600,22144,1226.9,cuFileCopyGpu
+25.1,11646989,896,12998.9,13792.0,7328,14368,1522.4,cuFileSparseGpu

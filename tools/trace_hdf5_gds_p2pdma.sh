@@ -50,7 +50,7 @@ with gzip.open(sys.argv[1],'rt',errors='replace') as f:
         except: continue
         c[e.get('name','?')]+=1
 cf=c.get('cuFileRead',0)+c.get('cuFileReadAsync',0)+c.get('cuFileBatchIOSubmit',0)
-pd=c.get('pci_p2pdma_map_segment',0)
+pd=c.get('pci_p2pdma_map_segment',0)+c.get('__pci_p2pdma_update_state',0)
 nvme=c.get('nvme_setup_cmd',0); px=c.get('pread64',0)+c.get('read',0)
 verdict='TRUE GDS (p2pdma)' if pd>0 else 'SILENT COMPAT (0 P2P)'
 print(f"cuFileRead={cf}  p2pdma_map={pd}  nvme_setup_cmd={nvme}  posix(pread/read)={px}  -> {verdict}")

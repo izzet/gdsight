@@ -1,0 +1,274 @@
+{
+ "cuFileRead": {
+  "n": 200,
+  "dur_ms_p50": 0.632,
+  "dur_ms_p90": 0.667,
+  "dur_ms_sum": 149.0,
+  "threads": 1,
+  "nvtx_same_thread": [
+   [
+    "cuFileHandleNVFS",
+    200
+   ]
+  ],
+  "nvtx_other_threads": [
+   [
+    "void* kvikio::BounceBufferPool<Allocator>::Buffer::get() const [with Allocator = kvikio::CudaPinnedAllocator]",
+    2850
+   ],
+   [
+    "std::pair<std::stack<void*>, long unsigned int> kvikio::BounceBufferPool<Allocator>::_ensure_buffer_size() [with Allocator = kvikio::CudaPinnedAllocator]",
+    2813
+   ],
+   [
+    "void kvikio::BounceBufferPool<Allocator>::_deallocate_buffers(std::stack<void*>&, std::size_t) [with Allocator = kvikio::CudaPinnedAllocator; std::size_t = long unsigned int]",
+    2813
+   ],
+   [
+    "std::future<long unsigned int> kvikio::FileHandle::pread(void*, std::size_t, std::size_t, std::size_t, std::size_t, bool, kvikio::ThreadPool*)",
+    1574
+   ],
+   [
+    "std::size_t kvikio::detail::posix_device_read(int, const void*, std::size_t, std::size_t, std::size_t, int)",
+    1440
+   ],
+   [
+    "static kvikio::BounceBufferPool<Allocator>& kvikio::BounceBufferPool<Allocator>::instance() [with Allocator = kvikio::CudaPinnedAllocator]",
+    1438
+   ],
+   [
+    "kvikio::BounceBufferPool<Allocator>::Buffer kvikio::BounceBufferPool<Allocator>::get() [with Allocator = kvikio::CudaPinnedAllocator]",
+    1438
+   ],
+   [
+    "static CUstream_st* kvikio::detail::StreamCachePerThreadAndContext::get()",
+    1438
+   ]
+  ],
+  "syscall_same_thread": [
+   [
+    "pread64",
+    200
+   ],
+   [
+    "fstat",
+    196
+   ],
+   [
+    "futex",
+    12
+   ],
+   [
+    "ioctl",
+    6
+   ],
+   [
+    "sched_yield",
+    6
+   ],
+   [
+    "mmap",
+    3
+   ],
+   [
+    "openat",
+    1
+   ],
+   [
+    "read",
+    1
+   ]
+  ],
+  "syscall_other_threads": [
+   [
+    "futex",
+    10486
+   ],
+   [
+    "pread64",
+    1432
+   ],
+   [
+    "clock_nanosleep",
+    889
+   ],
+   [
+    "munmap",
+    60
+   ],
+   [
+    "mmap",
+    59
+   ],
+   [
+    "fallocate",
+    40
+   ],
+   [
+    "sched_yield",
+    31
+   ],
+   [
+    "mprotect",
+    29
+   ]
+  ],
+  "cuda_api_same_thread": [
+   [
+    "cuMemcpyPeerAsync",
+    200
+   ],
+   [
+    "cuStreamSynchronize",
+    200
+   ],
+   [
+    "cuMemAlloc_v2",
+    2
+   ],
+   [
+    "cuMemFree_v2",
+    1
+   ],
+   [
+    "cuStreamCreateWithPriority",
+    1
+   ],
+   [
+    "cuMemHostRegister_v2",
+    1
+   ]
+  ],
+  "cuda_api_other_threads": [
+   [
+    "cuStreamSynchronize",
+    1545
+   ],
+   [
+    "cuMemcpyBatchAsync",
+    1417
+   ],
+   [
+    "cuStreamCreate",
+    3
+   ],
+   [
+    "cuMemHostAlloc",
+    2
+   ]
+  ]
+ },
+ "Buffered pread": {
+  "n": 2000,
+  "dur_ms_p50": 0.211,
+  "dur_ms_p90": 0.453,
+  "dur_ms_sum": 510.7,
+  "threads": 8,
+  "nvtx_same_thread": [],
+  "nvtx_other_threads": [
+   [
+    "void* kvikio::BounceBufferPool<Allocator>::Buffer::get() const [with Allocator = kvikio::CudaPinnedAllocator]",
+    8963
+   ],
+   [
+    "std::pair<std::stack<void*>, long unsigned int> kvikio::BounceBufferPool<Allocator>::_ensure_buffer_size() [with Allocator = kvikio::CudaPinnedAllocator]",
+    8140
+   ],
+   [
+    "void kvikio::BounceBufferPool<Allocator>::_deallocate_buffers(std::stack<void*>&, std::size_t) [with Allocator = kvikio::CudaPinnedAllocator; std::size_t = long unsigned int]",
+    8128
+   ],
+   [
+    "std::future<long unsigned int> kvikio::FileHandle::pread(void*, std::size_t, std::size_t, std::size_t, std::size_t, bool, kvikio::ThreadPool*)",
+    5082
+   ],
+   [
+    "std::size_t kvikio::detail::posix_device_read(int, const void*, std::size_t, std::size_t, std::size_t, int)",
+    4586
+   ],
+   [
+    "static kvikio::BounceBufferPool<Allocator>& kvikio::BounceBufferPool<Allocator>::instance() [with Allocator = kvikio::CudaPinnedAllocator]",
+    4577
+   ],
+   [
+    "kvikio::BounceBufferPool<Allocator>::Buffer kvikio::BounceBufferPool<Allocator>::get() [with Allocator = kvikio::CudaPinnedAllocator]",
+    4557
+   ],
+   [
+    "static CUstream_st* kvikio::detail::StreamCachePerThreadAndContext::get()",
+    4509
+   ]
+  ],
+  "syscall_same_thread": [
+   [
+    "pread64",
+    2000
+   ],
+   [
+    "mprotect",
+    5
+   ],
+   [
+    "futex",
+    5
+   ]
+  ],
+  "syscall_other_threads": [
+   [
+    "futex",
+    35462
+   ],
+   [
+    "pread64",
+    4781
+   ],
+   [
+    "clock_nanosleep",
+    3125
+   ],
+   [
+    "fstat",
+    333
+   ],
+   [
+    "munmap",
+    221
+   ],
+   [
+    "mmap",
+    201
+   ],
+   [
+    "fallocate",
+    155
+   ],
+   [
+    "sched_yield",
+    75
+   ]
+  ],
+  "cuda_api_same_thread": [],
+  "cuda_api_other_threads": [
+   [
+    "cuStreamSynchronize",
+    4531
+   ],
+   [
+    "cuMemcpyBatchAsync",
+    4401
+   ],
+   [
+    "cuMemcpyPeerAsync",
+    297
+   ],
+   [
+    "cuMemHostAlloc",
+    9
+   ],
+   [
+    "cuStreamCreate",
+    4
+   ]
+  ]
+ }
+}

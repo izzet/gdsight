@@ -1,0 +1,160 @@
+Starting DataCrumbs server via: /home/cc/dc-prefix-p2pdma/sbin/datacrumbs_server_run.sh 
+[INFO 2026-11-29 02:22:09] After loading env file for cc
+[INFO 2026-11-29 02:22:09] Running as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 and log file /tmp/datacrumbs_cc_20261129022209.log
+[INFO 2026-11-29 02:22:09] Starting Server: /home/cc/dc-prefix-p2pdma/sbin/datacrumbs run izzet-gdstrace-node-pcidma --user cc --config_path /home/cc/dc-prefix-p2pdma/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 --run_id 20261129022209
+[INFO 2026-11-29 02:22:09] Service started with PID: 225946
+[INFO 2026-11-29 02:22:11] Waiting for 0 seconds ...
+[INFO 2026-11-29 02:22:11] Started server
+[INFO 2026-11-29 02:22:11] Running App: /home/cc/vllm-venv/bin/python /home/cc/repro/survey/bin/vllm_kv.py /mnt/nvme1/gdsight-survey/ckpt7b --connector kvbm
+[INFO 2026-11-29 02:22:11] Launching job command: /home/cc/vllm-venv/bin/python /home/cc/repro/survey/bin/vllm_kv.py /mnt/nvme1/gdsight-survey/ckpt7b --connector kvbm
+(MainProcess pid=225997) INFO 11-29 02:22:23 [api_utils.py:286] non-default args: {'load_format': 'safetensors', 'max_model_len': 8064, 'enable_prefix_caching': False, 'gpu_memory_utilization': 0.7, 'disable_log_stats': True, 'enforce_eager': True, 'kv_transfer_config': KVTransferConfig(kv_connector='DynamoConnector', engine_id='e4f15b50-9915-4f8f-b4c8-56e68f8500e9', kv_buffer_device='cuda', kv_role='kv_both', kv_port=14579, kv_connector_extra_config={}, kv_connector_module_path='kvbm.vllm_integration.connector', enable_permute_local_kv=False, kv_load_failure_policy='fail'), 'model': '/mnt/nvme1/gdsight-survey/ckpt7b'}
+(MainProcess pid=225997) WARNING 11-29 02:22:23 [arg_utils.py:1945] The global random seed is set to 0. Since VLLM_ENABLE_V1_MULTIPROCESSING is set to False, this may affect the random state of the Python process that launched vLLM.
+(MainProcess pid=225997) INFO 11-29 02:22:23 [model.py:733] Resolved architecture: Qwen2ForCausalLM
+(MainProcess pid=225997) INFO 11-29 02:22:23 [model.py:2152] Using max model len 8064
+(MainProcess pid=225997) INFO 11-29 02:22:23 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=225997) WARNING 11-29 02:22:23 [vllm.py:1703] Enforce eager set, disabling torch.compile, CUDAGraphs, and JIT kernel warmup. This is equivalent to setting -cc.mode=none -cc.cudagraph_mode=none and --kernel_config.enable_jit_warmup=False
+(MainProcess pid=225997) WARNING 11-29 02:22:23 [vllm.py:1727] Inductor compilation was disabled by user settings, optimizations settings that are only active during inductor compilation will be ignored.
+(MainProcess pid=225997) INFO 11-29 02:22:23 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=225997) INFO 11-29 02:22:23 [vllm.py:1929] Cudagraph is disabled under eager mode
+(MainProcess pid=225997) WARNING 11-29 02:22:23 [nixl_utils.py:25] NIXL was already imported, we can't reset UCX_RCACHE_MAX_UNRELEASED. Please set it to '1024' manually.
+(MainProcess pid=225997) INFO 11-29 02:22:23 [nixl_utils.py:72] NIXL is available
+(MainProcess pid=225997) WARNING 11-29 02:22:23 [vllm.py:2179] Turning off hybrid kv cache manager because `--kv-transfer-config` selects a KV connector that does not support it. Impact: hybrid SSM models (e.g. Jamba, Bamba) require HMA and will fail at startup without it; models with sliding window attention will run with reduced performance. To add HMA support to a KV connector, subclass `SupportsHMA` defined in kv_connector/v1/base.py (for MultiConnector, all child connectors must support HMA).
+(MainProcess pid=225997) INFO 11-29 02:22:23 [compilation.py:317] Enabled custom fusions: norm_quant, act_quant
+(MainProcess pid=225997) INFO 11-29 02:22:26 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='/mnt/nvme1/gdsight-survey/ckpt7b', speculative_config=None, tokenizer='/mnt/nvme1/gdsight-survey/ckpt7b', skip_tokenizer_init=False, tokenizer_mode=auto, revision=None, tokenizer_revision=None, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8064, download_dir=None, load_format=safetensors, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=True, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=/mnt/nvme1/gdsight-survey/ckpt7b, enable_prefix_caching=False, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.NONE: 0>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['all'], 'ir_enable_torch_wrap': False, 'splitting_ops': [], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.NONE: 0>, 'cudagraph_num_of_warmups': 0, 'cudagraph_capture_sizes': [], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': True, 'fuse_act_quant': True, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 0, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['vllm_c', 'native'], fused_add_rms_norm=['vllm_c', 'native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=False, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(MainProcess pid=225997) INFO 11-29 02:22:27 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_3a679bb4e288402bbddb63ebb784feb8 backend=nccl
+(MainProcess pid=225997) INFO 11-29 02:22:27 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(MainProcess pid=225997) INFO 11-29 02:22:27 [gpu_worker.py:518] Using V2 Model Runner
+(MainProcess pid=225997) INFO 11-29 02:22:28 [model_runner.py:392] Loading model from scratch...
+(MainProcess pid=225997) INFO 11-29 02:22:29 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(MainProcess pid=225997) INFO 11-29 02:22:29 [flash_attn.py:1117] Using FlashAttention version 2
+(MainProcess pid=225997) INFO 11-29 02:22:30 [base_loader.py:82] Initializing model took 1.389360 seconds
+(MainProcess pid=225997) INFO 11-29 02:22:30 [weight_utils.py:1108] Filesystem type for checkpoints: EXT4. Checkpoint size: 14.19 GiB. Available RAM: 240.85 GiB.
+(MainProcess pid=225997) INFO 11-29 02:22:30 [weight_utils.py:1131] Auto-prefetch is disabled because the filesystem (EXT4) is not a recognized network FS (NFS/Lustre). If you want to force prefetching, start vLLM with --safetensors-load-strategy=prefetch.
+Loading safetensors checkpoint shards:   0% Completed | 0/4 [00:00<?, ?it/s]
+Loading safetensors checkpoint shards:  25% Completed | 1/4 [00:01<00:05,  1.81s/it]
+Loading safetensors checkpoint shards:  50% Completed | 2/4 [00:03<00:03,  1.86s/it]
+Loading safetensors checkpoint shards:  75% Completed | 3/4 [00:05<00:01,  1.87s/it]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:07<00:00,  1.82s/it]
+Loading safetensors checkpoint shards: 100% Completed | 4/4 [00:07<00:00,  1.83s/it]
+
+(MainProcess pid=225997) INFO 11-29 02:22:37 [default_loader.py:501] Loading weights took 7.44 seconds
+(MainProcess pid=225997) INFO 11-29 02:22:38 [model_runner.py:424] Model loading took 14.32 GiB memory and 10.390471 seconds
+(MainProcess pid=225997) INFO 11-29 02:22:38 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(MainProcess pid=225997) INFO 11-29 02:22:38 [torch_utils.py:295] Reducing Torch threads from 255 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(MainProcess pid=225997) INFO 11-29 02:22:38 [utils.py:347] Using LBNHC KV cache layout.
+(MainProcess pid=225997) INFO 11-29 02:22:41 [gpu_worker.py:759] Available KV cache memory: 11.96 GiB
+(MainProcess pid=225997) INFO 11-29 02:22:41 [kv_cache_utils.py:2327] GPU KV cache size: 223,952 tokens, Maximum concurrency for 8,064 tokens per request: 27.77x
+(MainProcess pid=225997) INFO 11-29 02:22:41 [factory.py:62] Creating v1 connector with name: DynamoConnector and engine_id: e4f15b50-9915-4f8f-b4c8-56e68f8500e9
+(MainProcess pid=225997) WARNING 11-29 02:22:41 [base.py:214] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+[2m2026-11-29T02:22:41.416497Z[0m [32m INFO[0m [2m_core::block_manager::vllm::connector::worker[0m[2m:[0m KvConnectorWorker initialized with worker_id: e4f15b50-9915-4f8f-b4c8-56e68f8500e9
+[2m2026-11-29T02:22:41.424786Z[0m [32m INFO[0m [2m_core::block_manager::vllm::connector::worker[0m[2m:[0m Auto-detected device layout from tensor shape: LayerSeparate { outer_contiguous: false }
+[2m2026-11-29T02:22:41.426425Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m Initializing KvbmWorker with params: num_device_blocks=13997, page_size=16, dtype_width_bytes=2
+[2m2026-11-29T02:22:41.427906Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m Layout: num_layers=28, outer_dim=1, outer_contiguous=false, page_size=16, inner_dim=1024
+[2m2026-11-29T02:22:41.432682Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::zmq[0m[2m:[0m ZmqActiveMessageWorker: Bound to sub: tcp://127.0.0.1:56001 and push: tcp://127.0.0.1:56002
+<frozen importlib._bootstrap_external>:1297: FutureWarning: The cuda.cudart module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.runtime module instead.
+<frozen importlib._bootstrap_external>:1297: FutureWarning: The cuda.nvrtc module is deprecated and will be removed in a future release, please switch to use the cuda.bindings.nvrtc module instead.
+(MainProcess pid=225997) INFO 11-29 02:22:41 [gpu_worker.py:1034] Free memory on device (39.08/39.49 GiB) on startup. Desired GPU memory utilization is (0.7, 27.65 GiB). Actual usage is 14.6 GiB for consumed memory (weights + non-torch), 1.09 GiB for peak activation, and 0.0 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=12685312922` (11.81 GiB) to fit into requested memory, or `--kv-cache-memory=24966130176` (23.25 GiB) to fully utilize gpu memory. Current kv cache memory in use is 11.96 GiB.
+(MainProcess pid=225997) INFO 11-29 02:22:41 [core.py:402] init engine (profile, create kv cache, warmup model) took 3.06 s
+(MainProcess pid=225997) INFO 11-29 02:22:41 [factory.py:62] Creating v1 connector with name: DynamoConnector and engine_id: e4f15b50-9915-4f8f-b4c8-56e68f8500e9
+(MainProcess pid=225997) WARNING 11-29 02:22:41 [base.py:214] Initializing KVConnectorBase_V1. This API is experimental and subject to change in the future as we iterate the design.
+[2m2026-11-29T02:22:41.851671Z[0m [32m INFO[0m [2m_core::block_manager::vllm::connector::leader[0m[2m:[0m KvConnectorLeader initialized with worker_id: e4f15b50-9915-4f8f-b4c8-56e68f8500e9
+[2m2026-11-29T02:22:41.851700Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::zmq[0m[2m:[0m ZmqActiveMessageLeader: Bound to pub: tcp://127.0.0.1:56001 and pull: tcp://127.0.0.1:56002
+[2m2026-11-29T02:22:41.852109Z[0m [33m WARN[0m [2m_core::block_manager::vllm::connector::leader[0m[2m:[0m DYN_KVBM_METRICS_PORT not present or couldn’t be interpreted, falling back to 6880
+[2m2026-11-29T02:22:41.852188Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::zmq[0m[2m:[0m Handshake: requesting worker device configs...
+[2m2026-11-29T02:22:43.854202Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::zmq[0m[2m:[0m Handshake: requesting worker device configs...
+[2m2026-11-29T02:22:43.855373Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::zmq[0m[2m:[0m Handshake: received 1 worker metadata replies in this round.
+[2m2026-11-29T02:22:43.855420Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::zmq[0m[2m:[0m Handshake: broadcasting allocation config to workers...
+[2m2026-11-29T02:22:43.855944Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::zmq[0m[2m:[0m Handshake: all workers acked allocation config.
+[2m2026-11-29T02:22:43.856187Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:44.357975Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:44.858886Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:45.359973Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:45.522049Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::block::transfer::context[0m[2m:[0m Creating CUDA memory pool: 10 buffers × 3KB = 0MB total
+[2m2026-11-29T02:22:45.529668Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::block::transfer::context[0m[2m:[0m CUDA memory pool created successfully (DEVICE memory, stream-ordered allocation, pre-warmed with 0MB)
+[2m2026-11-29T02:22:45.860922Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:46.361876Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:46.862806Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:47.363836Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:47.864825Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:48.365755Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:48.866700Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:49.367780Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:49.868698Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:50.369582Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m KVBM worker is under initialization. It could take a while if set with large CPU or DISK cache size. Please wait...
+[2m2026-11-29T02:22:50.472464Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::storage::disk[0m[2m:[0m Using default fcntl disk open strategy
+[2m2026-11-29T02:22:50.507080Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::storage::disk[0m[2m:[0m DiskStorage created: fd=149, file=/mnt/nvme1/gdsight-survey/kvbm-disk/dynamo-kvbm-disk-cache-5yiU2O, size=31999787008 bytes
+[2m2026-11-29T02:22:50.537311Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::storage::disk[0m[2m:[0m Unlinking temp file (fd=149, file=/mnt/nvme1/gdsight-survey/kvbm-disk/dynamo-kvbm-disk-cache-5yiU2O). File will be deleted when fd closes.
+[2m2026-11-29T02:22:50.541688Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m allocation finished; worker is ping-ACK-able
+[2m2026-11-29T02:22:50.870482Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m Reported ping-ready after first ACK
+[2m2026-11-29T02:22:50.870549Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::worker[0m[2m:[0m worker layout allocation finished.
+[2m2026-11-29T02:22:50.870598Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::distributed::leader[0m[2m:[0m ZMQ handshake complete; workers allocation ready
+[2m2026-11-29T02:22:50.871039Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::state::resources[0m[2m:[0m Using NullEventManager
+[2m2026-11-29T02:22:50.981869Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::pool::managed[0m[2m:[0m building block pool
+[2m2026-11-29T02:22:50.985852Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::pool::managed[0m[2m:[0m building block pool
+[2m2026-11-29T02:22:50.986414Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::pool::managed[0m[2m:[0m building block pool
+[2m2026-11-29T02:22:50.987928Z[0m [33m WARN[0m [2mdynamo_llm::block_manager::offload[0m[2m:[0m Host to Disk offload filter is not provided. All blocks in host will be offloaded to disk. This may result in excessive disk offloading and accelerated SSD degradation.
+[2m2026-11-29T02:22:50.987976Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::offload[0m[2m:[0m Configured offload transfer settings [3mmax_concurrent_transfers[0m[2m=[0m4 [3mmax_transfer_batch_size[0m[2m=[0m16
+[2m2026-11-29T02:22:50.988082Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::block::transfer::context[0m[2m:[0m Creating CUDA memory pool: 10 buffers × 0KB = 0MB total
+[2m2026-11-29T02:22:50.988632Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::block::transfer::context[0m[2m:[0m CUDA memory pool created successfully (DEVICE memory, stream-ordered allocation, pre-warmed with 0MB)
+[2m2026-11-29T02:22:50.988747Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::block::transfer::context[0m[2m:[0m Creating CUDA memory pool: 10 buffers × 0KB = 0MB total
+[2m2026-11-29T02:22:50.988954Z[0m [32m INFO[0m [2mdynamo_llm::block_manager::block::transfer::context[0m[2m:[0m CUDA memory pool created successfully (DEVICE memory, stream-ordered allocation, pre-warmed with 0MB)
+[2m2026-11-29T02:22:50.997689Z[0m [32m INFO[0m [2m_core::block_manager::vllm::connector::leader[0m[2m:[0m KvConnectorLeader init complete.
+KvConnectorLeader initialized with engine_id: e4f15b50-9915-4f8f-b4c8-56e68f8500e9
+(MainProcess pid=225997) INFO 11-29 02:22:51 [hf.py:648] Detected the chat template content format to be 'string'. You can set `--chat-template-content-format` to override this.
+[2m2026-11-29T02:22:55.998756Z[0m [32m INFO[0m [2m_core::block_manager::cache_stats[0m[2m:[0m KVBM [worker-e4f15b50-9915-4f8f-b4c8-56e68f8500e9] Cache Hit Rates - Host: 0.0% (0/3000), Disk: 0.0% (0/3000)
+[2m2026-11-29T02:23:00.998701Z[0m [32m INFO[0m [2m_core::block_manager::cache_stats[0m[2m:[0m KVBM [worker-e4f15b50-9915-4f8f-b4c8-56e68f8500e9] Cache Hit Rates - Host: 0.0% (0/8000), Disk: 0.0% (0/8000)
+{"workload": "vllm_kv", "connector": "kvbm", "prompts": 16, "tokens": 8000, "engine_ready_s": 28.06, "round1_s": 9.453, "round2_s": 2.378}
+[INFO 2026-11-29 02:23:07] Finished App
+Stopping DataCrumbs server via: /home/cc/dc-prefix-p2pdma/sbin/datacrumbs_server_stop.sh 
+[INFO 2026-11-29 02:23:07] After loading env file for cc
+Running cmd:  as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 and log file /tmp/datacrumbs_cc_20261129022209.log
+[INFO 2026-11-29 02:23:07] Stopping Server: /home/cc/dc-prefix-p2pdma/sbin/datacrumbs stop izzet-gdstrace-node-pcidma --user cc --config_path /home/cc/dc-prefix-p2pdma/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 --run_id 20261129022209
+/home/cc/dc-prefix-p2pdma/bin/datacrumbs_utility: line 121: /tmp/datacrumbs_cc_20261129022209.log: Permission denied
+[INFO 2026-11-29 02:23:07] Found process(es) with DATACRUMBS_SERVER_RUN_ID 20261129022209: 225950. Killing them.
+[INFO 2026-11-29 02:22:09] Launching server command: /home/cc/dc-prefix-p2pdma/sbin/datacrumbs run izzet-gdstrace-node-pcidma --user cc --config_path /home/cc/dc-prefix-p2pdma/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 --run_id 20261129022209 --disable-mpi
+[INFO] [ConfigurationManager] Final configuration:
+[INFO] [ConfigurationManager] Capture probes loaded: 4
+[INFO] [ConfigurationManager] Category map loaded with 39 entries.
+[INFO]   Path: /home/cc/dc-prefix-p2pdma/etc/datacrumbs/configs
+[INFO]   Name: izzet-gdstrace-node-pcidma
+[INFO]   Trace log dir: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29
+[INFO]   Trace file path: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29/trace-cc-20261129022209-liqid07-grc-izzet-gdstrace-node-pcidma.pfw.gz
+[INFO]   Data dir: /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data
+[INFO]   Probe file path: /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data/probes-cc-izzet-gdstrace-node-pcidma.json
+[INFO]   Probe exclusion file path: /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data/probes-exclusion-cc-izzet-gdstrace-node-pcidma.json
+[INFO]   Probe invalid file path: /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data/probes-invalid-cc-izzet-gdstrace-node-pcidma.json
+[INFO]   Manual probe path: /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data/manual-probes-cc-izzet-gdstrace-node-pcidma.json
+[INFO]   Category map path: /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data/categories-cc-izzet-gdstrace-node-pcidma.json
+[INFO]   Profiling interval: 0.001000
+[INFO]   Runtime User: cc
+[INFO]   Install user: cc
+[INFO]   Hostname: liqid07-grc
+[INFO]   Capture probes: 4
+[INFO]   Mode: Tracing
+[INFO]   Inclusion path: Not set
+[INFO]     Probe: name=custom1, type=4, probe_type=4, regex=
+[INFO]     Probe: name=cufile, type=4, probe_type=4, regex=
+[INFO]     Probe: name=block, type=4, probe_type=4, regex=
+[INFO]     Probe: name=p2pdma, type=4, probe_type=4, regex=
+[WARN] Failed to read probes file: /home/cc/dc-prefix-p2pdma/etc/datacrumbs/data/manual-probes-cc-izzet-gdstrace-node-pcidma.json
+[PRINT] DataCrumbs in Tracer mode
+[PRINT] Initialization of DataCrumbs elapsed time: 0.463038 seconds
+[INFO] Ready file created: /var/run/datacrumbs/datacrumbs-20261129022209.ready for user:cc on 1 nodes
+[PRINT] Server running on 1 nodes. Ready to run the code.
+[INFO] 
+Received SIGINT, setting loop variable
+[INFO] 
+Received EINTR, exiting poll loop
+[INFO] 
+
+[PRINT] Collecting string metadata from file_map...
+[PRINT] Finalizing DataCrumbs...
+[INFO] Received SIGINT (Ctrl-C), exiting gracefully
+[PRINT] Collected 824510 events and failed 0 events
+[PRINT] Finalization and cleanup of DataCrumbs: average=3.645087, min=3.645087, max=3.645087 over 1 ranks
+[PRINT] Failed events: sum=0, min=0, max=0
+[PRINT] Total events: sum=824510, min=824510, max=824510
+[INFO 2026-11-29 02:23:26] Stopped server
+[INFO 2026-11-29 02:23:26] trace_file: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29/trace-cc-20261129022209-liqid07-grc-izzet-gdstrace-node-pcidma.pfw.gz
+[INFO 2026-11-29 02:23:26] total_events_captured: 824510
+[INFO 2026-11-29 02:23:26] events_failed: 0

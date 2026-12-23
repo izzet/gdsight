@@ -1,0 +1,2 @@
+verdict: INCONCLUSIVE: the inputs hold no GPU I/O work (cuFile calls, I/O library ranges, GPU copies)
+note: no cuFile data calls or library POSIX reads/writes found

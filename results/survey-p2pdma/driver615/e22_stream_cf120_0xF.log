@@ -1,0 +1,64 @@
+Starting DataCrumbs server via: /home/cc/dc-prefix-wheel/sbin/datacrumbs_server_run.sh 
+[INFO 2026-11-29 19:00:50] After loading env file for cc
+[INFO 2026-11-29 19:00:50] Running as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 and log file /tmp/datacrumbs_cc_20261129190050.log
+[INFO 2026-11-29 19:00:50] Starting Server: /home/cc/dc-prefix-wheel/sbin/datacrumbs run izzet-gdstrace-node-wheel --user cc --config_path /home/cc/dc-prefix-wheel/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheel/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 --run_id 20261129190050
+[INFO 2026-11-29 19:00:50] Service started with PID: 492488
+[INFO 2026-11-29 19:00:52] Waiting for 0 seconds ...
+[INFO 2026-11-29 19:00:52] Started server
+[INFO 2026-11-29 19:00:52] Running App: /home/cc/vllm-venv/bin/python /home/cc/repro/survey/bin/stream_async_bench.py --flags 0xF
+[INFO 2026-11-29 19:00:52] Launching job command: /home/cc/vllm-venv/bin/python /home/cc/repro/survey/bin/stream_async_bench.py --flags 0xF
+{"cufile_version": 1200, "chunks": 64, "chunk_mib": 14, "flags": "0xf", "write": {"in_calls_s": 0.123, "enqueue_s": 0.124, "total_s": 0.965, "GiB_s": 0.907}, "read": {"in_calls_s": 0.21, "enqueue_s": 0.21, "total_s": 0.362, "GiB_s": 2.416}}
+[INFO 2026-11-29 19:00:58] Finished App
+Stopping DataCrumbs server via: /home/cc/dc-prefix-wheel/sbin/datacrumbs_server_stop.sh 
+[INFO 2026-11-29 19:00:59] After loading env file for cc
+Running cmd:  as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 and log file /tmp/datacrumbs_cc_20261129190050.log
+[INFO 2026-11-29 19:00:59] Stopping Server: /home/cc/dc-prefix-wheel/sbin/datacrumbs stop izzet-gdstrace-node-wheel --user cc --config_path /home/cc/dc-prefix-wheel/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheel/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 --run_id 20261129190050
+/home/cc/dc-prefix-wheel/bin/datacrumbs_utility: line 121: /tmp/datacrumbs_cc_20261129190050.log: Permission denied
+[INFO 2026-11-29 19:00:59] Found process(es) with DATACRUMBS_SERVER_RUN_ID 20261129190050: 492492. Killing them.
+[INFO 2026-11-29 19:00:50] Launching server command: /home/cc/dc-prefix-wheel/sbin/datacrumbs run izzet-gdstrace-node-wheel --user cc --config_path /home/cc/dc-prefix-wheel/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheel/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 --run_id 20261129190050 --disable-mpi
+[INFO] [ConfigurationManager] Final configuration:
+[INFO] [ConfigurationManager] Capture probes loaded: 4
+[INFO] [ConfigurationManager] Category map loaded with 39 entries.
+[INFO]   Path: /home/cc/dc-prefix-wheel/etc/datacrumbs/configs
+[INFO]   Name: izzet-gdstrace-node-wheel
+[INFO]   Trace log dir: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29
+[INFO]   Trace file path: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29/trace-cc-20261129190050-liqid07-grc-izzet-gdstrace-node-wheel.pfw.gz
+[INFO]   Data dir: /home/cc/dc-prefix-wheel/etc/datacrumbs/data
+[INFO]   Probe file path: /home/cc/dc-prefix-wheel/etc/datacrumbs/data/probes-cc-izzet-gdstrace-node-wheel.json
+[INFO]   Probe exclusion file path: /home/cc/dc-prefix-wheel/etc/datacrumbs/data/probes-exclusion-cc-izzet-gdstrace-node-wheel.json
+[INFO]   Probe invalid file path: /home/cc/dc-prefix-wheel/etc/datacrumbs/data/probes-invalid-cc-izzet-gdstrace-node-wheel.json
+[INFO]   Manual probe path: /home/cc/dc-prefix-wheel/etc/datacrumbs/data/manual-probes-cc-izzet-gdstrace-node-wheel.json
+[INFO]   Category map path: /home/cc/dc-prefix-wheel/etc/datacrumbs/data/categories-cc-izzet-gdstrace-node-wheel.json
+[INFO]   Profiling interval: 0.001000
+[INFO]   Runtime User: cc
+[INFO]   Install user: cc
+[INFO]   Hostname: liqid07-grc
+[INFO]   Capture probes: 4
+[INFO]   Mode: Tracing
+[INFO]   Inclusion path: Not set
+[INFO]     Probe: name=custom1, type=4, probe_type=4, regex=
+[INFO]     Probe: name=cufile, type=4, probe_type=4, regex=
+[INFO]     Probe: name=block, type=4, probe_type=4, regex=
+[INFO]     Probe: name=p2pdma, type=4, probe_type=4, regex=
+[WARN] Failed to read probes file: /home/cc/dc-prefix-wheel/etc/datacrumbs/data/manual-probes-cc-izzet-gdstrace-node-wheel.json
+[PRINT] DataCrumbs in Tracer mode
+[PRINT] Initialization of DataCrumbs elapsed time: 0.468972 seconds
+[INFO] Ready file created: /var/run/datacrumbs/datacrumbs-20261129190050.ready for user:cc on 1 nodes
+[PRINT] Server running on 1 nodes. Ready to run the code.
+[INFO] 
+Received SIGINT, setting loop variable
+[INFO] 
+Received EINTR, exiting poll loop
+[INFO] 
+
+[PRINT] Collecting string metadata from file_map...
+[PRINT] Finalizing DataCrumbs...
+[INFO] Received SIGINT (Ctrl-C), exiting gracefully
+[PRINT] Collected 55866 events and failed 0 events
+[PRINT] Finalization and cleanup of DataCrumbs: average=3.681217, min=3.681217, max=3.681217 over 1 ranks
+[PRINT] Failed events: sum=0, min=0, max=0
+[PRINT] Total events: sum=55866, min=55866, max=55866
+[INFO 2026-11-29 19:01:18] Stopped server
+[INFO 2026-11-29 19:01:18] trace_file: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29/trace-cc-20261129190050-liqid07-grc-izzet-gdstrace-node-wheel.pfw.gz
+[INFO 2026-11-29 19:01:18] total_events_captured: 55866
+[INFO 2026-11-29 19:01:18] events_failed: 0

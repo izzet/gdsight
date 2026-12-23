@@ -1,0 +1,53 @@
+{
+ "trace": "out/kvikio_reg.pfw.gz",
+ "files": [
+  "/mnt/nvme1/gdstrace-smoke/test.dat"
+ ],
+ "nested_preads": 256,
+ "p2p_without_op": 0,
+ "registered_ranges": [
+  [
+   "0x723b60000000",
+   1073741824
+  ]
+ ],
+ "buffers_traced": true,
+ "commands": {
+  "cmd_other_files": 1,
+  "cmd_spans_ops": 3,
+  "cmd_by_address+time": 1024
+ },
+ "classes": {
+  "cuFile direct, registered": {
+   "ops": 256,
+   "req_MiB": 1024.0,
+   "share_of_bytes": 1.0,
+   "dev_MiB": 1024.0,
+   "dev_over_req": 1.0,
+   "cmds": 1024,
+   "offset_4k_aligned": 256,
+   "size_4k_multiple": 256,
+   "threads": 1,
+   "top_sizes": [
+    [
+     4194304,
+     256
+    ]
+   ],
+   "dur_us_p50": 1581,
+   "dur_us_p99": 1753,
+   "cmd_sizes": [
+    [
+     1310720,
+     768
+    ],
+    [
+     262144,
+     256
+    ]
+   ],
+   "nested_preads": 256,
+   "nested_distinct_bufs": 256
+  }
+ }
+}

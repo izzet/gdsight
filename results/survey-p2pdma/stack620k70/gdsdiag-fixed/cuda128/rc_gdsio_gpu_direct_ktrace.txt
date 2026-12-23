@@ -1,0 +1,40 @@
+IoType: READ XferType: GPUD Threads: 1 DataSetSize: 1048576/1048576(KiB) IOSize: 1024(KiB) Throughput: 1.797876 GiB/sec, Avg_Latency: 542.348633 usecs ops: 1024 total_time 0.556212 secs
+  GDS Runtime Check
+  Path        : /mnt/nvme1/gdstrace-smoke (ext4, nvme1n1)
+  Routes      : NVMe: Supported
+  Workload    : /usr/local/cuda-12.8/gds/tools/gdsio -f /mnt/nvme1/gdstrace-smoke/ovh.dat -d 0 -w 1 -s 1G -i 1M -x 0 -I 0
+
+  ┌─ Observed Data Path  ℹ INFO
+  │
+  │  ℹ INFO  nvidia-fs reads
+  │  No reads were served by nvidia-fs during the run.
+  │
+  │  ℹ INFO  PCI P2PDMA mappings
+  │  1024 scatter-gather segments were mapped to GPU memory by the
+  │  kernel P2PDMA path.
+  │
+  │  ℹ INFO  nvidia-fs P2P mappings
+  │  nvidia-fs mapped no GPU buffer for P2P DMA.
+  │
+  │  ℹ INFO  Host read path
+  │  Buffered reads through the page cache: 33 calls; direct-I/O
+  │  calls: 1024. Both are system-wide counts.
+  │
+  │  ℹ INFO  Device reads
+  │  1024.0 MiB were read from nvme1n1 during the run (all
+  │  processes using the device).
+  └────────────────────────────────────────────────────────────
+
+  ┌─ Diagnosis  ✓ PASS
+  │
+  │  ✓ PASS  Direct GDS in this run
+  │  Reads reached GPU memory directly through PCI P2PDMA. Some
+  │  reads may still have taken the host path; this check
+  │  counts the run as a whole.
+  └────────────────────────────────────────────────────────────
+
+  2 passed, 5 info
+
+  Mitigation Plan
+  No warnings or errors require mitigation.
+

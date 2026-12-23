@@ -1,0 +1,49 @@
+Processing [/home/cc/repro/survey/out/e35/c3_nsight/r2_base.sqlite] with [/opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/rules/cuda_memcpy_async.py]... 
+
+ ** CUDA Async Memcpy with Pageable Memory (cuda_memcpy_async):
+
+There were no problems detected related to memcpy operations using pageable
+memory.
+
+Processing [/home/cc/repro/survey/out/e35/c3_nsight/r2_base.sqlite] with [/opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/rules/cuda_memcpy_sync.py]... 
+
+ ** CUDA Synchronous Memcpy (cuda_memcpy_sync):
+
+There were no problems detected related to synchronous memcpy operations.
+
+Processing [/home/cc/repro/survey/out/e35/c3_nsight/r2_base.sqlite] with [/opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/rules/cuda_memset_sync.py]... 
+SKIPPED: /home/cc/repro/survey/out/e35/c3_nsight/r2_base.sqlite could not be analyzed because it does not contain the required CUDA data. Does the application use CUDA memset APIs?
+
+Processing [/home/cc/repro/survey/out/e35/c3_nsight/r2_base.sqlite] with [/opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/rules/cuda_api_sync.py]... 
+
+ ** CUDA Synchronization APIs (cuda_api_sync):
+
+There were no problems detected related to synchronization APIs.
+
+Processing [/home/cc/repro/survey/out/e35/c3_nsight/r2_base.sqlite] with [/opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/rules/gpu_gaps.py]... 
+
+ ** GPU Gaps (gpu_gaps):
+
+There were no problems detected with GPU utilization. GPU was not found to be
+idle for more than 500ms.
+
+Processing [/home/cc/repro/survey/out/e35/c3_nsight/r2_base.sqlite] with [/opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/rules/gpu_time_util.py]... 
+
+ ** GPU Time Utilization (gpu_time_util):
+
+The following are time regions with an average GPU utilization below 50%%.
+Addressing the gaps might improve application performance.
+
+Suggestions:
+   1. Use CPU sampling data, OS Runtime blocked state backtraces, and/or OS
+Runtime APIs related to thread synchronization to understand if a sluggish or
+blocked CPU is causing the gaps.
+   2. Add NVTX annotations to CPU code to understand the reason behind the gaps.
+
+ Row#  In-Use (%)  Duration (ns)  Start (ns)   PID    Device ID  Context ID
+ ----  ----------  -------------  ----------  ------  ---------  ----------
+    1         2.6      230232864  2333417811  165031          0           1
+
+Processing [/home/cc/repro/survey/out/e35/c3_nsight/r2_base.sqlite] with [/opt/nvidia/nsight-systems/2026.5.2/target-linux-x64/rules/dx12_mem_ops.py]... 
+SKIPPED: /home/cc/repro/survey/out/e35/c3_nsight/r2_base.sqlite could not be analyzed because it does not contain the required DX12 data. Does the application use DX12 APIs?
+

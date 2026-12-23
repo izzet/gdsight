@@ -1,0 +1,12 @@
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.54, "round1_s": 10.54, "round2_s": 14.231, "arm": "gds_0x7", "rep": 1, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.38, "round1_s": 8.651, "round2_s": 5.009, "arm": "gds_0xF", "rep": 1, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.58, "round1_s": 8.122, "round2_s": 0.63, "arm": "dram", "rep": 1, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.22, "round1_s": 8.068, "round2_s": 7.956, "arm": "none", "rep": 1, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.36, "round1_s": 10.564, "round2_s": 14.179, "arm": "gds_0x7", "rep": 2, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.58, "round1_s": 8.446, "round2_s": 4.958, "arm": "gds_0xF", "rep": 2, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.5, "round1_s": 8.15, "round2_s": 0.627, "arm": "dram", "rep": 2, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.16, "round1_s": 8.066, "round2_s": 7.968, "arm": "none", "rep": 2, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.6, "round1_s": 10.614, "round2_s": 14.299, "arm": "gds_0x7", "rep": 3, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.49, "round1_s": 8.422, "round2_s": 4.758, "arm": "gds_0xF", "rep": 3, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.51, "round1_s": 8.138, "round2_s": 0.632, "arm": "dram", "rep": 3, "ckpt": "ckpt7b"}
+{"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.2, "round1_s": 8.034, "round2_s": 7.968, "arm": "none", "rep": 3, "ckpt": "ckpt7b"}

@@ -1,0 +1,642 @@
+Attaching 4 probes...
+REG_START 156619.397852803
+REG_END 156619.4273715 dur_s 0.03
+
+
+
+@k[
+    kmem_cache_alloc+108
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    __alloc_pages+115
+    alloc_pages_mpol+145
+    alloc_pages+91
+    nvfs_mgroup_mmap+896
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+]: 1
+@k[
+    kmem_cache_alloc+120
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    __lruvec_stat_mod_folio+49
+    folio_add_file_rmap_ptes+138
+    insert_page_into_pte_locked.isra.0+164
+    vm_insert_page+275
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+]: 1
+@k[
+    __pte_offset_map_lock+155
+    __get_locked_pte+63
+    vm_insert_page+249
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+]: 1
+@k[
+    _raw_spin_unlock_irqrestore+33
+    os_release_spinlock+26
+    __serverFindClientEntryByHandle+197
+    serverGetClientUnderLock+38
+    serverutilGetResourceRefWithType+51
+    vaspaceGetByHandleOrDeviceDefault_IMPL+149
+    nvGpuOpsGetExternalAllocPtesOrPhysAddrs+223
+    nvUvmInterfaceGetExternalAllocPtes+68
+    map_rm_pt_range+686
+    uvm_va_range_map_rm_allocation+816
+]: 1
+@k[
+    __get_locked_pte+35
+    vm_insert_page+249
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+    x64_sys_call+8142
+]: 1
+@k[
+    nvfs_mgroup_pin_shadow_pages+227
+    nvfs_ioctl+872
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    kmem_cache_alloc+168
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    rmqueue+1989
+    get_page_from_freelist+472
+    __alloc_pages+489
+    alloc_pages_mpol+145
+    alloc_pages+91
+    nvfs_mgroup_mmap+896
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+]: 1
+@k[
+    mod_node_page_state+40
+    gup_put_folio+77
+    unpin_user_page+34
+    nvfs_mgroup_pin_shadow_pages+317
+    nvfs_ioctl+872
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    kmem_cache_alloc+360
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    walk_to_pmd+241
+    __get_locked_pte+32
+    vm_insert_page+249
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+]: 1
+@k[
+    srso_alias_safe_ret+0
+    alloc_pages_mpol+145
+    alloc_pages+91
+    nvfs_mgroup_mmap+896
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+]: 1
+@k[
+    shuffle_freelist+227
+    allocate_slab+328
+    new_slab+56
+    ___slab_alloc+1077
+    kmem_cache_alloc+776
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+]: 1
+@k[
+    vm_insert_page+296
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+    x64_sys_call+8142
+    do_syscall_64+127
+]: 1
+@k[
+    nvfs_ioctl+1614
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    nv_p2p_get_pages+1037
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    _raw_spin_lock+41
+    __get_locked_pte+63
+    vm_insert_page+249
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+]: 1
+@k[
+    kmem_cache_alloc+368
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    nvfs_mgroup_mmap+968
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+    x64_sys_call+8142
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    __get_locked_pte+68
+    vm_insert_page+249
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+    x64_sys_call+8142
+]: 1
+@k[
+    get_page_from_freelist+38
+    __alloc_pages+489
+    alloc_pages_mpol+145
+    alloc_pages+91
+    nvfs_mgroup_mmap+896
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+]: 1
+@k[
+    clear_page_rep+7
+    alloc_pages_bulk_array_mempolicy+186
+    __vmalloc_area_node+911
+    __vmalloc_node_range+218
+    __vmalloc_node+78
+    __vmalloc+30
+    os_alloc_mem+160
+    nv_p2p_get_pages+690
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+]: 1
+@k[
+    __pte_offset_map_lock+0
+    vm_insert_page+249
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+    x64_sys_call+8142
+]: 1
+@k[
+    _find_first_bit+10
+    alloc_pages_mpol+68
+    alloc_pages+91
+    nvfs_mgroup_mmap+896
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+]: 1
+@k[
+    insert_page_into_pte_locked.isra.0+214
+    vm_insert_page+275
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+    x64_sys_call+8142
+]: 1
+@k[
+    clear_page_rep+7
+    alloc_pages_bulk_array_mempolicy+186
+    __vmalloc_area_node+911
+    __vmalloc_node_range+218
+    __vmalloc_node+78
+    __vmalloc+30
+    os_alloc_mem+160
+    nv_p2p_get_pages+942
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+]: 1
+@k[
+    subdeviceCtrlCmdFbGetInfoV2_IMPL+4917
+    resControl_IMPL+465
+    serverControl+1167
+    _rmapiRmControl+1348
+    rmapiControlWithSecInfo+121
+    rmapiControl+36
+    memmgrGetBAR1InfoForDevice_GM107+1073
+    RmP2PGetPagesUsingVidmemInfo.constprop.0+2093
+    RmP2PGetPagesPersistent+933
+    rm_p2p_get_pages_persistent+165
+]: 1
+@k[
+    shuffle_freelist+262
+    allocate_slab+328
+    new_slab+56
+    ___slab_alloc+1077
+    kmem_cache_alloc+776
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+]: 1
+@k[
+    kmem_cache_alloc+182
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    __pte_offset_map_lock+72
+    __get_locked_pte+63
+    vm_insert_page+249
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+]: 1
+@k[
+    rmDeviceGpuLockIsOwner+5
+    _gpuLocksReleaseHandleDeferredWork+126
+    rmGpuGroupLockRelease+43
+    serverResLock_Epilogue+42
+    serverAllocResourceUnderLock+1283
+    serverAllocResource+702
+    rmapiAllocWithSecInfo+496
+    rmapiAllocWithSecInfoTls+101
+    _rmAllocForDeprecatedApi+37
+    _nvos32FunctionAllocOsDesc+103
+]: 1
+@k[
+    kmem_cache_alloc+226
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    _raw_spin_lock+23
+    __get_locked_pte+63
+    vm_insert_page+249
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+]: 1
+@k[
+    memset_orig+96
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 1
+@k[
+    setup_object+33
+    shuffle_freelist+325
+    allocate_slab+328
+    new_slab+56
+    ___slab_alloc+1077
+    kmem_cache_alloc+776
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+]: 1
+@k[
+    setup_object+32
+    shuffle_freelist+325
+    allocate_slab+328
+    new_slab+56
+    ___slab_alloc+1077
+    kmem_cache_alloc+776
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+]: 1
+@k[
+    folio_add_file_rmap_ptes+141
+    insert_page_into_pte_locked.isra.0+164
+    vm_insert_page+275
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+]: 1
+@k[
+    shuffle_freelist+329
+    allocate_slab+328
+    new_slab+56
+    ___slab_alloc+1077
+    kmem_cache_alloc+776
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+]: 2
+@k[
+    insert_page_into_pte_locked.isra.0+140
+    vm_insert_page+275
+    nvfs_mgroup_mmap+962
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+    ksys_mmap_pgoff+460
+    __x64_sys_mmap+51
+    x64_sys_call+8142
+]: 2
+@k[
+    nvfs_ioctl+1616
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 2
+@k[
+    should_failslab.constprop.0+12
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 2
+@k[
+    nv_p2p_get_pages+1073
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 2
+@k[
+    kmem_cache_alloc+662
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 2
+@k[
+    kmem_cache_alloc+309
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 2
+@k[
+    clear_page_rep+7
+    get_page_from_freelist+498
+    __alloc_pages+489
+    allocate_slab+168
+    new_slab+56
+    ___slab_alloc+1077
+    kmem_cache_alloc+776
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+]: 2
+@k[
+    kmem_cache_alloc+18
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 2
+@k[
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 2
+@k[
+    kmem_cache_alloc+214
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 2
+@k[
+    nv_p2p_get_pages+1002
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 2
+@k[
+    kmem_cache_alloc+238
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 3
+@k[
+    lockless_pages_from_mm+181
+    internal_get_user_pages_fast+166
+    pin_user_pages_fast+69
+    nvfs_mgroup_pin_shadow_pages+152
+    nvfs_ioctl+872
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 3
+@k[
+    nv_p2p_get_pages+992
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 3
+@k[
+    kmem_cache_alloc+669
+    nv_p2p_get_pages+989
+    nvidia_p2p_get_pages_persistent+38
+    nvfs_ioctl+1485
+    __x64_sys_ioctl+163
+    x64_sys_call+4771
+    do_syscall_64+127
+    entry_SYSCALL_64_after_hwframe+120
+]: 3
+@k[
+    clear_page_rep+7
+    get_page_from_freelist+498
+    __alloc_pages+489
+    alloc_pages_mpol+145
+    alloc_pages+91
+    nvfs_mgroup_mmap+896
+    __mmap_region+641
+    mmap_region+145
+    do_mmap+1057
+    vm_mmap_pgoff+243
+]: 12
+@total: 87
+@u[
+    0x70408b124e1d
+    0x703fb1621fe4
+    0x703fb1508d72
+    0x703fb16766d9
+    0x703fb1677662
+    0x703fb15fc444
+]: 1
+@u[
+    0x70408b124e1d
+    0x703fb1677d48
+    0x703fb16513ca
+    0x703fb1653fd8
+    0x703fb1685b10
+    0x703fb15fc3fa
+]: 1
+@u[
+    0x70408b12534c
+    0x703f9bbaa681
+]: 32
+@u[
+    0x70408b124e1d
+    0x703f9bbaa7bd
+]: 53

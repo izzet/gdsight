@@ -1,0 +1,11 @@
+21:00:49 start 7.0.0-1025-nvidia gds-diag 3568fac gds-diag runtime-check: count P2PDMA mappings on kernels without pci_p2pdma_map_segment
+21:03:52 E27b gds-diag (fixed runtime-check) done
+21:04:34 F3 r1 untraced {"registrations_s": [0.901, 0.892], "reader_GiB_s_during_registration": 2.725, "samples_during": 15, "reader_GiB_s_otherwise": 2.87, "samples_otherwise": 38}
+21:04:34 F3 r1 traced   {"registrations_s": [0.892, 0.887], "reader_GiB_s_during_registration": 0.302, "samples_during": 2, "reader_GiB_s_otherwise": 2.521, "samples_otherwise": 33}
+21:05:16 F3 r2 untraced {"registrations_s": [0.882, 0.883], "reader_GiB_s_during_registration": 2.744, "samples_during": 14, "reader_GiB_s_otherwise": 2.869, "samples_otherwise": 37}
+21:05:16 F3 r2 traced   {"registrations_s": [0.891, 0.894], "reader_GiB_s_during_registration": 0.298, "samples_during": 3, "reader_GiB_s_otherwise": 2.602, "samples_otherwise": 32}
+21:05:58 F3 r3 untraced {"registrations_s": [0.885, 0.88], "reader_GiB_s_during_registration": 2.543, "samples_during": 13, "reader_GiB_s_otherwise": 2.869, "samples_otherwise": 37}
+21:05:58 F3 r3 traced   {"registrations_s": [0.895, 0.887], "reader_GiB_s_during_registration": 0.299, "samples_during": 4, "reader_GiB_s_otherwise": 2.674, "samples_otherwise": 31}
+21:06:07 E30 registration profile done
+21:09:44 E28b vllm 0.34 extra rep done
+21:09:44 ALLDONE

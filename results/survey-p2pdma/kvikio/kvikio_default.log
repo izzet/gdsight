@@ -1,0 +1,17 @@
+Starting DataCrumbs server via: /home/cc/dc-prefix-wheel/sbin/datacrumbs_server_run.sh 
+[INFO 2026-11-28 19:40:03] After loading env file for cc
+[INFO 2026-11-28 19:40:03] Running as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/28 and log file /tmp/datacrumbs_cc_20261128194003.log
+[INFO 2026-11-28 19:40:03] Starting Server: /home/cc/dc-prefix-wheel/sbin/datacrumbs run izzet-gdstrace-node-wheel --user cc --config_path /home/cc/dc-prefix-wheel/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheel/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/28 --run_id 20261128194003
+[INFO 2026-11-28 19:40:03] Service started with PID: 34228
+[INFO 2026-11-28 19:40:05] Waiting for 0 seconds ...
+[INFO 2026-11-28 19:40:05] Started server
+[INFO 2026-11-28 19:40:05] Running App: /home/cc/survey-venv/bin/python bin/kvikio_read.py --file /mnt/nvme1/gdstrace-smoke/test.dat
+[INFO 2026-11-28 19:40:05] Launching job command: /home/cc/survey-venv/bin/python bin/kvikio_read.py --file /mnt/nvme1/gdstrace-smoke/test.dat
+{"workload": "kvikio_read", "file": "/mnt/nvme1/gdstrace-smoke/test.dat", "bytes": 1073741824, "seconds": 1.2719, "gib_s": 0.786, "call_size": 1073741824, "shift": 0, "host": false, "kvikio": "26.10.00", "compat_mode": null, "task_size": null, "num_threads": null, "gds_threshold": null}
+[INFO 2026-11-28 19:40:10] Finished App
+Stopping DataCrumbs server via: /home/cc/dc-prefix-wheel/sbin/datacrumbs_server_stop.sh 
+[INFO 2026-11-28 19:40:10] After loading env file for cc
+Running cmd:  as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/28 and log file /tmp/datacrumbs_cc_20261128194003.log
+[INFO 2026-11-28 19:40:10] Stopping Server: /home/cc/dc-prefix-wheel/sbin/datacrumbs stop izzet-gdstrace-node-wheel --user cc --config_path /home/cc/dc-prefix-wheel/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheel/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/28 --run_id 20261128194003
+/home/cc/dc-prefix-wheel/bin/datacrumbs_utility: line 121: /tmp/datacrumbs_cc_20261128194003.log: Permission denied
+[INFO 2026-11-28 19:40:10] Found process(es) with DATACRUMBS_SERVER_RUN_ID 20261128194003: 34232. Killing them.

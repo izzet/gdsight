@@ -1,0 +1,746 @@
+bin/offcpu_during_reg_pid.bt:14:14-16: WARNING: comparison of integers of different signs: 'int32' and 'unsigned int64' can lead to undefined behavior
+    if ($tid == @regtid) { @reg_thread[@stk[$tid]] = sum($d); }
+             ~~
+Attaching 5 probes...
+
+
+
+@others_during_reg[
+    __schedule+812
+    schedule+51
+    io_schedule+70
+    migration_entry_wait_on_locked+496
+    migration_entry_wait+249
+    do_swap_page+2394
+    handle_pte_fault+379
+    __handle_mm_fault+1620
+]: 11
+@others_during_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_write_slowpath+638
+    down_write_killable+99
+    do_mprotect_pkey+248
+    __x64_sys_mprotect+31
+    x64_sys_call+2905
+]: 43
+@others_during_reg[
+    __schedule+812
+    __cond_resched+93
+    wait_for_completion+50
+    affine_move_task+492
+    __set_cpus_allowed_ptr_locked+356
+    __set_cpus_allowed_ptr+105
+    __sched_setaffinity+244
+    sched_setaffinity+434
+]: 184
+@others_during_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_read_slowpath+644
+    down_read_killable+72
+    lock_mm_and_find_vma+162
+    do_user_addr_fault+453
+    exc_page_fault+131
+]: 170644
+@others_during_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+149
+    io_schedule_timeout+81
+    blk_io_schedule+34
+    __iomap_dio_rw+1275
+    iomap_dio_rw+17
+    ext4_file_read_iter+354
+]: 244055
+@others_during_reg[
+    __schedule+812
+    schedule+51
+    do_nanosleep+93
+    hrtimer_nanosleep+162
+    common_nsleep+67
+    __x64_sys_clock_nanosleep+244
+    x64_sys_call+7212
+    do_syscall_64+127
+]: 1608072
+@others_during_reg[
+    __schedule+812
+    schedule+51
+    schedule_hrtimeout_range_clock+226
+    schedule_hrtimeout_range+19
+    do_poll.constprop.0+793
+    do_sys_poll+495
+    __x64_sys_poll+199
+    x64_sys_call+5383
+]: 2720831
+@others_during_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_read_slowpath+644
+    down_read+72
+    find_active_uprobe+79
+    uprobe_notify_resume+314
+    irqentry_exit_to_user_mode+303
+]: 5389728
+@others_during_reg[
+    __schedule+812
+    schedule+51
+    futex_wait_queue+100
+    __futex_wait+341
+    futex_wait+116
+    do_futex+261
+    __x64_sys_futex+298
+    x64_sys_call+273
+]: 44349259
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+33
+    nv_kthread_q_stop+25
+    uvm_parent_gpu_disable_isr+146
+]: 12
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+25
+    nv_kthread_q_stop+25
+    uvm_gpu_release_locked+66
+]: 13
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+33
+    uvm_pmm_gpu_deinit+73
+    remove_gpu+738
+]: 13
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+33
+    nv_kthread_q_stop+25
+    uvm_gpu_release_locked+66
+]: 13
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    kthread_stop+109
+    nv_kthread_q_stop+65
+    uvm_parent_gpu_disable_isr+146
+    remove_gpu+1015
+]: 15
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+33
+    uvm_va_space_destroy+1113
+    uvm_release.isra.0+169
+]: 15
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+33
+    uvm_tools_flush_events+26
+    uvm_va_space_destroy+1217
+]: 16
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+33
+    uvm_va_space_destroy+1156
+    uvm_release.isra.0+169
+]: 16
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+33
+    nv_kthread_q_stop+25
+    uvm_parent_gpu_disable_isr+158
+]: 16
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    kthread_stop+109
+    nv_kthread_q_stop+65
+    uvm_gpu_release_locked+66
+    uvm_va_space_destroy+1550
+]: 17
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    uvm_spin_loop+240
+    uvm_tracker_wait+190
+    uvm_page_table_range_vec_clear_ptes_gpu+576
+    uvm_page_table_range_vec_clear_ptes+102
+    uvm_ext_gpu_map_destroy+212
+    uvm_va_range_destroy+1129
+]: 18
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    migrate_pages_batch+386
+    migrate_pages+469
+    migrate_misplaced_folio+135
+    do_numa_page+697
+    handle_pte_fault+366
+    __handle_mm_fault+1620
+]: 18
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    kthread_stop+109
+    nv_kthread_q_stop+65
+    uvm_parent_gpu_disable_isr+158
+    remove_gpu+1015
+]: 18
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+33
+    uvm_va_space_destroy+819
+    uvm_release.isra.0+169
+]: 19
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    flush_work+115
+    flush_all_cpus_locked+306
+    __kmem_cache_shutdown+22
+    kmem_cache_destroy+95
+]: 21
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    zap_pmd_range.isra.0+307
+    unmap_page_range+710
+    unmap_single_vma+137
+    zap_page_range_single+312
+    madvise_vma_behavior+1945
+    madvise_walk_vmas+196
+]: 22
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+25
+    nv_kthread_q_stop+25
+    uvm_parent_gpu_disable_isr+146
+]: 24
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+25
+    uvm_pmm_gpu_deinit+73
+    remove_gpu+738
+]: 25
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    uvm_spin_loop+240
+    uvm_tracker_wait+190
+    uvm_page_table_range_vec_init+513
+    uvm_va_range_map_rm_allocation+655
+    uvm_map_external_allocation_on_gpu+876
+    uvm_api_map_external_allocation+1501
+]: 26
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    zap_pmd_range.isra.0+307
+    unmap_page_range+710
+    unmap_single_vma+137
+    unmap_vmas+181
+    unmap_region+232
+    do_vmi_align_munmap+1000
+]: 30
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    kmalloc_trace+678
+    prepare_uretprobe+162
+    uprobe_notify_resume+857
+    irqentry_exit_to_user_mode+303
+    exc_int3+120
+    asm_exc_int3+58
+]: 32
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_read_slowpath+644
+    down_read+72
+    os_acquire_rwlock_read+60
+    portSyncRwLockAcquireRead+38
+    rmapiLockAcquire+724
+]: 32
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    __kmalloc+843
+    os_alloc_mem+221
+    _portMemAllocNonPagedUntracked+37
+    _portMemAllocatorAlloc+53
+    mapInsertNew_IMPL+44
+    multimapInsertSubmap_IMPL+24
+]: 39
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+25
+    nv_kthread_q_stop+25
+    uvm_parent_gpu_disable_isr+158
+]: 41
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+25
+    uvm_tools_flush_events+26
+    uvm_va_space_destroy+1217
+]: 42
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+25
+    uvm_va_space_destroy+1156
+    uvm_release.isra.0+169
+]: 43
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+25
+    uvm_va_space_destroy+819
+    uvm_release.isra.0+169
+]: 44
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    _raw_q_flush+176
+    nv_kthread_q_flush+25
+    uvm_va_space_destroy+1113
+    uvm_release.isra.0+169
+]: 45
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    down+22
+    os_acquire_mutex+60
+    portSyncMutexAcquire+38
+    rmMemPoolFree+86
+    ctxBufPoolFree+168
+    memdescFree+1174
+]: 49
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    bio_set_pages_dirty+192
+    iomap_dio_bio_iter+868
+    __iomap_dio_rw+958
+    iomap_dio_rw+17
+    ext4_file_read_iter+354
+    vfs_read+520
+]: 51
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    syscall_exit_to_user_mode+297
+    do_syscall_64+140
+    entry_SYSCALL_64_after_hwframe+120
+]: 56
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    irqentry_exit_to_user_mode+286
+    irqentry_exit+67
+    sysvec_apic_timer_interrupt+75
+    asm_sysvec_apic_timer_interrupt+27
+]: 57
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_write_slowpath+638
+    down_write+92
+    os_acquire_rwlock_write+60
+    portSyncRwLockAcquireWrite+38
+    rmapiLockAcquire+660
+]: 62
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_read_slowpath+644
+    down_read+72
+    os_lock_user_pages+165
+    RmCreateOsDescriptor+116
+    RmIoctl+2957
+]: 72
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_read_slowpath+644
+    down_read_killable+72
+    lock_mm_and_find_vma+162
+    do_user_addr_fault+453
+    exc_page_fault+131
+]: 92
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_write_slowpath+638
+    down_write_killable+99
+    vm_mmap_pgoff+192
+    ksys_mmap_pgoff+74
+    __x64_sys_mmap+51
+]: 105
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_read_slowpath+644
+    down_read+72
+    uvm_api_create_external_range+221
+    uvm_ioctl+2966
+    uvm_unlocked_ioctl_entry.part.0+123
+]: 118
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    io_schedule+70
+    bit_wait_io+17
+    __wait_on_bit+69
+    out_of_line_wait_on_bit+140
+    __wait_on_buffer+48
+    ext4_read_bh+168
+]: 156
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    __kmalloc+843
+    os_alloc_mem+221
+    _portMemAllocNonPagedUntracked+37
+    portMemAllocNonPaged+57
+    kfifoChannelListCreate_IMPL+31
+    krcErrorSetNotifier_IMPL+144
+]: 157
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    zap_page_range_single+268
+    madvise_vma_behavior+1945
+    madvise_walk_vmas+196
+    do_madvise+313
+    __x64_sys_madvise+44
+    x64_sys_call+7752
+]: 160
+@others_outside_reg[
+    __schedule+812
+    __cond_resched+93
+    synchronize_rcu_expedited+401
+    nvfs_mgroup_free+180
+    nvfs_mgroup_put_internal+65
+    nvfs_vma_close+115
+    remove_vma+49
+    do_vmi_align_munmap+1095
+]: 460
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_write_slowpath+638
+    down_write_killable+99
+    __vm_munmap+131
+    __x64_sys_munmap+27
+    x64_sys_call+9327
+]: 462
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    synchronize_rcu_expedited+524
+    nvfs_mgroup_free+180
+    nvfs_mgroup_put_internal+65
+    nvfs_vma_close+115
+    remove_vma+49
+    do_vmi_align_munmap+1095
+]: 869
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_read_slowpath+644
+    down_read+72
+    do_madvise+275
+    __x64_sys_madvise+44
+    x64_sys_call+7752
+]: 1858
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_read_slowpath+644
+    down_read+72
+    exit_mm+69
+    do_exit+1067
+    __x64_sys_exit+27
+]: 2021
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    __wait_rcu_gp+382
+    synchronize_rcu+301
+    memunmap_pages+307
+    devm_memremap_pages_release+14
+]: 6865
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    __wait_rcu_gp+382
+    synchronize_rcu+301
+    rcu_sync_enter+89
+    percpu_down_write+43
+]: 6972
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+343
+    wait_for_completion+136
+    memunmap_pages+145
+    devm_memremap_pages_release+14
+    devm_release_action+80
+    devm_memunmap_pages+24
+]: 7300
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    io_schedule+70
+    folio_wait_bit_common+310
+    filemap_fault+244
+    __do_fault+61
+    do_read_fault+307
+    do_fault+240
+]: 243852
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+149
+    msleep+45
+    nvme_v1_unregister_nvfs_dma_ops+54
+    cleanup_module_list+101
+    nvfs_blk_unregister_dma_ops+14
+    nvfs_close+185
+]: 1048487
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_preempt_disabled+21
+    rwsem_down_read_slowpath+644
+    down_read+72
+    find_active_uprobe+79
+    uprobe_notify_resume+314
+    irqentry_exit_to_user_mode+303
+]: 2323057
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    do_nanosleep+93
+    hrtimer_nanosleep+162
+    common_nsleep_timens+78
+    __x64_sys_clock_nanosleep+244
+    x64_sys_call+7212
+    do_syscall_64+127
+]: 8010448
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    do_nanosleep+93
+    hrtimer_nanosleep+162
+    common_nsleep+67
+    __x64_sys_clock_nanosleep+244
+    x64_sys_call+7212
+    do_syscall_64+127
+]: 8806451
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_hrtimeout_range_clock+226
+    schedule_hrtimeout_range+19
+    do_poll.constprop.0+793
+    do_sys_poll+495
+    __x64_sys_poll+199
+    x64_sys_call+5383
+]: 9275065
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_hrtimeout_range_clock+306
+    schedule_hrtimeout_range+19
+    do_poll.constprop.0+793
+    do_sys_poll+495
+    __x64_sys_poll+78
+    x64_sys_call+5383
+]: 11663113
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    futex_wait_queue+100
+    __futex_wait+341
+    futex_wait+116
+    do_futex+261
+    __x64_sys_futex+298
+    x64_sys_call+273
+]: 14023979
+@others_outside_reg[
+    __schedule+812
+    schedule+51
+    schedule_timeout+149
+    io_schedule_timeout+81
+    blk_io_schedule+34
+    __iomap_dio_rw+1275
+    iomap_dio_rw+17
+    ext4_file_read_iter+354
+]: 24336145
+
+@reg_thread[
+    __schedule+812
+    __cond_resched+93
+    __alloc_pages+359
+    alloc_pages_mpol+145
+    alloc_pages+91
+    pte_alloc_one+29
+    __pte_alloc+42
+    __get_locked_pte+98
+]: 93
+@reg_thread[
+    __schedule+812
+    schedule+51
+    io_schedule+70
+    folio_wait_bit_common+310
+    filemap_update_page+588
+    filemap_get_pages+591
+    filemap_read+253
+    generic_file_read_iter+187
+]: 110
+@reg_thread[
+    __schedule+812
+    schedule+51
+    io_schedule+70
+    bit_wait_io+17
+    __wait_on_bit+69
+    out_of_line_wait_on_bit+140
+    __wait_on_buffer+48
+    __ext4_find_entry+1006
+]: 211
+@reg_thread[
+    __schedule+812
+    schedule+51
+    io_schedule+70
+    folio_wait_bit_common+310
+    filemap_fault+244
+    __do_fault+61
+    do_fault+352
+    handle_pte_fault+276
+]: 252
+@reg_thread[
+    __schedule+812
+    schedule+51
+    io_schedule+70
+    bit_wait_io+17
+    __wait_on_bit+69
+    out_of_line_wait_on_bit+140
+    __wait_on_buffer+48
+    __ext4_get_inode_loc+1123
+]: 331
+@reg_thread[
+    __schedule+812
+    schedule+51
+    io_schedule+70
+    folio_wait_bit_common+310
+    filemap_fault+244
+    __do_fault+61
+    do_read_fault+307
+    do_fault+240
+]: 1653
+@reg_thread[
+    __schedule+812
+    schedule+51
+    futex_wait_queue+100
+    __futex_wait+341
+    futex_wait+116
+    do_futex+261
+    __x64_sys_futex+298
+    x64_sys_call+273
+]: 1878
+@reg_thread[
+    __schedule+812
+    schedule+51
+    do_nanosleep+93
+    hrtimer_nanosleep+162
+    common_nsleep+67
+    __x64_sys_clock_nanosleep+244
+    x64_sys_call+7212
+    do_syscall_64+127
+]: 100058
+
+
+

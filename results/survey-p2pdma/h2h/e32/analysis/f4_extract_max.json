@@ -1,0 +1,366 @@
+{
+ "case": "f4",
+ "base": {
+  "run": {
+   "rc": 0,
+   "wall_s": 6.96
+  },
+  "app": "{\"cufile_version\": 1200, \"chunks\": 64, \"chunk_mib\": 14, \"flags\": \"0x7\", \"write\": {\"in_calls_s\": 0.553, \"enqueue_s\": 0.554, \"total_s\": 0.974, \"GiB_s\": 0.898}, \"read\": {\"in_calls_s\": 0.197, \"enqueue_s\": 0.197, \"total_s\": 0.35, \"GiB_s\": 2.5}}",
+  "dev_read_cmds": 904,
+  "dev_read_MiB": 896.3,
+  "dev_write_cmds": 896,
+  "dev_write_MiB": 896.0,
+  "iostat_mean_rareq_kB": 529.2,
+  "nvfs_read_delta": 0
+ },
+ "stats": {
+  "run": {
+   "rc": 0,
+   "wall_s": 7.84
+  },
+  "snapshots": 482,
+  "parsed_snapshots": 1,
+  "errors": [
+   [
+    "error opening gds stats, pid: 139916 error: No such file or directory",
+    478
+   ]
+  ],
+  "last_snapshot": [
+   "Read: ok = 0 err = 0",
+   "Write: ok = 0 err = 0",
+   "PosixBatchEnqueued: ok = 0 err = 0",
+   "PosixBatchProcessed: ok = 0 err = 0",
+   "Total Read Size (MiB): 0",
+   "Read BandWidth (GiB/s): 0",
+   "Avg Read Latency (us): 0",
+   "Total Write Size (MiB): 0",
+   "Write BandWidth (GiB/s): 0",
+   "Avg Write Latency (us): 0",
+   "Total Batch Read Size (MiB): 0",
+   "Total Batch Write Size (MiB): 0",
+   "Batch Read BandWidth (GiB/s): 0",
+   "Batch Write BandWidth ("
+  ]
+ },
+ "strace": {
+  "run": {
+   "rc": 0,
+   "wall_s": 8.33
+  },
+  "calls": [
+   [
+    "openat",
+    5813
+   ],
+   [
+    "read",
+    4631
+   ],
+   [
+    "ioctl",
+    2308
+   ],
+   [
+    "write",
+    763
+   ],
+   [
+    "io_submit",
+    128
+   ],
+   [
+    "pread64",
+    6
+   ]
+  ],
+  "sizes": {
+   "pread64": [
+    [
+     784,
+     4
+    ],
+    [
+     840,
+     2
+    ]
+   ]
+  },
+  "by_file": [
+   [
+    "pread64 libc.so.6 small",
+    4
+   ],
+   [
+    "pread64 libscipy_openblas64_-56d6093b.so small",
+    2
+   ]
+  ]
+ },
+ "nsys": {
+  "run": {
+   "rc": 139,
+   "wall_s": 15.31
+  },
+  "diag_problems": [
+   "GDS statistics collection failed. Perhaps nvidia-fs driver is not running at the moment. GDS reported error: nvidia-fs driver is not loaded. Set allow_compat_mode to true in cufile.json file to enable compatible mode, code: 5001",
+   "CUDA profiling might have not been started correctly.",
+   "OS runtime libraries profiling might have not been started correctly.",
+   "CUDA hardware tracing is not supported on this system. A legacy (software instrumented) trace was collected instead."
+  ],
+  "nvtx_top": [
+   [
+    "cuFileStreamSubmitIo",
+    129
+   ],
+   [
+    "nvfs_stream_work",
+    129
+   ],
+   [
+    "nvfs_stream_verify_work",
+    129
+   ],
+   [
+    "cufile_stream_work ...",
+    128
+   ],
+   [
+    "cuFileWriteAsync",
+    65
+   ],
+   [
+    "cuFileReadAsync",
+    65
+   ],
+   [
+    "NsysNvtxSemantics",
+    2
+   ],
+   [
+    "CUFileInitInternal",
+    2
+   ],
+   [
+    "cuFileHandleRegister",
+    2
+   ],
+   [
+    "cuFileBufRegisterInternal",
+    2
+   ]
+  ],
+  "cuda_api_top": [
+   [
+    "cuLaunchHostFunc",
+    448
+   ],
+   [
+    "cuGetProcAddress_v2",
+    390
+   ],
+   [
+    "cudaLaunchKernel_v7000",
+    192
+   ],
+   [
+    "cuStreamWaitValue32_v2",
+    128
+   ],
+   [
+    "cudaStreamCreateWithPriority_v5050",
+    128
+   ],
+   [
+    "cuMemHostRegister_v2",
+    5
+   ],
+   [
+    "cuModuleGetLoadingMode",
+    2
+   ],
+   [
+    "cuInit",
+    2
+   ]
+  ],
+  "syscalls_top": [
+   [
+    "openat",
+    6010
+   ],
+   [
+    "read",
+    4621
+   ],
+   [
+    "ioctl",
+    1212
+   ],
+   [
+    "write",
+    724
+   ]
+  ],
+  "osrt_io": [
+   [
+    "read",
+    3623
+   ],
+   [
+    "write",
+    1023
+   ]
+  ],
+  "counters": {
+   "Throughput Counter Group: Read": {
+    "samples": 7455,
+    "nonzero": 339,
+    "sum": 890100000000.0,
+    "max": 3969000000.0
+   },
+   "Throughput Counter Group: Write": {
+    "samples": 7455,
+    "nonzero": 878,
+    "sum": 890000000000.0,
+    "max": 1985000000.0
+   },
+   "GDS User Space Counter G: Read Bytes Throughput": {
+    "samples": 2271,
+    "nonzero": 37,
+    "sum": 881900000000.0,
+    "max": 317100000000.0
+   },
+   "GDS User Space Counter G: Total Read Bytes Throughput": {
+    "samples": 2271,
+    "nonzero": 37,
+    "sum": 881900000000.0,
+    "max": 317100000000.0
+   },
+   "GDS User Space Counter G: Write Bytes Throughput": {
+    "samples": 2271,
+    "nonzero": 38,
+    "sum": 881800000000.0,
+    "max": 247900000000.0
+   },
+   "GDS User Space Counter G: Total Write Bytes Throughput": {
+    "samples": 2271,
+    "nonzero": 38,
+    "sum": 881800000000.0,
+    "max": 247900000000.0
+   },
+   "GDS User Space Counter G: Read Latency": {
+    "samples": 2271,
+    "nonzero": 1316,
+    "sum": 1.063,
+    "max": 0.000808
+   },
+   "GDS User Space Counter G: Write Latency": {
+    "samples": 2271,
+    "nonzero": 2236,
+    "sum": 1.491,
+    "max": 0.000667
+   }
+  },
+  "counters_all_zero": [
+   "GDS User Space Counter G: Batch Completion Latency",
+   "GDS User Space Counter G: Batch Read Bytes Throughput",
+   "GDS User Space Counter G: Batch Submit Latency",
+   "GDS User Space Counter G: Batch Write Bytes Throughput"
+  ]
+ },
+ "rc": {
+  "run": {
+   "rc": 0,
+   "wall_s": 11.06
+  },
+  "platform_routes.native": true,
+  "platform_routes.p2pdma": true,
+  "platform_routes.detail": "NVMe: p2pdma, nvfs, compat",
+  "observation.kernel_counts.__pci_p2pdma_update_state": 1792,
+  "observation.kernel_counts.nvfs_get_p2p_dma_mapping": 0,
+  "observation.kernel_counts.filemap_read": 2523,
+  "observation.kernel_counts.iomap_dio_rw": 128,
+  "sections.Diagnosis": [
+   {
+    "check": "Direct GDS in this run",
+    "status": "PASS",
+    "finding": "Reads reached GPU memory directly through PCI P2PDMA. Some reads may still have taken the host path; this check counts the run as a whole.",
+    "mitigation": null,
+    "evidence": null
+   }
+  ]
+ },
+ "gdsight": {
+  "run": {
+   "rc": 0,
+   "wall_s": 30.14
+  },
+  "events": [
+   [
+    "openat",
+    21972
+   ],
+   [
+    "SH",
+    14686
+   ],
+   [
+    "read",
+    10094
+   ],
+   [
+    "close",
+    8967
+   ],
+   [
+    "nvme_setup_cmd",
+    1798
+   ],
+   [
+    "__pci_p2pdma_update_state",
+    1792
+   ],
+   [
+    "write",
+    816
+   ],
+   [
+    "pread64",
+    278
+   ],
+   [
+    "pread",
+    68
+   ],
+   [
+    "lseek",
+    66
+   ],
+   [
+    "cuFileWriteAsync",
+    64
+   ],
+   [
+    "cuFileReadAsync",
+    64
+   ],
+   [
+    "ftruncate",
+    13
+   ],
+   [
+    "open",
+    1
+   ],
+   [
+    "cuFileHandleRegister",
+    1
+   ],
+   [
+    "cuFileBufRegister",
+    1
+   ]
+  ]
+ }
+}

@@ -1,0 +1,12 @@
+            A                         B
+process     260093 python   |   266009 python
+span        37.509 s   34.473 s   (A/B 1.088x)
+I/O phase   0.000 s   0.000 s   (A/B -)
+U             0.0%     0.0%
+  idle: 0.000 s -> 0.000 s
+
+problems in A only (gone in B):
+problems in B only (new in B):
+problems in both:
+verdict A: INCONCLUSIVE: the inputs hold no GPU I/O work (cuFile calls, I/O library ranges, GPU copies)
+verdict B: INCONCLUSIVE: the inputs hold no GPU I/O work (cuFile calls, I/O library ranges, GPU copies)

@@ -1,0 +1,5 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+47.3,78430375,140,560217.0,565520.5,5390,1688943,239424.0,PushPop,:cuFileRead
+46.5,77069281,140,550494.9,556694.5,1252,1663676,239093.5,PushPop,:cufile_posix_read
+6.1,10186349,1,10186349.0,10186349.0,10186349,10186349,0.0,PushPop,:cuFileHandleRegister
+0.0,2525,1,2525.0,2525.0,2525,2525,0.0,PushPop,:cuFileHandleDeregister

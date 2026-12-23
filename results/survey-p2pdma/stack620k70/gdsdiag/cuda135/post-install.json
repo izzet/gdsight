@@ -1,0 +1,189 @@
+{
+  "tool": {
+    "name": "gds-diag",
+    "version": "1.0.0",
+    "git_commit": "21328f63daa6"
+  },
+  "mode": "post-install",
+  "version_context": [
+    {
+      "component": "Linux kernel",
+      "found": true,
+      "version": "7.0.0-1025-nvidia",
+      "source": "uname -r",
+      "detail": "platform.release() = 7.0.0-1025-nvidia"
+    },
+    {
+      "component": "CUDA Toolkit",
+      "found": true,
+      "version": "13.5",
+      "source": "nvcc: /usr/local/cuda/bin/nvcc",
+      "detail": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2026 NVIDIA Corporation\nBuilt on Mon_Oct_12_19:25:48_PDT_2026\nCuda compilation tools, release 13.5, V13.5.37\nBuild cuda_13.5.r13.5/compiler.39125733_0"
+    },
+    {
+      "component": "NVIDIA driver",
+      "found": true,
+      "version": "620.70.10",
+      "source": "nvidia-smi",
+      "detail": "Runtime driver version from nvidia-smi when available; modinfo fallback otherwise."
+    },
+    {
+      "component": "nvidia-fs",
+      "found": true,
+      "version": "2.31.5",
+      "source": "/sys/module/nvidia_fs/version",
+      "detail": "kernel module is loaded; version read from sysfs."
+    },
+    {
+      "component": "libcufile",
+      "found": true,
+      "version": "1.20.0",
+      "source": "/usr/local/cuda/lib64/libcufile.so",
+      "detail": "realpath=/usr/local/cuda-13.5/targets/x86_64-linux/lib/libcufile.so.1.20.0"
+    }
+  ],
+  "summary": {
+    "pass": 17,
+    "info": 0,
+    "warn": 1,
+    "fail": 0
+  },
+  "checks": {
+    "Prerequisites": [
+      {
+        "check": "CUDA Toolkit",
+        "status": "PASS",
+        "finding": "CUDA Toolkit 13.5 found at /usr/local/cuda/bin/nvcc.",
+        "mitigation": null,
+        "evidence": "nvcc path: /usr/local/cuda/bin/nvcc"
+      },
+      {
+        "check": "NVIDIA GPU (lspci)",
+        "status": "PASS",
+        "finding": "Found 1 NVIDIA GPU(s) via lspci.",
+        "mitigation": null,
+        "evidence": "97:00.0 3D controller: NVIDIA Corporation GA100 [A100 PCIe 40GB] (rev a1)"
+      },
+      {
+        "check": "NVIDIA driver installed",
+        "status": "PASS",
+        "finding": "NVIDIA driver is installed; version and Open Driver checks can run.",
+        "mitigation": null,
+        "evidence": "nvidia-smi driver_version \u2192 620.70\nmodinfo nvidia: version=620.70.10, license=Dual MIT/GPL"
+      },
+      {
+        "check": "NVIDIA driver version",
+        "status": "PASS",
+        "finding": "Driver 620.70 >= minimum 460 for GDS support.",
+        "mitigation": null,
+        "evidence": "nvidia-smi driver_version \u2192 620.70"
+      },
+      {
+        "check": "NVIDIA driver type",
+        "status": "PASS",
+        "finding": "NVIDIA Open Kernel Driver 620.70.10 installed \u2014 required for GDS (nvfs and P2PDMA).",
+        "mitigation": null,
+        "evidence": "modinfo nvidia: version=620.70.10, license=Dual MIT/GPL"
+      }
+    ],
+    "Installation": [
+      {
+        "check": "gdscheck binary",
+        "status": "PASS",
+        "finding": "gdscheck found at /usr/local/cuda/gds/tools/gdscheck.",
+        "mitigation": null,
+        "evidence": "/usr/local/cuda/gds/tools/gdscheck"
+      },
+      {
+        "check": "libcufile library",
+        "status": "PASS",
+        "finding": "libcufile detected (cuFileGetVersion API=1.20, file=1.20.0, gdscheck release=1.20.0.107)",
+        "mitigation": null,
+        "evidence": "path=/usr/local/cuda/lib64/libcufile.so\nrealpath=/usr/local/cuda-13.5/targets/x86_64-linux/lib/libcufile.so.1.20.0\ncuFileGetVersion=1200"
+      },
+      {
+        "check": "nvidia-fs module",
+        "status": "PASS",
+        "finding": "nvidia_fs module is loaded (version 2.31.5).",
+        "mitigation": null,
+        "evidence": "nvidia_fs loaded; version=2.31.5; source=/sys/module/nvidia_fs/version"
+      },
+      {
+        "check": "NVIDIA Open Driver",
+        "status": "PASS",
+        "finding": "NVIDIA Open Kernel Driver is installed \u2014 required for GDS Native (nvfs) and P2PDMA modes.",
+        "mitigation": null,
+        "evidence": "Nvidia Driver Info Status: Supported(Nvidia Open Driver Installed)"
+      }
+    ],
+    "GDS Driver Configuration": [
+      {
+        "check": "GDS active modes",
+        "status": "PASS",
+        "finding": "gdscheck reports the following filesystem modes are active.",
+        "mitigation": null,
+        "evidence": "NVMe: p2pdma, nvfs, compat\nNVMeOF: compat\nSCSI: compat\nScaleFlux CSD: compat\nNVMesh: compat\nDDN EXAScaler: compat\nIBM Spectrum Scale: compat\nNFS: compat\nBeeGFS: compat\nScaTeFS: compat\nVIRTIOFS: compat\nPanFS: compat\nWekaFS: compat\nUserspace RDMA: Unsupported\n--Mellanox PeerDirect: Disabled\n--rdma library: Not Loaded (libcufile_rdma.so)\n--rdma devices: Not configured\n--rdma_multipath: Disabled\n--rdma_health_monitor: Not initialized\n--rdma_dev_addr_list_status: Up: 0 Down: 0"
+      }
+    ],
+    "P2PDMA/C2C Direct Routes": [
+      {
+        "check": "P2PDMA kernel support",
+        "status": "PASS",
+        "finding": "pci_p2pdma_add_resource found in /proc/kallsyms \u2014 PCI P2PDMA support is present in this kernel.",
+        "mitigation": null,
+        "evidence": "ffffffffb2d82ec0 T __pfx_pci_p2pdma_add_resource"
+      },
+      {
+        "check": "CONFIG_PCI_P2PDMA",
+        "status": "PASS",
+        "finding": "CONFIG_PCI_P2PDMA=y \u2014 kernel P2PDMA subsystem compiled in.",
+        "mitigation": null,
+        "evidence": null
+      },
+      {
+        "check": "NVIDIA P2PDMA driver registries",
+        "status": "PASS",
+        "finding": "Loaded NVIDIA driver RegistryDwords include RMForceStaticBar1=1 and RmForceDisableIomapWC=1, which are required for PCI P2PDMA on x86.",
+        "mitigation": null,
+        "evidence": "RegistryDwords: \"RMForceStaticBar1=1;ForceP2P=0;RmForceDisableIomapWC=1;\""
+      },
+      {
+        "check": "cufile.json P2PDMA/C2C route preferences",
+        "status": "PASS",
+        "finding": "cufile.json has the direct P2P preference enabled for: local NVMe. This permits the route when the kernel, topology, filesystem, and GDS library support it; active routes are confirmed separately by gdscheck as p2pdma on x86 or c2c on supported GH/GB ARM platforms.",
+        "mitigation": null,
+        "evidence": "local NVMe: properties.use_pci_p2pdma=True, block.nvme.use_pci_p2pdma=True -> enabled\nNVMe-oF: properties.use_pci_p2pdma=True, block.nvmeof.use_pci_p2pdma=False -> disabled\nvirtiofs: properties.use_pci_p2pdma=True, fs.virtiofs.use_pci_p2pdma=False -> disabled\nRAID0: properties.use_pci_p2pdma=True, block.raid.use_pci_p2pdma=False -> disabled"
+      },
+      {
+        "check": "P2PDMA topology candidates",
+        "status": "PASS",
+        "finding": "At least one GPU/NVMe pair appears optimal for local NVMe P2PDMA.",
+        "mitigation": null,
+        "evidence": "GPU 0000:97:00.0 <-> NVMe 0000:88:00.0: 0000:97:00.0 and 0000:88:00.0 share ancestor 0000:80:01.1\nGPU 0000:97:00.0 <-> NVMe 0000:87:00.0: 0000:97:00.0 and 0000:87:00.0 share ancestor 0000:80:01.1"
+      },
+      {
+        "check": "PCIe ACS redirect",
+        "status": "WARN",
+        "finding": "ACS P2P Request Redirect (ReqRedir+) is set on PCIe bridge(s): 00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0, 84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0, 86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0, 86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0, 86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1. This forces all P2P DMA transactions to be rerouted through the root complex, preventing direct GPU\u2194NVMe transfers. This blocks the direct P2P route (upstream PCI P2PDMA on x86, C2C on supported GH/GB ARM platforms), but it does not by itself block nvidia-fs/nvfs, RDMA, or compat routes.",
+        "mitigation": "Option 1 (recommended): Add 'pci=noacs' to GRUB_CMDLINE_LINUX in /etc/default/grub.\n  Note: this disables ACS globally, reducing PCIe device isolation (security tradeoff).\nOption 2: Selectively disable ACS on the offending bridge(s) using setpci:\n  For each bridge in [00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0, 84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0, 86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0, 86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0, 86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1]:\n  sudo setpci -s <bdf> ECAP_ACS+6.w=0  # clears ACSCtl bits\n  (This resets on reboot; add to a systemd service for persistence.)\nOption 3: Check BIOS/firmware for a 'PCIe ACS Override' or 'Peer-to-Peer' setting.\nOption 4: Physically restructure so GPU and NVMe do not share an ACS-enabled bridge.",
+        "evidence": "  00:01.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  40:01.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  60:03.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  60:03.2: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  80:01.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  82:00.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  84:10.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:00.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:01.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:02.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:03.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:04.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:05.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:06.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:07.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:08.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:09.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0a.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0b.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0c.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0d.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0e.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:0f.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:10.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:11.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:12.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  86:13.0: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  a0:03.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-\n  e0:05.1: ACSCtl:\tSrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-"
+      },
+      {
+        "check": "Active P2PDMA/C2C routes",
+        "status": "PASS",
+        "finding": "gdscheck reports direct P2PDMA/C2C route token(s) as active for the following DRIVER CONFIGURATION route(s).",
+        "mitigation": null,
+        "evidence": "NVMe: p2pdma, nvfs, compat"
+      }
+    ],
+    "cufile.json": [
+      {
+        "check": "Compat mode availability",
+        "status": "PASS",
+        "finding": "compat mode is true \u2014 CPU bounce buffer fallback is available.",
+        "mitigation": null,
+        "evidence": null
+      }
+    ]
+  }
+}

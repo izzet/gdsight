@@ -1,0 +1,17 @@
+{
+ "registrations": [],
+ "reads": 910,
+ "read_span_ms": 4887.7,
+ "first_read_ms": 0.0,
+ "no_read_in_flight_ms": 12.0,
+ "gaps_over_1ms": [
+  [
+   3730.7,
+   12.0
+  ]
+ ],
+ "register_total_ms": 0.0,
+ "read_GiB_s_during_registration": null,
+ "read_GiB_s_otherwise": 2.902,
+ "registration_ms_inside_read_span": 0.0
+}

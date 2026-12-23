@@ -1,0 +1,12 @@
+{"step": "reg", "transport": "p2pdma", "gib": 1, "rep": 1, "reg_s": 0.188, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 4, "rep": 1, "reg_s": 0.725, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 1, "rep": 1, "reg_s": 0.016, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 4, "rep": 1, "reg_s": 0.026, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 1, "rep": 2, "reg_s": 0.194, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 4, "rep": 2, "reg_s": 0.724, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 1, "rep": 2, "reg_s": 0.015, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 4, "rep": 2, "reg_s": 0.026, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 1, "rep": 3, "reg_s": 0.191, "driver": "620.70.10"}
+{"step": "reg", "transport": "p2pdma", "gib": 4, "rep": 3, "reg_s": 0.714, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 1, "rep": 3, "reg_s": 0.016, "driver": "620.70.10"}
+{"step": "reg", "transport": "nvfs", "gib": 4, "rep": 3, "reg_s": 0.026, "driver": "620.70.10"}

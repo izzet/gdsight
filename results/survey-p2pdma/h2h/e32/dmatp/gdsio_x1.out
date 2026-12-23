@@ -1,0 +1,6 @@
+IoType: READ XferType: CPUONLY Threads: 1 DataSetSize: 262144/262144(KiB) IOSize: 1024(KiB) Throughput: 1.507214 GiB/sec, Avg_Latency: 643.894531 usecs ops: 256 total_time 0.165869 secs
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-9065.qdstrm'
+[1/1] [0%                          ] gdsio_x1.nsys-rep[1/1] [0%                          ] gdsio_x1.nsys-rep[1/1] [1%                          ] gdsio_x1.nsys-rep[1/1] [2%                          ] gdsio_x1.nsys-rep[1/1] [5%                          ] gdsio_x1.nsys-rep[1/1] [==18%                       ] gdsio_x1.nsys-rep[1/1] [==19%                       ] gdsio_x1.nsys-rep[1/1] [==20%                       ] gdsio_x1.nsys-rep[1/1] [===24%                      ] gdsio_x1.nsys-rep[1/1] [=======================96%  ] gdsio_x1.nsys-rep[1/1] [========================98% ] gdsio_x1.nsys-rep[1/1] [========================100%] gdsio_x1.nsys-rep[1/1] [========================100%] gdsio_x1.nsys-rep
+Generated:
+	/home/cc/repro/survey/out/e32/dmatp/gdsio_x1.nsys-rep

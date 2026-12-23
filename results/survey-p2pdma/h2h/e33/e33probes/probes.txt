@@ -1,0 +1,2 @@
+p:kprobes/gdsh_p2p __pci_p2pdma_update_state
+p:uprobes/gdsh_cufileread /usr/local/cuda-13.5/targets/x86_64-linux/lib/libcufile.so.1.20.0:0x00000000000cef70 buf=%si:x64 size=%dx:u64 off=%cx:s64

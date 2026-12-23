@@ -1,0 +1,8 @@
+==> nonvfs_ds.log <==
+ 29-11-2026 08:18:01:946 [pid=336423 tid=336423] NOTICE  cufio-drv:830 running in compatible mode
+
+==> nonvfs_none.log <==
+ 29-11-2026 08:17:51:208 [pid=336389 tid=336389] NOTICE  cufio-drv:830 running in compatible mode
+
+==> nonvfs_user.log <==
+ 29-11-2026 08:17:54:555 [pid=336405 tid=336405] NOTICE  cufio-drv:834 cuFile using (NVME P2PDMA) and compatible mode

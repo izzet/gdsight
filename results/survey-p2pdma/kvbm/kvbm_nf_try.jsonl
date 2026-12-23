@@ -1,0 +1,1 @@
+{"workload": "vllm_kv", "connector": "kvbm", "prompts": 16, "tokens": 8000, "engine_ready_s": 27.95, "round1_s": 9.511, "round2_s": 2.654, "arm": "host4_disk32_nofilter", "rep": 1}

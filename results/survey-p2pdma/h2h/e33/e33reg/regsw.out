@@ -1,0 +1,7 @@
+REG_START 26531.941354242
+REG_END 26532.832274086 dur_s 0.891
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-b1dd.qdstrm'
+[1/1] [0%                          ] regsw.nsys-rep[1/1] [0%                          ] regsw.nsys-rep[1/1] [1%                          ] regsw.nsys-rep[1/1] [2%                          ] regsw.nsys-rep[1/1] [5%                          ] regsw.nsys-rep[1/1] [7%                          ] regsw.nsys-rep[1/1] [==19%                       ] regsw.nsys-rep[1/1] [==20%                       ] regsw.nsys-rep[1/1] [===24%                      ] regsw.nsys-rep[1/1] [====25%                     ] regsw.nsys-rep[1/1] [====26%                     ] regsw.nsys-rep[1/1] [====27%                     ] regsw.nsys-rep[1/1] [====================84%     ] regsw.nsys-rep[1/1] [=======================96%  ] regsw.nsys-rep[1/1] [========================98% ] regsw.nsys-rep[1/1] [========================100%] regsw.nsys-rep[1/1] [========================100%] regsw.nsys-rep
+Generated:
+	/home/cc/repro/survey/out/e33reg/regsw.nsys-rep

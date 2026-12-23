@@ -1,0 +1,53 @@
+{
+ "trace": "thr0.pfw.gz",
+ "files": [
+  "/mnt/nvme1/gdstrace-smoke/ovh.dat"
+ ],
+ "nested_preads": 2200,
+ "nested_cross_thread": 0,
+ "p2p_without_op": 0,
+ "registered_ranges": [],
+ "buffers_traced": true,
+ "commands": {
+  "cmd_other_files": 1,
+  "cmd_spans_ops": 1,
+  "cmd_by_address+time": 2200
+ },
+ "classes": {
+  "cuFile direct, staged (unregistered buffer)": {
+   "ops": 2200,
+   "req_MiB": 205.86,
+   "share_of_bytes": 1.0,
+   "dev_MiB": 215.62,
+   "dev_over_req": 1.047,
+   "cmds": 2200,
+   "offset_4k_aligned": 200,
+   "size_4k_multiple": 200,
+   "threads": 1,
+   "top_sizes": [
+    [
+     3072,
+     2000
+    ],
+    [
+     1048576,
+     200
+    ]
+   ],
+   "dur_us_p50": 154,
+   "dur_us_p99": 632,
+   "cmd_sizes": [
+    [
+     8192,
+     2000
+    ],
+    [
+     1048576,
+     200
+    ]
+   ],
+   "nested_preads": 2200,
+   "nested_distinct_bufs": 1
+  }
+ }
+}

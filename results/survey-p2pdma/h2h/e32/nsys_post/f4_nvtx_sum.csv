@@ -1,0 +1,9 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+38.5,751013099,128,5867289.8,5500071.0,12163,15380848,6271203.3,PushPop,cuFile:cuFileStreamSubmitIo
+28.6,558633806,64,8728653.2,15104828.0,14347,15397930,7510751.7,PushPop,cuFile:cuFileWriteAsync
+18.1,352816096,1,352816096.0,352816096.0,352816096,352816096,0.0,PushPop,cuFile:CUFileInitInternal
+10.2,199425011,64,3116015.8,5449786.5,19858,5783089,2749474.0,PushPop,cuFile:cuFileReadAsync
+3.5,67870172,128,530235.7,518307.0,398692,952746,81027.8,PushPop,cuFile:nvfs_stream_work
+1.0,19168667,1,19168667.0,19168667.0,19168667,19168667,0.0,PushPop,cuFile:cuFileBufRegisterInternal
+0.1,1824189,1,1824189.0,1824189.0,1824189,1824189,0.0,PushPop,cuFile:cuFileHandleRegister
+0.0,156955,128,1226.2,1267.0,491,7405,727.3,PushPop,cuFile:nvfs_stream_verify_work

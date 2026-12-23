@@ -1,0 +1,64 @@
+Starting DataCrumbs server via: /home/cc/dc-prefix-wheeldmaiter/sbin/datacrumbs_server_run.sh 
+[INFO 2026-11-29 21:05:27] After loading env file for cc
+[INFO 2026-11-29 21:05:27] Running as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 and log file /tmp/datacrumbs_cc_20261129210527.log
+[INFO 2026-11-29 21:05:27] Starting Server: /home/cc/dc-prefix-wheeldmaiter/sbin/datacrumbs run izzet-gdstrace-node-wheeldmaiter --user cc --config_path /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 --run_id 20261129210527
+[INFO 2026-11-29 21:05:27] Service started with PID: 108952
+[INFO 2026-11-29 21:05:29] Waiting for 0 seconds ...
+[INFO 2026-11-29 21:05:29] Started server
+[INFO 2026-11-29 21:05:29] Running App: /home/cc/survey-venv/bin/python /home/cc/repro/survey/bin/reg_stall.py both --gib 4 --times 2
+[INFO 2026-11-29 21:05:29] Launching job command: /home/cc/survey-venv/bin/python /home/cc/repro/survey/bin/reg_stall.py both --gib 4 --times 2
+{"mode": "both", "samples": [[3640.88, 2.292], [3640.989, 2.86], [3641.1, 2.824], [3641.211, 2.823], [3641.32, 2.859], [3641.43, 2.841], [3641.539, 2.859], [3641.649, 2.839], [3641.759, 2.864], [3641.869, 2.838], [3642.196, 0.764], [3642.825, 0.099], [3643.247, 0.148], [3643.351, 2.982], [3643.456, 2.987], [3643.565, 2.856], [3643.675, 2.852], [3643.784, 2.861], [3644.05, 0.235], [3644.679, 0.099], [3645.098, 0.149], [3645.201, 3.018], [3645.307, 2.951], [3645.417, 2.845], [3645.526, 2.861], [3645.636, 2.852], [3645.746, 2.835], [3645.857, 2.829], [3645.966, 2.848], [3646.076, 2.85], [3646.185, 2.863], [3646.295, 2.834], [3646.404, 2.886], [3646.513, 2.863], [3646.623, 2.836]], "registrations": [[3641.929, 3642.824], [3643.787, 3644.674]]}
+[INFO 2026-11-29 21:05:38] Finished App
+Stopping DataCrumbs server via: /home/cc/dc-prefix-wheeldmaiter/sbin/datacrumbs_server_stop.sh 
+[INFO 2026-11-29 21:05:38] After loading env file for cc
+Running cmd:  as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 and log file /tmp/datacrumbs_cc_20261129210527.log
+[INFO 2026-11-29 21:05:38] Stopping Server: /home/cc/dc-prefix-wheeldmaiter/sbin/datacrumbs stop izzet-gdstrace-node-wheeldmaiter --user cc --config_path /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 --run_id 20261129210527
+/home/cc/dc-prefix-wheeldmaiter/bin/datacrumbs_utility: line 121: /tmp/datacrumbs_cc_20261129210527.log: Permission denied
+[INFO 2026-11-29 21:05:38] Found process(es) with DATACRUMBS_SERVER_RUN_ID 20261129210527: 108956. Killing them.
+[INFO 2026-11-29 21:05:27] Launching server command: /home/cc/dc-prefix-wheeldmaiter/sbin/datacrumbs run izzet-gdstrace-node-wheeldmaiter --user cc --config_path /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29 --run_id 20261129210527 --disable-mpi
+[INFO] [ConfigurationManager] Final configuration:
+[INFO] [ConfigurationManager] Capture probes loaded: 4
+[INFO] [ConfigurationManager] Category map loaded with 39 entries.
+[INFO]   Path: /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/configs
+[INFO]   Name: izzet-gdstrace-node-wheeldmaiter
+[INFO]   Trace log dir: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29
+[INFO]   Trace file path: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29/trace-cc-20261129210527-liqid07-grc-izzet-gdstrace-node-wheeldmaiter.pfw.gz
+[INFO]   Data dir: /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data
+[INFO]   Probe file path: /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data/probes-cc-izzet-gdstrace-node-wheeldmaiter.json
+[INFO]   Probe exclusion file path: /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data/probes-exclusion-cc-izzet-gdstrace-node-wheeldmaiter.json
+[INFO]   Probe invalid file path: /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data/probes-invalid-cc-izzet-gdstrace-node-wheeldmaiter.json
+[INFO]   Manual probe path: /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data/manual-probes-cc-izzet-gdstrace-node-wheeldmaiter.json
+[INFO]   Category map path: /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data/categories-cc-izzet-gdstrace-node-wheeldmaiter.json
+[INFO]   Profiling interval: 0.001000
+[INFO]   Runtime User: cc
+[INFO]   Install user: cc
+[INFO]   Hostname: liqid07-grc
+[INFO]   Capture probes: 4
+[INFO]   Mode: Tracing
+[INFO]   Inclusion path: Not set
+[INFO]     Probe: name=custom1, type=4, probe_type=4, regex=
+[INFO]     Probe: name=cufile, type=4, probe_type=4, regex=
+[INFO]     Probe: name=block, type=4, probe_type=4, regex=
+[INFO]     Probe: name=p2pdma, type=4, probe_type=4, regex=
+[WARN] Failed to read probes file: /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data/manual-probes-cc-izzet-gdstrace-node-wheeldmaiter.json
+[PRINT] DataCrumbs in Tracer mode
+[PRINT] Initialization of DataCrumbs elapsed time: 0.343261 seconds
+[INFO] Ready file created: /var/run/datacrumbs/datacrumbs-20261129210527.ready for user:cc on 1 nodes
+[PRINT] Server running on 1 nodes. Ready to run the code.
+[INFO] 
+Received SIGINT, setting loop variable
+[INFO] 
+Received EINTR, exiting poll loop
+[INFO] 
+
+[PRINT] Collecting string metadata from file_map...
+[PRINT] Finalizing DataCrumbs...
+[INFO] Received SIGINT (Ctrl-C), exiting gracefully
+[PRINT] Collected 85227 events and failed 0 events
+[PRINT] Finalization and cleanup of DataCrumbs: average=5.070885, min=5.070885, max=5.070885 over 1 ranks
+[PRINT] Failed events: sum=0, min=0, max=0
+[PRINT] Total events: sum=85227, min=85227, max=85227
+[INFO 2026-11-29 21:05:57] Stopped server
+[INFO 2026-11-29 21:05:58] trace_file: /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/29/trace-cc-20261129210527-liqid07-grc-izzet-gdstrace-node-wheeldmaiter.pfw.gz
+[INFO 2026-11-29 21:05:58] total_events_captured: 85227
+[INFO 2026-11-29 21:05:58] events_failed: 0

@@ -1,0 +1,15 @@
+ 29-11-2026 19:23:08:981 [pid=16014 tid=16014] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:23:13:852 [pid=16093 tid=16093] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:23:18:854 [pid=16172 tid=16172] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:23:40:220 [pid=16498 tid=16498] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:23:45:90 [pid=16578 tid=16578] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:23:50:93 [pid=16657 tid=16657] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:30:37:420 [pid=23900 tid=23900] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:31:40:671 [pid=25030 tid=25030] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:32:44:216 [pid=26157 tid=26157] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:33:47:359 [pid=27328 tid=27328] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:42:16:182 [pid=41488 tid=41488] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:42:18:486 [pid=41504 tid=41504] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:42:24:903 [pid=41556 tid=41556] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:42:32:12 [pid=41620 tid=41620] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode
+ 29-11-2026 19:42:38:971 [pid=41681 tid=41681] NOTICE  cufio-drv:1290 cuFile enabled with P2PDMA mode

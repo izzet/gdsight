@@ -1,0 +1,4 @@
+bin/h2h_runs.sh: line 66: 132860 Segmentation fault      (core dumped) "$GDSSTATS" -p $ap -l 3 >> "$o.gds_stats" 2>&1
+Terminated
+bin/h2h_runs.sh: line 88: out/e32/c3_rc.json: No such file or directory
+bin/h2h_runs.sh: line 66: 135323 Aborted                 (core dumped) "$GDSSTATS" -p $ap -l 3 >> "$o.gds_stats" 2>&1

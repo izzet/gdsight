@@ -1,0 +1,6 @@
+{"env": "", "p2pdma_bit": 1, "cuda_init_s": 0.542, "driver_open_s": 0.647, "first_handle_s": 0.0097, "err": [0, 0]}
+{"env": "/home/cc/repro/survey/cfg/nvfs.json", "p2pdma_bit": 0, "cuda_init_s": 0.511, "driver_open_s": 0.406, "first_handle_s": 0.0097, "err": [0, 0]}
+{"env": "", "p2pdma_bit": 1, "cuda_init_s": 0.503, "driver_open_s": 0.659, "first_handle_s": 0.0095, "err": [0, 0]}
+{"env": "/home/cc/repro/survey/cfg/nvfs.json", "p2pdma_bit": 0, "cuda_init_s": 0.504, "driver_open_s": 0.403, "first_handle_s": 0.0097, "err": [0, 0]}
+{"env": "", "p2pdma_bit": 1, "cuda_init_s": 0.507, "driver_open_s": 0.661, "first_handle_s": 0.0093, "err": [0, 0]}
+{"env": "/home/cc/repro/survey/cfg/nvfs.json", "p2pdma_bit": 0, "cuda_init_s": 0.540, "driver_open_s": 0.407, "first_handle_s": 0.0098, "err": [0, 0]}

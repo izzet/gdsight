@@ -1,0 +1,60 @@
+{"workload": "h5_gpu_read", "file": "chunk256k.h5", "driver": "gds", "shape": [8192, 8192, 0], "chunk": [256, 256, 0], "rdcc_bytes": 8388608, "read_s": 3.746, "GB_s": 0.072, "bad": -1, "check": true}
+  GDS Runtime Check
+  Path        : /mnt/nvme1/gdsight-survey/h5small (ext4, nvme1n1)
+  Routes      : NVMe: Supported
+  Workload    : /home/cc/repro/survey/bin/h5_gpu_read_h523 /mnt/nvme1/gdsight-survey/h5small/chunk256k.h5 default gds
+
+  ┌─ Observed Data Path  ℹ INFO
+  │
+  │  ℹ INFO  nvidia-fs reads
+  │  No reads were served by nvidia-fs during the run.
+  │
+  │  ℹ INFO  PCI P2PDMA mappings
+  │  No segment was mapped to GPU memory by the kernel P2PDMA path.
+  │
+  │  ℹ INFO  nvidia-fs P2P mappings
+  │  nvidia-fs mapped no GPU buffer for P2P DMA.
+  │
+  │  ℹ INFO  Host read path
+  │  Buffered reads through the page cache: 1084 calls; direct-I/O
+  │  calls: 0. Both are system-wide counts.
+  │
+  │  ℹ INFO  Device reads
+  │  256.1 MiB were read from nvme1n1 during the run (all processes
+  │  using the device).
+  └────────────────────────────────────────────────────────────
+
+  ┌─ Diagnosis  ⚠ WARN
+  │
+  │  ⚠ WARN  Host-staged reads despite an active direct route
+  │  gdscheck reports the nvidia-fs and PCI P2PDMA route active for
+  │  this filesystem, yet no read in this run reached GPU
+  │  memory directly while 256.1 MiB were read from the
+  │  device. The data went through host memory, so the cause
+  │  is in the application or an I/O library rather than the
+  │  platform.
+  │
+  │  → Mitigation:
+  │    Check whether the application or a library stages reads in host memory:
+  │    an I/O library cache (HDF5's raw-data chunk cache stages chunks that fit
+  │    in it), file descriptors opened without O_DIRECT, or reads below a
+  │    library's GDS size threshold. To attribute each read to the operation
+  │    that issued it, trace the run with a per-operation tracer such as
+  │    GDSight:
+  │    https://github.com/izzet/gdsight
+  └────────────────────────────────────────────────────────────
+
+  1 passed, 5 info, 1 warning
+
+  Mitigation Plan
+  1. WARN Host-staged reads despite an active direct route
+     Section: Diagnosis
+     Action:
+       Check whether the application or a library stages reads in host memory:
+       an I/O library cache (HDF5's raw-data chunk cache stages chunks that fit
+       in it), file descriptors opened without O_DIRECT, or reads below a
+       library's GDS size threshold. To attribute each read to the operation
+       that issued it, trace the run with a per-operation tracer such as
+       GDSight:
+       https://github.com/izzet/gdsight
+

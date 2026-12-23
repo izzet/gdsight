@@ -1,0 +1,8 @@
+r2_base libkvikio:task n=200 threads=1 per-thread=[200] busy/span=0.84 (avg concurrency)
+r2_base :cuFileRead n=200 threads=1 per-thread=[200] busy/span=0.83 (avg concurrency)
+r2_base posix_device_read n=2000 threads=8 per-thread=[250, 250, 250, 250, 250, 250, 250, 250] busy/span=3.73 (avg concurrency)
+r2_base Buffered pread n=2000 threads=8 per-thread=[250, 250, 250, 250, 250, 250, 250, 250] busy/span=2.16 (avg concurrency)
+r3_coal16k libkvikio:task n=575 threads=1 per-thread=[575] busy/span=0.98 (avg concurrency)
+r3_coal16k :cuFileRead n=575 threads=1 per-thread=[575] busy/span=0.96 (avg concurrency)
+r4_thr0 libkvikio:task n=2200 threads=1 per-thread=[2200] busy/span=0.97 (avg concurrency)
+r4_thr0 :cuFileRead n=2200 threads=1 per-thread=[2200] busy/span=0.95 (avg concurrency)

@@ -1,0 +1,1 @@
+{"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.9, "round1_s": 9.499, "round2_s": 13.582}

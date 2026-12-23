@@ -1,0 +1,29 @@
+19:42:43 view cuda128: cuda -> /usr/local/cuda-12.8, cufile.json -> /usr/local/cuda-12.8/gds/cufile.json
+19:43:06 cuda128 post-install exit=0
+19:43:11 cuda128 config-audit exit=0
+19:43:18 cuda128 mount-check exit=0
+19:43:21 cuda128 all exit=1
+19:43:25 cuda128 support-matrix exit=0
+19:43:33 cuda128 gdsio_gpu_direct plain r1 exit=0 ?
+19:43:40 cuda128 gdsio_gpu_direct ktrace r1 exit=0 ?
+19:43:43 cuda128 gdsio_cpu_only plain r1 exit=0 ?
+19:43:47 cuda128 gdsio_cpu_only ktrace r1 exit=0 ?
+19:43:52 cuda128 gdsio_gpu_direct plain r2 exit=0 ?
+19:43:59 cuda128 gdsio_gpu_direct ktrace r2 exit=0 ?
+19:44:02 cuda128 gdsio_cpu_only plain r2 exit=0 ?
+19:44:07 cuda128 gdsio_cpu_only ktrace r2 exit=0 ?
+19:44:18 view cuda135: cuda -> /usr/local/cuda-13.5, cufile.json -> /home/cc/driver-upgrade/cufile-1.20-p2pdma.json
+19:44:39 cuda135 post-install exit=0
+19:44:43 cuda135 config-audit exit=0
+19:44:50 cuda135 mount-check exit=1
+19:44:53 cuda135 all exit=1
+19:44:56 cuda135 support-matrix exit=0
+19:45:01 cuda135 gdsio_gpu_direct plain r1 exit=0 ?
+19:45:07 cuda135 gdsio_gpu_direct ktrace r1 exit=0 ?
+19:45:10 cuda135 gdsio_cpu_only plain r1 exit=0 ?
+19:45:14 cuda135 gdsio_cpu_only ktrace r1 exit=0 ?
+19:45:18 cuda135 gdsio_gpu_direct plain r2 exit=0 ?
+19:45:25 cuda135 gdsio_gpu_direct ktrace r2 exit=0 ?
+19:45:27 cuda135 gdsio_cpu_only plain r2 exit=0 ?
+19:45:32 cuda135 gdsio_cpu_only ktrace r2 exit=0 ?
+DONE

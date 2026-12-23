@@ -1,0 +1,13 @@
+Counter({('POSIX (no cuFile)', '3072'): 2000, ('cuFile direct, staged (unregistered buffer)', '1048576'): 200, ('POSIX (no cuFile)', '64'): 12, ('POSIX (no cuFile)', '1792'): 6, ('POSIX (no cuFile)', '14208'): 6, ('POSIX (no cuFile)', '1184'): 6, ('POSIX (no cuFile)', '48'): 6, ('POSIX (no cuFile)', '12975'): 6, ('POSIX (no cuFile)', '2112'): 4, ('POSIX (no cuFile)', '21792'): 4, ('POSIX (no cuFile)', '1816'): 4, ('POSIX (no cuFile)', '43131'): 4, ('POSIX (no cuFile)', '4096'): 2, ('POSIX (no cuFile)', '75744'): 2, ('POSIX (no cuFile)', '6312'): 2, ('POSIX (no cuFile)', '1452'): 2, ('POSIX (no cuFile)', '34928'): 2})
+cuFileHandleRegister ts-rel_us -704636 dur_us 680675
+ops span (first op start -> last op end) ms: 195.1
+POSIX  tid=170586 n=250 start+10.7ms end+189.7ms busy=70.3ms sizes=['3072'] devB=2048000
+POSIX  tid=170587 n=250 start+54.7ms end+187.6ms busy=68.7ms sizes=['3072'] devB=2048000
+POSIX  tid=170588 n=250 start+21.0ms end+192.1ms busy=72.2ms sizes=['3072'] devB=2048000
+POSIX  tid=170589 n=250 start+0.0ms end+195.1ms busy=71.8ms sizes=['3072'] devB=2048000
+POSIX  tid=170590 n=250 start+41.9ms end+192.3ms busy=74.2ms sizes=['3072'] devB=2048000
+POSIX  tid=170591 n=250 start+21.0ms end+193.0ms busy=73.8ms sizes=['3072'] devB=2048000
+POSIX  tid=170592 n=250 start+31.3ms end+186.7ms busy=69.6ms sizes=['3072'] devB=2048000
+POSIX  tid=170593 n=250 start+52.5ms end+189.7ms busy=75.8ms sizes=['3072'] devB=2048000
+cuFile tid=170578 n=200 start+0.0ms end+194.8ms busy=177.9ms sizes=['1048576'] devB=209715200
+cuFile n 200 first dur us 54451 median rest us 617

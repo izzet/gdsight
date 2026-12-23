@@ -1,0 +1,4 @@
+Duration (ns),Start (ns),Src Kind,Dst Kind,Bytes (MB),PID,Device ID,Context ID,Green Context ID,Stream ID,API Name
+3808,5519589780,Device,Pageable,0.000,144662,0,2,,14,cudaMemcpy_v3020
+3744,5519614196,Device,Pageable,0.000,144662,0,2,,14,cudaMemcpy_v3020
+3488,5519635892,Device,Pageable,0.000,144662,0,2,,14,cudaMemcpy_v3020

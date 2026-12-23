@@ -1,0 +1,1 @@
+{"workload": "h5_gpu_read", "file": "chunk256k.h5", "driver": "gds", "shape": [8192, 8192, 0], "chunk": [256, 256, 0], "rdcc_bytes": 8388608, "read_s": 3.699, "GB_s": 0.073, "bad": -1, "check": true}

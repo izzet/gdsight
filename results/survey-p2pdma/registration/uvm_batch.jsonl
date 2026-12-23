@@ -1,0 +1,6 @@
+{"module": "batch", "gib": 1, "rep": 1, "register_s": 0.101}
+{"module": "batch", "gib": 4, "rep": 1, "register_s": 0.36}
+{"module": "batch", "gib": 1, "rep": 2, "register_s": 0.098}
+{"module": "batch", "gib": 4, "rep": 2, "register_s": 0.359}
+{"module": "batch", "gib": 1, "rep": 3, "register_s": 0.098}
+{"module": "batch", "gib": 4, "rep": 3, "register_s": 0.359}

@@ -1,0 +1,63 @@
+{
+ "trace": "out/cudf_OFF.pfw.gz",
+ "files": [
+  "/mnt/nvme1/gdsight-survey/table.parquet"
+ ],
+ "nested_preads": 4761,
+ "nested_cross_thread": 0,
+ "p2p_without_op": 0,
+ "registered_ranges": [],
+ "buffers_traced": true,
+ "commands": {
+  "cmd_other_files": 2,
+  "cmd_spans_ops": 1909,
+  "cmd_ambiguous": 1,
+  "cmd_by_address_first_byte": 1,
+  "cmd_by_address+time": 4761
+ },
+ "classes": {
+  "cuFile direct, staged (unregistered buffer)": {
+   "ops": 953,
+   "req_MiB": 3808.17,
+   "share_of_bytes": 1.0,
+   "dev_MiB": 3811.93,
+   "dev_over_req": 1.001,
+   "cmds": 4762,
+   "offset_4k_aligned": 0,
+   "size_4k_multiple": 952,
+   "threads": 4,
+   "top_sizes": [
+    [
+     4194304,
+     952
+    ],
+    [
+     174478,
+     1
+    ]
+   ],
+   "dur_us_p50": 5367,
+   "dur_us_p99": 5689,
+   "cmd_sizes": [
+    [
+     1048576,
+     3808
+    ],
+    [
+     4096,
+     952
+    ],
+    [
+     40960,
+     1
+    ],
+    [
+     176128,
+     1
+    ]
+   ],
+   "nested_preads": 4761,
+   "nested_distinct_bufs": 4
+  }
+ }
+}

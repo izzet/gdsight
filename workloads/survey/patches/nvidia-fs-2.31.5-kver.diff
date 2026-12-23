@@ -1,0 +1,11 @@
+--- /usr/src/nvidia-fs-2.31.5/Makefile	2026-10-20 20:55:32.000000000 +0000
++++ Makefile	2026-11-29 20:08:19.280802804 +0000
+@@ -108,7 +108,7 @@
+ nv_symbols:
+ 	@ echo "Picking NVIDIA driver sources from NVIDIA_SRC_DIR=$(NVIDIA_SRC_DIR). If that does not meet your expectation, you might have a stale driver still around and that might cause problems."
+ 	@ chmod +x ./create_nv.symvers.sh
+-	@ ./create_nv.symvers.sh
++	@ ./create_nv.symvers.sh $(KVER)
+ 	@ cat nv.symvers >> Module.symvers
+ 
+ module: nv_symbols nv_configure

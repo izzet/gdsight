@@ -1,0 +1,200 @@
+diff -ru hdf5-2.3.0/src/H5Dcompact.c hdf5-2.3.0-m2d/src/H5Dcompact.c
+--- hdf5-2.3.0/src/H5Dcompact.c	2026-11-25 03:17:32.000000000 +0000
++++ hdf5-2.3.0-m2d/src/H5Dcompact.c	2026-11-29 07:49:51.255321931 +0000
+@@ -50,6 +50,11 @@
+     H5F_shared_t *f_sh;   /* Shared file for dataset */
+     void         *dstbuf; /* Pointer to buffer to be read into/written into */
+     const void   *srcbuf; /* Pointer to buffer to be read from/written from */
++    /* Pending strided run (prototype): rows of len bytes at dst_off + i * dpitch <- src_off + i * spitch */
++    bool    strided; /* Driver accepts H5FD_CTL_MEM_COPY_2D */
++    size_t  nrows;   /* Rows in the pending run (0 = none) */
++    size_t  len;
++    hsize_t dst_off, src_off, dpitch, spitch;
+ } H5D_compact_iovv_memmanage_ud_t;
+ 
+ /********************/
+@@ -62,6 +67,7 @@
+ static bool    H5D__compact_is_space_alloc(const H5O_storage_t *storage);
+ static herr_t  H5D__compact_io_init(H5D_io_info_t *io_info, H5D_dset_io_info_t *dinfo);
+ static herr_t  H5D__compact_iovv_memmanage_cb(hsize_t dst_off, hsize_t src_off, size_t len, void *_udata);
++static herr_t  H5D__compact_iovv_memmanage_flush(H5D_compact_iovv_memmanage_ud_t *udata);
+ static ssize_t H5D__compact_readvv(const H5D_io_info_t *io_info, const H5D_dset_io_info_t *dset_info,
+                                    size_t dset_max_nseq, size_t *dset_curr_seq, size_t dset_size_arr[],
+                                    hsize_t dset_offset_arr[], size_t mem_max_nseq, size_t *mem_curr_seq,
+@@ -330,6 +336,51 @@
+  *-------------------------------------------------------------------------
+  */
+ static herr_t
++H5D__compact_iovv_memmanage_flush(H5D_compact_iovv_memmanage_ud_t *udata)
++{
++    H5FD_ctl_memcpy_args_t   op_args;
++    H5FD_ctl_memcpy2d_args_t op2_args;
++    uint64_t                 op_flags;
++    H5FD_t                  *file_handle = NULL;
++    herr_t                   ret_value   = SUCCEED;
++
++    FUNC_ENTER_PACKAGE
++
++    if (udata->nrows == 0)
++        HGOTO_DONE(SUCCEED);
++
++    if (H5F_shared_get_file_driver(udata->f_sh, &file_handle) < 0)
++        HGOTO_ERROR(H5E_IO, H5E_CANTGET, FAIL, "can't get file handle");
++    op_flags = H5FD_CTL_ROUTE_TO_TERMINAL_VFD_FLAG | H5FD_CTL_FAIL_IF_UNKNOWN_FLAG;
++
++    if (udata->nrows == 1) {
++        op_args.dstbuf  = udata->dstbuf;
++        op_args.dst_off = udata->dst_off;
++        op_args.srcbuf  = udata->srcbuf;
++        op_args.src_off = udata->src_off;
++        op_args.len     = udata->len;
++        if (H5FD_ctl(file_handle, H5FD_CTL_MEM_COPY, op_flags, &op_args, NULL) < 0)
++            HGOTO_ERROR(H5E_IO, H5E_FCNTL, FAIL, "VFD memcpy request failed");
++    }
++    else {
++        op2_args.dstbuf  = udata->dstbuf;
++        op2_args.dst_off = udata->dst_off;
++        op2_args.dpitch  = udata->dpitch;
++        op2_args.srcbuf  = udata->srcbuf;
++        op2_args.src_off = udata->src_off;
++        op2_args.spitch  = udata->spitch;
++        op2_args.width   = udata->len;
++        op2_args.height  = udata->nrows;
++        if (H5FD_ctl(file_handle, H5FD_CTL_MEM_COPY_2D, op_flags, &op2_args, NULL) < 0)
++            HGOTO_ERROR(H5E_IO, H5E_FCNTL, FAIL, "VFD 2-D memcpy request failed");
++    }
++    udata->nrows = 0;
++
++done:
++    FUNC_LEAVE_NOAPI(ret_value)
++} /* end H5D__compact_iovv_memmanage_flush() */
++
++static herr_t
+ H5D__compact_iovv_memmanage_cb(hsize_t dst_off, hsize_t src_off, size_t len, void *_udata)
+ {
+     H5D_compact_iovv_memmanage_ud_t *udata = (H5D_compact_iovv_memmanage_ud_t *)_udata;
+@@ -340,6 +391,33 @@
+ 
+     FUNC_ENTER_PACKAGE
+ 
++    if (udata->strided) {
++        /* Extend the pending run if this sequence continues it with the same length and strides */
++        if (udata->nrows > 0 && len == udata->len) {
++            hsize_t last_dst = udata->dst_off + (udata->nrows - 1) * udata->dpitch;
++            hsize_t last_src = udata->src_off + (udata->nrows - 1) * udata->spitch;
++            if (udata->nrows == 1 && dst_off >= last_dst + len && src_off >= last_src + len) {
++                udata->dpitch = dst_off - last_dst;
++                udata->spitch = src_off - last_src;
++                udata->nrows  = 2;
++                HGOTO_DONE(SUCCEED);
++            }
++            if (udata->nrows > 1 && dst_off == last_dst + udata->dpitch && src_off == last_src + udata->spitch) {
++                udata->nrows++;
++                HGOTO_DONE(SUCCEED);
++            }
++        }
++        if (H5D__compact_iovv_memmanage_flush(udata) < 0)
++            HGOTO_ERROR(H5E_IO, H5E_FCNTL, FAIL, "VFD memcpy request failed");
++        udata->nrows   = 1;
++        udata->len     = len;
++        udata->dst_off = dst_off;
++        udata->src_off = src_off;
++        udata->dpitch  = 0;
++        udata->spitch  = 0;
++        HGOTO_DONE(SUCCEED);
++    }
++
+     /* Retrieve pointer to file driver structure for ctl call */
+     if (H5F_shared_get_file_driver(udata->f_sh, &file_handle) < 0)
+         HGOTO_ERROR(H5E_IO, H5E_CANTGET, FAIL, "can't get file handle");
+@@ -394,15 +472,19 @@
+         H5D_compact_iovv_memmanage_ud_t udata;
+ 
+         /* Set up udata for memory copy operation */
+-        udata.f_sh   = io_info->f_sh;
+-        udata.dstbuf = dset_info->buf.vp;
+-        udata.srcbuf = dset_info->store->compact.buf;
++        udata.f_sh    = io_info->f_sh;
++        udata.dstbuf  = dset_info->buf.vp;
++        udata.srcbuf  = dset_info->store->compact.buf;
++        udata.strided = H5F_SHARED_HAS_FEATURE(io_info->f_sh, H5FD_FEAT_MEMMANAGE_2D);
++        udata.nrows   = 0;
+ 
+         /* Request that file driver does the memory copy */
+         if ((ret_value = H5VM_opvv(mem_max_nseq, mem_curr_seq, mem_size_arr, mem_offset_arr, dset_max_nseq,
+                                    dset_curr_seq, dset_size_arr, dset_offset_arr,
+                                    H5D__compact_iovv_memmanage_cb, &udata)) < 0)
+             HGOTO_ERROR(H5E_IO, H5E_WRITEERROR, FAIL, "vectorized memcpy failed");
++        if (H5D__compact_iovv_memmanage_flush(&udata) < 0)
++            HGOTO_ERROR(H5E_IO, H5E_WRITEERROR, FAIL, "vectorized memcpy failed");
+     }
+     else {
+         /* Use the vectorized memory copy routine to do actual work */
+@@ -452,15 +534,19 @@
+         H5D_compact_iovv_memmanage_ud_t udata;
+ 
+         /* Set up udata for memory copy operation */
+-        udata.f_sh   = io_info->f_sh;
+-        udata.dstbuf = dset_info->store->compact.buf;
+-        udata.srcbuf = dset_info->buf.cvp;
++        udata.f_sh    = io_info->f_sh;
++        udata.dstbuf  = dset_info->store->compact.buf;
++        udata.srcbuf  = dset_info->buf.cvp;
++        udata.strided = H5F_SHARED_HAS_FEATURE(io_info->f_sh, H5FD_FEAT_MEMMANAGE_2D);
++        udata.nrows   = 0;
+ 
+         /* Request that file driver does the memory copy */
+         if ((ret_value = H5VM_opvv(dset_max_nseq, dset_curr_seq, dset_size_arr, dset_offset_arr, mem_max_nseq,
+                                    mem_curr_seq, mem_size_arr, mem_offset_arr, H5D__compact_iovv_memmanage_cb,
+                                    &udata)) < 0)
+             HGOTO_ERROR(H5E_IO, H5E_WRITEERROR, FAIL, "vectorized memcpy failed");
++        if (H5D__compact_iovv_memmanage_flush(&udata) < 0)
++            HGOTO_ERROR(H5E_IO, H5E_WRITEERROR, FAIL, "vectorized memcpy failed");
+     }
+     else {
+         /* Use the vectorized memory copy routine to do actual work */
+diff -ru hdf5-2.3.0/src/H5FDpublic.h hdf5-2.3.0-m2d/src/H5FDpublic.h
+--- hdf5-2.3.0/src/H5FDpublic.h	2026-11-25 03:17:32.000000000 +0000
++++ hdf5-2.3.0-m2d/src/H5FDpublic.h	2026-11-29 07:49:51.255321931 +0000
+@@ -184,6 +184,12 @@
+  */
+ #define H5FD_FEAT_READWRITE_NO_H5_CALLS 0x00020000
+ 
++/**
++ * (Experimental, local prototype) Defining H5FD_FEAT_MEMMANAGE_2D for a VFL driver that also defines
++ * H5FD_FEAT_MEMMANAGE means the driver accepts H5FD_CTL_MEM_COPY_2D requests (H5FD_ctl_memcpy2d_args_t).
++ */
++#define H5FD_FEAT_MEMMANAGE_2D 0x00040000
++
+ /* ctl function definitions: */
+ 
+ /** Opcodes below this value are reserved for library use */
+@@ -206,6 +212,8 @@
+ #define H5FD_CTL_MEM_FREE                    6
+ #define H5FD_CTL_MEM_COPY                    7
+ #define H5FD_CTL_GET_MPI_FILE_SYNC_OPCODE    8
++/* (Experimental, local prototype) strided memory copy; see H5FD_FEAT_MEMMANAGE_2D */
++#define H5FD_CTL_MEM_COPY_2D (H5FD_CTL_OPC_EXPER_MIN + 7)
+ 
+ /* ctl function flags: */
+ 
+@@ -407,6 +415,19 @@
+ } H5FD_ctl_memcpy_args_t;
+ //! <!-- [H5FD_ctl_memcpy_args_t_snip] -->
+ 
++/** (Experimental) Arguments for H5FD_CTL_MEM_COPY_2D: copy HEIGHT rows of WIDTH bytes; row i goes from
++ *  srcbuf + src_off + i * spitch to dstbuf + dst_off + i * dpitch (same layout as cudaMemcpy2D). */
++typedef struct H5FD_ctl_memcpy2d_args_t {
++    void       *dstbuf;
++    hsize_t     dst_off;
++    hsize_t     dpitch;
++    const void *srcbuf;
++    hsize_t     src_off;
++    hsize_t     spitch;
++    size_t      width;
++    size_t      height;
++} H5FD_ctl_memcpy2d_args_t;
++
+ /********************/
+ /* Public Variables */
+ /********************/

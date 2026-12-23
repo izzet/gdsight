@@ -1,0 +1,7 @@
+REG_START 26583.904917919
+REG_END 26584.790769436 dur_s 0.886
+Collecting data...
+Generating '/tmp/nsys-root/nsys-report-13d1.qdstrm'
+[1/1] [0%                          ] regnt.nsys-rep[1/1] [0%                          ] regnt.nsys-rep[1/1] [1%                          ] regnt.nsys-rep[1/1] [2%                          ] regnt.nsys-rep[1/1] [5%                          ] regnt.nsys-rep[1/1] [8%                          ] regnt.nsys-rep[1/1] [==19%                       ] regnt.nsys-rep[1/1] [==20%                       ] regnt.nsys-rep[1/1] [====25%                     ] regnt.nsys-rep[1/1] [====26%                     ] regnt.nsys-rep[1/1] [=====================87%    ] regnt.nsys-rep[1/1] [=======================96%  ] regnt.nsys-rep[1/1] [========================98% ] regnt.nsys-rep[1/1] [========================100%] regnt.nsys-rep[1/1] [========================100%] regnt.nsys-rep
+Generated:
+	/home/cc/repro/survey/out/e33reg/regnt.nsys-rep

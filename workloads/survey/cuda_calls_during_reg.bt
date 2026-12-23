@@ -1,0 +1,58 @@
+// cuda_calls_during_reg.bt — libcuda copy, synchronisation, context and pointer-query calls of the traced
+// process, split by whether a cuFileBufRegister is in progress and by main thread vs other threads.
+// Time is summed per function, in microseconds. Explicit names: wildcards hit aliased symbols that
+// fail to attach.
+// Usage: sudo -E bpftrace cuda_calls_during_reg.bt -c "<command>"
+// The libcufile path is the link to the wheel copy (see cufile_wheel.bpf.c).
+uprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == cpid/ { @reg = 1; @regn = count(); }
+uretprobe:/var/lib/gdsight/libcufile-wheel.so:cuFileBufRegister /pid == cpid/ { @reg = 0; }
+
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxGetCurrent,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxPopCurrent_v2,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxPushCurrent_v2,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxSetCurrent,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxSynchronize,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuEventQuery,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuEventRecord,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuEventSynchronize,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuMemcpy,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuMemcpyAsync,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuMemcpyDtoD_v2,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuMemcpyDtoDAsync_v2,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuPointerGetAttribute,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuPointerGetAttributes,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuStreamQuery,
+uprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuStreamSynchronize
+/pid == cpid/
+{
+  @t[tid] = nsecs;
+}
+
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxGetCurrent,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxPopCurrent_v2,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxPushCurrent_v2,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxSetCurrent,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuCtxSynchronize,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuEventQuery,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuEventRecord,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuEventSynchronize,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuMemcpy,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuMemcpyAsync,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuMemcpyDtoD_v2,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuMemcpyDtoDAsync_v2,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuPointerGetAttribute,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuPointerGetAttributes,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuStreamQuery,
+uretprobe:/usr/lib/x86_64-linux-gnu/libcuda.so.1:cuStreamSynchronize
+/pid == cpid && @t[tid]/
+{
+  $d = (nsecs - @t[tid]) / 1000;
+  if (@reg) {
+    if (tid == pid) { @us_during_main[func] = sum($d); } else { @us_during_other[func] = sum($d); @n_during_other[func] = count(); }
+  } else {
+    if (tid == pid) { @us_outside_main[func] = sum($d); } else { @us_outside_other[func] = sum($d); @n_outside_other[func] = count(); }
+  }
+  delete(@t[tid]);
+}
+
+END { clear(@t); clear(@reg); }

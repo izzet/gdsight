@@ -1,0 +1,106 @@
+{
+ "cuFileReadAsync": {
+  "ops": 170,
+  "op_MiB": 1372.0,
+  "op_size_top": [
+   [
+    14680064,
+    26
+   ],
+   [
+    2097152,
+    26
+   ],
+   [
+    12582912,
+    26
+   ],
+   [
+    4194304,
+    25
+   ]
+  ],
+  "op_offset_4k_aligned": 170,
+  "children": 0,
+  "children_unattributed": 560,
+  "child_MiB": 0.0,
+  "child_size_top": [],
+  "child_threads": 0,
+  "child_dur_us_p50": null,
+  "child_dur_us_p99": null,
+  "child_span_ms": 0.0,
+  "child_GiB_s_over_span": null,
+  "in_flight_share": {},
+  "enqueue_us_p50": 5756
+ },
+ "cuFileWriteAsync": {
+  "ops": 496,
+  "op_MiB": 6944.0,
+  "op_size_top": [
+   [
+    14680064,
+    496
+   ]
+  ],
+  "op_offset_4k_aligned": 496,
+  "children": 0,
+  "children_unattributed": 0,
+  "child_MiB": 0.0,
+  "child_size_top": [],
+  "child_threads": 0,
+  "child_dur_us_p50": null,
+  "child_dur_us_p99": null,
+  "child_span_ms": 0.0,
+  "child_GiB_s_over_span": null,
+  "in_flight_share": {},
+  "enqueue_us_p50": 16950
+ },
+ "nvme": {
+  "read": {
+   "cmds": 59773,
+   "MiB": 15905.2,
+   "size_top": [
+    [
+     262144,
+     57968
+    ],
+    [
+     1048576,
+     1372
+    ],
+    [
+     131072,
+     269
+    ],
+    [
+     4096,
+     152
+    ]
+   ]
+  },
+  "write": {
+   "cmds": 7098,
+   "MiB": 6994.4,
+   "size_top": [
+    [
+     1048576,
+     6956
+    ],
+    [
+     524288,
+     54
+    ],
+    [
+     4096,
+     38
+    ],
+    [
+     61440,
+     16
+    ]
+   ]
+  }
+ },
+ "p2p_maps": 8316,
+ "span_ms": 23341.6
+}

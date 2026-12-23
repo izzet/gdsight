@@ -1,0 +1,9 @@
+{"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 19.09, "round1_s": 8.044, "round2_s": 7.935, "arm": "none", "rep": 1}
+{"workload": "vllm_kv", "connector": "kvbm", "prompts": 16, "tokens": 8000, "engine_ready_s": 31.8, "round1_s": 9.498, "round2_s": 0.714, "arm": "host16", "rep": 1}
+{"workload": "vllm_kv", "connector": "kvbm", "prompts": 16, "tokens": 8000, "engine_ready_s": 27.97, "round1_s": 9.529, "round2_s": 9.393, "arm": "host4_disk32", "rep": 1}
+{"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.99, "round1_s": 8.044, "round2_s": 7.973, "arm": "none", "rep": 2}
+{"workload": "vllm_kv", "connector": "kvbm", "prompts": 16, "tokens": 8000, "engine_ready_s": 32.02, "round1_s": 9.526, "round2_s": 0.725, "arm": "host16", "rep": 2}
+{"workload": "vllm_kv", "connector": "kvbm", "prompts": 16, "tokens": 8000, "engine_ready_s": 27.91, "round1_s": 9.54, "round2_s": 9.374, "arm": "host4_disk32", "rep": 2}
+{"workload": "vllm_kv", "connector": "none", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.99, "round1_s": 8.087, "round2_s": 7.974, "arm": "none", "rep": 3}
+{"workload": "vllm_kv", "connector": "kvbm", "prompts": 16, "tokens": 8000, "engine_ready_s": 31.91, "round1_s": 9.53, "round2_s": 0.71, "arm": "host16", "rep": 3}
+{"workload": "vllm_kv", "connector": "kvbm", "prompts": 16, "tokens": 8000, "engine_ready_s": 27.99, "round1_s": 9.541, "round2_s": 9.422, "arm": "host4_disk32", "rep": 3}

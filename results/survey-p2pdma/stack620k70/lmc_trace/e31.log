@@ -1,0 +1,4 @@
+22:17:06 cf113_0x7 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.9, "round1_s": 9.499, "round2_s": 13.582}
+22:18:33 cf120_0x7 {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.95, "round1_s": 8.549, "round2_s": 5.245}
+22:19:59 cf120_0xF {"workload": "vllm_kv", "connector": "lmcache", "prompts": 16, "tokens": 8000, "engine_ready_s": 18.77, "round1_s": 8.724, "round2_s": 4.735}
+DONE

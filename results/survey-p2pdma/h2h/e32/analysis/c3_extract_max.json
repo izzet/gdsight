@@ -1,0 +1,370 @@
+{
+ "case": "c3",
+ "base": {
+  "run": {
+   "rc": 0,
+   "wall_s": 3.32
+  },
+  "app": "RAG_MIXED na=200 sa=1048576 nb=2000 sb=3072 threads=8 ops=2200 in 0.520s",
+  "dev_read_cmds": 2205,
+  "dev_read_MiB": 215.6,
+  "dev_write_cmds": 0,
+  "dev_write_MiB": 0.0,
+  "iostat_mean_rareq_kB": 100.2,
+  "nvfs_read_delta": 0
+ },
+ "stats": {
+  "run": {
+   "rc": 0,
+   "wall_s": 3.89
+  },
+  "snapshots": 215,
+  "parsed_snapshots": 2,
+  "errors": [
+   [
+    "error opening gds stats, pid: 136097 error: No such file or directory",
+    213
+   ]
+  ],
+  "last_snapshot": [
+   "Read: ok = 200 err = 0",
+   "Write: ok = 0 err = 0",
+   "PosixBatchEnqueued: ok = 0 err = 0",
+   "PosixBatchProcessed: ok = 0 err = 0",
+   "Total Read Size (MiB): 0",
+   "Read BandWidth (GiB/s): 0",
+   "Avg Read Latency (us): 0",
+   "Total Write Size (MiB): 0",
+   "Write BandWidth (GiB/s): 0",
+   "Avg Write Latency (us): 0",
+   "Total Batch Read Size (MiB): 0",
+   "Total Batch Write Size (MiB): 0",
+   "Batch Read BandWidth (GiB/s): 0",
+   "Batch Write BandWidth"
+  ]
+ },
+ "strace": {
+  "run": {
+   "rc": 0,
+   "wall_s": 4.49
+  },
+  "calls": [
+   [
+    "openat",
+    4287
+   ],
+   [
+    "read",
+    2284
+   ],
+   [
+    "pread64",
+    2206
+   ],
+   [
+    "ioctl",
+    1483
+   ],
+   [
+    "write",
+    55
+   ]
+  ],
+  "sizes": {
+   "pread64": [
+    [
+     3072,
+     2000
+    ],
+    [
+     1048576,
+     200
+    ],
+    [
+     784,
+     4
+    ],
+    [
+     840,
+     2
+    ]
+   ]
+  },
+  "by_file": [
+   [
+    "pread64 ovh.dat small",
+    2000
+   ],
+   [
+    "pread64 ovh.dat large",
+    200
+   ],
+   [
+    "pread64 libc.so.6 small",
+    4
+   ],
+   [
+    "pread64 libscipy_openblas64_-32a4b2a6.so small",
+    2
+   ]
+  ]
+ },
+ "nsys": {
+  "run": {
+   "rc": 139,
+   "wall_s": 9.36
+  },
+  "diag_problems": [
+   "GDS statistics collection failed. Perhaps nvidia-fs driver is not running at the moment. GDS reported error: nvidia-fs driver is not loaded. Set allow_compat_mode to true in cufile.json file to enable compatible mode, code: 5001",
+   "CUDA profiling might have not been started correctly.",
+   "OS runtime libraries profiling might have not been started correctly.",
+   "CUDA hardware tracing is not supported on this system. A legacy (software instrumented) trace was collected instead."
+  ],
+  "nvtx_top": [
+   [
+    "std::pair<std::stack<void*>, long unsigned int> kvikio::BounceBufferPool<Allocator>::_ensu",
+    4000
+   ],
+   [
+    "void kvikio::BounceBufferPool<Allocator>::_deallocate_buffers(std::stack<void*>&, std::siz",
+    4000
+   ],
+   [
+    "void* kvikio::BounceBufferPool<Allocator>::Buffer::get() const [with Allocator = kvikio::C",
+    4000
+   ],
+   [
+    "std::future<long unsigned int> kvikio::FileHandle::pread(void*, std::size_t, std::size_t, ",
+    2200
+   ],
+   [
+    "std::size_t kvikio::detail::posix_device_read(int, const void*, std::size_t, std::size_t, ",
+    2000
+   ],
+   [
+    "static kvikio::BounceBufferPool<Allocator>& kvikio::BounceBufferPool<Allocator>::instance(",
+    2000
+   ],
+   [
+    "kvikio::BounceBufferPool<Allocator>::Buffer kvikio::BounceBufferPool<Allocator>::get() [wi",
+    2000
+   ],
+   [
+    "static CUstream_st* kvikio::detail::StreamCachePerThreadAndContext::get()",
+    2000
+   ],
+   [
+    "Buffered pread",
+    2000
+   ],
+   [
+    "kvikio::BounceBufferPool<Allocator>::Buffer::~Buffer() [with Allocator = kvikio::CudaPinne",
+    2000
+   ]
+  ],
+  "cuda_copies": [
+   [
+    "HtoD",
+    3072,
+    2000
+   ],
+   [
+    "DtoD",
+    1048576,
+    200
+   ]
+  ],
+  "cuda_api_top": [
+   [
+    "cuStreamSynchronize",
+    2400
+   ],
+   [
+    "cuMemcpyBatchAsync",
+    2000
+   ],
+   [
+    "cuGetProcAddress_v2",
+    390
+   ],
+   [
+    "cuMemcpyPeerAsync",
+    200
+   ],
+   [
+    "cudaMalloc_v3020",
+    16
+   ],
+   [
+    "cuStreamCreate",
+    8
+   ],
+   [
+    "cuMemHostAlloc",
+    7
+   ],
+   [
+    "cuMemAlloc_v2",
+    3
+   ]
+  ],
+  "syscalls_top": [
+   [
+    "openat",
+    4573
+   ],
+   [
+    "read",
+    3338
+   ],
+   [
+    "pread64",
+    2200
+   ],
+   [
+    "ioctl",
+    1170
+   ],
+   [
+    "write",
+    372
+   ]
+  ],
+  "osrt_io": [
+   [
+    "pread",
+    2000
+   ],
+   [
+    "read",
+    1763
+   ],
+   [
+    "write",
+    359
+   ],
+   [
+    "pread64",
+    200
+   ]
+  ],
+  "counters": {
+   "Throughput Counter Group: Read": {
+    "samples": 3914,
+    "nonzero": 158,
+    "sum": 214300000000.0,
+    "max": 2198000000.0
+   },
+   "GDS User Space Counter G: Read Bytes Throughput": {
+    "samples": 620,
+    "nonzero": 139,
+    "sum": 197400000000.0,
+    "max": 1976000000.0
+   },
+   "GDS User Space Counter G: Total Read Bytes Throughput": {
+    "samples": 620,
+    "nonzero": 139,
+    "sum": 197400000000.0,
+    "max": 1976000000.0
+   },
+   "GDS User Space Counter G: Read Latency": {
+    "samples": 620,
+    "nonzero": 594,
+    "sum": 7.26,
+    "max": 0.01222
+   }
+  },
+  "counters_all_zero": [
+   "GDS User Space Counter G: Batch Completion Latency",
+   "GDS User Space Counter G: Batch Read Bytes Throughput",
+   "GDS User Space Counter G: Batch Submit Latency",
+   "GDS User Space Counter G: Batch Write Bytes Throughput",
+   "GDS User Space Counter G: Total Write Bytes Throughput",
+   "GDS User Space Counter G: Write Bytes Throughput",
+   "GDS User Space Counter G: Write Latency",
+   "Throughput Counter Group: Write"
+  ]
+ },
+ "rc": {
+  "run": {
+   "rc": 0,
+   "wall_s": 7.71
+  },
+  "platform_routes.native": true,
+  "platform_routes.p2pdma": true,
+  "platform_routes.detail": "NVMe: Supported",
+  "observation.kernel_counts.__pci_p2pdma_update_state": 200,
+  "observation.kernel_counts.nvfs_get_p2p_dma_mapping": 0,
+  "observation.kernel_counts.filemap_read": 2930,
+  "observation.kernel_counts.iomap_dio_rw": 200,
+  "sections.Diagnosis": [
+   {
+    "check": "Direct GDS in this run",
+    "status": "PASS",
+    "finding": "Reads reached GPU memory directly through PCI P2PDMA. Some reads may still have taken the host path; this check counts the run as a whole.",
+    "mitigation": null,
+    "evidence": null
+   }
+  ]
+ },
+ "gdsight": {
+  "run": {
+   "rc": 0,
+   "wall_s": 26.87
+  },
+  "events": [
+   [
+    "read",
+    45464
+   ],
+   [
+    "write",
+    45233
+   ],
+   [
+    "openat",
+    34609
+   ],
+   [
+    "close",
+    17408
+   ],
+   [
+    "SH",
+    15550
+   ],
+   [
+    "pread64",
+    2493
+   ],
+   [
+    "pread",
+    2268
+   ],
+   [
+    "nvme_setup_cmd",
+    2201
+   ],
+   [
+    "__pci_p2pdma_update_state",
+    200
+   ],
+   [
+    "cuFileRead",
+    200
+   ],
+   [
+    "lseek",
+    68
+   ],
+   [
+    "ftruncate",
+    12
+   ],
+   [
+    "cuFileHandleRegister",
+    1
+   ]
+  ]
+ }
+}

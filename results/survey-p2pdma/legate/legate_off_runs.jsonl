@@ -1,0 +1,6 @@
+{"workload": "legate_h5", "file": "contig.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds false", "shape": [32768, 32768], "read_s": 2.241, "GB_s": 1.917, "check": true}
+{"workload": "legate_h5", "file": "chunk256k.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds false", "shape": [32768, 32768], "read_s": 2.709, "GB_s": 1.586, "check": true}
+{"workload": "legate_h5", "file": "chunk4m.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds false", "shape": [32768, 32768], "read_s": 3.035, "GB_s": 1.415, "check": true}
+{"workload": "legate_h5", "file": "contig.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds false", "shape": [32768, 32768], "read_s": 2.264, "GB_s": 1.897, "check": true}
+{"workload": "legate_h5", "file": "chunk256k.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds false", "shape": [32768, 32768], "read_s": 2.719, "GB_s": 1.58, "check": true}
+{"workload": "legate_h5", "file": "chunk4m.h5", "gds": true, "legate_config": "--gpus 1 --fbmem 20000 --sysmem 6000 --zcmem 6000 --io-use-vfd-gds false", "shape": [32768, 32768], "read_s": 3.078, "GB_s": 1.395, "check": true}

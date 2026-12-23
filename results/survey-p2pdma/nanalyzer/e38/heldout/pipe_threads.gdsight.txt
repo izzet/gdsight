@@ -1,0 +1,36 @@
+verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive reads 2.6 GiB/s over the I/O phase (busy time not recorded) (within what the inputs show; not recorded: gpu_copies)
+  process 255117 : I/O phase 0.978 s, 640 operations, GPU computing 0.0% of it
+
+minor problems (below the gate)
+  [host_staged] 1 of 640 cuFile calls read through host memory  (0.010 s, 1.1%)
+      calls: 1
+      bytes: 4.0 MiB
+      time in the calls: 0.010 s
+      basis: no GPU memory mapping; cuFile read into host memory
+      fix: The data does not reach GPU memory by DMA: either the destination buffer is in host memory (a library cache) or GDS cannot serve this file and cuFile falls back to its POSIX path. Read straight into GPU memory where the library allows it, and check the file system with gds-diag / gdscheck.
+
+one-time costs
+  [setup_cost] cuFile driver / handle setup takes 0.959 s  (0.959 s, 49.5%)
+      setup time: 0.959 s
+      before the I/O phase: 0.959 s
+      inside the I/O phase: 0.00 ms
+      I/O phase: 0.978 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [staged_through_cufile] 639 GDS reads (2.5 GiB) are staged through cuFile's buffer and copied
+      staged reads: 639
+      direct reads: 0
+      basis: cuFile's reads target its own buffer, not the application's
+      copy time outside compute: not measured (nsys --trace=cuda)
+      fix: The destination buffer is not registered, so cuFile DMAs into its own GPU buffer and copies. The copy is fast on the GPU; register the buffer only if this copy time matters, since registration has its own cost (see buffer_registration).
+  [device_bound] the drive reads 2.6 GiB/s over the I/O phase (busy time not recorded)
+      device bytes read: 2.5 GiB
+      I/O phase: 0.978 s
+      busy time: needs request completions: nsys --ftrace=block/block_rq_issue,block/block_rq_complete (tracing_on=0 first)
+      fix: The device is idle for part of the phase: the time goes to the layers above it.
+
+not measured
+  pinned_alloc_stall: needs cuda_api (nsys --trace=cuda)
+  pipeline_stall: needs gpu_kernels (nsys --trace=cuda)
+[read 0.0523077 s, analyze 0.00662087 s, 48144 events]

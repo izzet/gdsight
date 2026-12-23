@@ -1,0 +1,24 @@
+{
+    "RecipeVersion": "2026.11",
+    "RecipeName": "file_access_sum",
+    "DisplayName": "Linux File Access Summary",
+    "Options": {
+        "output": "/home/cc/repro/survey/out/e35/c3_nsight/r2_file_access_sum",
+        "force_overwrite": true,
+        "export_dir": null,
+        "input": [
+            "/home/cc/repro/survey/out/e35/c3_nsight/r2_base.nsys-rep"
+        ],
+        "start": null,
+        "end": null,
+        "disable_alignment": false,
+        "filter_time": null,
+        "filter_nvtx": null,
+        "mode": "concurrent"
+    },
+    "StartTime": "2026-11-30 04:44:37.162127",
+    "EndTime": "2026-11-30 04:44:38.888142",
+    "Outputs": {
+        "file_access_stats.ipynb": "Notebook"
+    }
+}

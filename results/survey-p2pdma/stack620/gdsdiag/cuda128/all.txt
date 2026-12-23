@@ -1,0 +1,219 @@
+
+══════════════════════════════════════════════════════════════════════
+  GDS General Diagnostic
+══════════════════════════════════════════════════════════════════════
+  Environment : host
+  Detection   : No common container markers found.
+  Path        : /mnt/nvme1/gdstrace-smoke
+  Sequence    :
+    1. pre-install
+    2. post-install
+    3. config-audit
+    4. mount-check /mnt/nvme1/gdstrace-smoke
+  Stops at first unsuccessful return code.
+
+  ── pre-install ───────────────────────────────────────────────────
+
+══════════════════════════════════════════════════════════════════════
+  GDS Pre-Install Readiness Check
+══════════════════════════════════════════════════════════════════════
+  Tool: gds-diag 1.0.0 (git 21328f63daa6)
+
+  Runtime Versions
+    Linux kernel  : 6.8.0-1068-nvidia
+    CUDA Toolkit  : 12.8
+    NVIDIA driver : 620.70.10
+    nvidia-fs     : 2.31.5
+    libcufile     : 1.13.1
+
+  ┌─ System  ✓ PASS
+  │
+  │  ✓ PASS  Operating system
+  │  Linux detected: Ubuntu 24.04.4 LTS. GDS is supported.
+  │  Evidence:
+  │    platform.system() = Linux, distro = Ubuntu 24.04.4 LTS
+  │
+  │  ✓ PASS  CPU architecture
+  │  Architecture x86_64 (AMD64) is supported by GDS.
+  │  Evidence:
+  │    platform.machine() = x86_64
+  └────────────────────────────────────────────────────────────
+
+  ┌─ GPU  ✓ PASS
+  │
+  │  ✓ PASS  NVIDIA GPU (lspci)
+  │  Found 1 NVIDIA GPU(s) via lspci.
+  │  Evidence:
+  │    97:00.0 3D controller: NVIDIA Corporation GA100 [A100 PCIe 40GB] (rev a1)
+  │
+  │  ✓ PASS  NVIDIA Open Driver install
+  │  NVIDIA Open Kernel Driver 620.70.10 is installed. post-install
+  │  will verify runtime driver version and GPU compute
+  │  capability.
+  │  Evidence:
+  │    modinfo nvidia: version=620.70.10, license=Dual MIT/GPL
+  └────────────────────────────────────────────────────────────
+
+  ┌─ CUDA Toolkit  ✓ PASS
+  │
+  │  ✓ PASS  CUDA Toolkit
+  │  CUDA Toolkit 12.8 found at /usr/local/cuda/bin/nvcc.
+  │  Evidence:
+  │    nvcc path: /usr/local/cuda/bin/nvcc
+  └────────────────────────────────────────────────────────────
+
+  ┌─ DOCA / MLNX_OFED  ⚠ WARN
+  │
+  │  ⚠ WARN  MLNX_OFED / DOCA
+  │  Inbox RDMA drivers found (mlx5_ib) but MLNX_OFED/DOCA not
+  │  detected. Inbox drivers may work for basic RDMA but
+  │  NVIDIA recommends MLNX_OFED for GDS. Pre-install
+  │  advisory: MLNX_OFED/DOCA is recommended for GDS RDMA
+  │  paths and for NVMe/NVMe-oF nvfs deployments that rely on
+  │  NVIDIA-provided storage-stack patches.
+  │  Evidence:
+  │    Inbox modules loaded: mlx5_ib
+  │
+  │  → Mitigation:
+  │    Install MLNX_OFED or DOCA/DOCA-OFED if this host will use GPFS/WekaFS
+  │    userspace RDMA, Lustre/NFS-RDMA, or NVMe/NVMe-oF nvidia-fs/nvfs mode with
+  │    GDS storage-stack patches.
+  │    GDS DOCA requirements:
+  │      https://docs.nvidia.com/gpudirect-storage/troubleshooting-guide/index.html#doca-requirements-and-installation
+  │    DOCA storage installation:
+  │      https://docs.nvidia.com/doca/sdk/doca-host-installation-and-upgrade/index.html#storage-installation
+  │    Verify after install:
+  │      ofed_info -s || doca_version
+  │    If you only plan to use a confirmed upstream PCI P2PDMA route or compat
+  │    mode, this warning may be informational.
+  └────────────────────────────────────────────────────────────
+
+  ┌─ Kernel  ✓ PASS
+  │
+  │  ✓ PASS  P2PDMA kernel support
+  │  pci_p2pdma_add_resource found in /proc/kallsyms — PCI P2PDMA
+  │  support is present in this kernel.
+  │  Evidence:
+  │    ffffffff87bb1ca0 T __pfx_pci_p2pdma_add_resource
+  │
+  │  ✓ PASS  CONFIG_PCI_P2PDMA
+  │  CONFIG_PCI_P2PDMA=y — kernel P2PDMA subsystem compiled in.
+  │
+  │  ✓ PASS  Kernel version
+  │  Running kernel 6.8.
+  │  Evidence:
+  │    uname -r → 6.8.0-1068-nvidia
+  └────────────────────────────────────────────────────────────
+
+  ┌─ IOMMU  ✓ PASS
+  │
+  │  ✓ PASS  IOMMU mode
+  │  IOMMU is disabled. Direct GPU DMA is unrestricted.
+  │  Evidence:
+  │    cmdline: BOOT_IMAGE=/boot/vmlinuz-6.8.0-1068-nvidia root=LABEL=cloudimg-rootfs ro console=tty0 console=ttyS0,115200 no_timer_check gfxpayload=text pci=realloc=off amd_iommu=off
+  └────────────────────────────────────────────────────────────
+
+  ┌─ PCIe / ACS  ✗ FAIL
+  │
+  │  ✗ FAIL  PCIe ACS redirect
+  │  ACS P2P Request Redirect (ReqRedir+) is set on PCIe bridge(s):
+  │  00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0,
+  │  84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0,
+  │  86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0,
+  │  86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0,
+  │  86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1. This forces
+  │  all P2P DMA transactions to be rerouted through the root
+  │  complex, preventing direct GPU↔NVMe transfers.
+  │  Evidence:
+  │      00:01.1: ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+  │      40:01.1: ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+  │      60:03.1: ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+  │      60:03.2: ACSCtl:	SrcValid+ TransBlk- ReqRedir+ CmpltRedir+ UpstreamFwd+ EgressCtrl- DirectTrans-
+  │
+  │  → Mitigation:
+  │    Option 1 (recommended): Add 'pci=noacs' to GRUB_CMDLINE_LINUX in
+  │    /etc/default/grub.
+  │      Note: this disables ACS globally, reducing PCIe device isolation (security tradeoff).
+  │    Option 2: Selectively disable ACS on the offending bridge(s) using
+  │    setpci:
+  │      For each bridge in [00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0, 84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0, 86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0, 86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0, 86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1]:
+  │      sudo setpci -s <bdf> ECAP_ACS+6.w=0  # clears ACSCtl bits
+  │      (This resets on reboot; add to a systemd service for persistence.)
+  │    Option 3: Check BIOS/firmware for a 'PCIe ACS Override' or 'Peer-to-Peer'
+  │    setting.
+  │    Option 4: Physically restructure so GPU and NVMe do not share an
+  │    ACS-enabled bridge.
+  └────────────────────────────────────────────────────────────
+
+  ┌─ Mounted Filesystems  ⚠ WARN
+  │
+  │  ⚠ WARN  ext4 data mode (/)
+  │  / is not explicitly mounted with data=ordered. GDS requires
+  │  data=ordered to be visible in the active mount options.
+  │  Evidence:
+  │    / opts: rw,relatime (implicit ext4 default)
+  │
+  │  → Mitigation:
+  │    For the root filesystem, add rootflags=data=ordered to GRUB_CMDLINE_LINUX
+  │    in /etc/default/grub, then run:
+  │      sudo update-grub
+  │      sudo reboot
+  │    Verify: findmnt -no OPTIONS / | tr ',' '\n' | grep '^data=ordered$'
+  │
+  │  ✓ PASS  Mount: /boot/efi
+  │  /boot/efi (vfat): O_DIRECT supported. Native=No  P2PDMA=No
+  │  RDMA=No  Compat=No
+  │  Evidence:
+  │    O_DIRECT open succeeded on /boot/efi
+  │
+  │  ✓ PASS  Mount: /mnt/nvme1
+  │  /mnt/nvme1 (ext4): O_DIRECT supported. Native=Yes  P2PDMA=NoMP
+  │  Config  RDMA=No  Compat=Yes
+  │  Evidence:
+  │    O_DIRECT open succeeded on /mnt/nvme1
+  └────────────────────────────────────────────────────────────
+
+  11 passed, 2 warnings, 1 failed
+
+  Mitigation Plan
+  1. WARN MLNX_OFED / DOCA
+     Section: DOCA / MLNX_OFED
+     Action:
+       Install MLNX_OFED or DOCA/DOCA-OFED if this host will use GPFS/WekaFS
+       userspace RDMA, Lustre/NFS-RDMA, or NVMe/NVMe-oF nvidia-fs/nvfs mode with
+       GDS storage-stack patches.
+       GDS DOCA requirements:
+         https://docs.nvidia.com/gpudirect-storage/troubleshooting-guide/index.html#doca-requirements-and-installation
+       DOCA storage installation:
+         https://docs.nvidia.com/doca/sdk/doca-host-installation-and-upgrade/index.html#storage-installation
+       Verify after install:
+         ofed_info -s || doca_version
+       If you only plan to use a confirmed upstream PCI P2PDMA route or compat
+       mode, this warning may be informational.
+  2. FAIL PCIe ACS redirect
+     Section: PCIe / ACS
+     Action:
+       Option 1 (recommended): Add 'pci=noacs' to GRUB_CMDLINE_LINUX in
+       /etc/default/grub.
+         Note: this disables ACS globally, reducing PCIe device isolation (security tradeoff).
+       Option 2: Selectively disable ACS on the offending bridge(s) using
+       setpci:
+         For each bridge in [00:01.1, 40:01.1, 60:03.1, 60:03.2, 80:01.1, 82:00.0, 84:10.0, 86:00.0, 86:01.0, 86:02.0, 86:03.0, 86:04.0, 86:05.0, 86:06.0, 86:07.0, 86:08.0, 86:09.0, 86:0a.0, 86:0b.0, 86:0c.0, 86:0d.0, 86:0e.0, 86:0f.0, 86:10.0, 86:11.0, 86:12.0, 86:13.0, a0:03.1, e0:05.1]:
+         sudo setpci -s <bdf> ECAP_ACS+6.w=0  # clears ACSCtl bits
+         (This resets on reboot; add to a systemd service for persistence.)
+       Option 3: Check BIOS/firmware for a 'PCIe ACS Override' or 'Peer-to-Peer'
+       setting.
+       Option 4: Physically restructure so GPU and NVMe do not share an
+       ACS-enabled bridge.
+  3. WARN ext4 data mode (/)
+     Section: Mounted Filesystems
+     Action:
+       For the root filesystem, add rootflags=data=ordered to GRUB_CMDLINE_LINUX
+       in /etc/default/grub, then run:
+         sudo update-grub
+         sudo reboot
+       Verify: findmnt -no OPTIONS / | tr ',' '\n' | grep '^data=ordered$'
+
+
+
+Stopped after pre-install returned 1.

@@ -1,0 +1,13 @@
+[INFO 2026-11-30 04:13:22] After loading env file for cc
+[INFO 2026-11-30 04:13:22] Running as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30 and log file /tmp/datacrumbs_cc_20261130041322.log
+[INFO 2026-11-30 04:13:22] Starting Server: /home/cc/dc-prefix-wheeldmaiter/sbin/datacrumbs run izzet-gdstrace-node-wheeldmaiter --user cc --config_path /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30 --run_id 20261130041322
+[INFO 2026-11-30 04:13:22] Service started with PID: 156638
+[INFO 2026-11-30 04:13:24] Waiting for 0 seconds ...
+[INFO 2026-11-30 04:13:24] Started server
+server started 04:13:24.808269969
+stopping 04:13:34.813540312
+[INFO 2026-11-30 04:13:34] After loading env file for cc
+Running cmd:  as USER = cc and storing traces in /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30 and log file /tmp/datacrumbs_cc_20261130041322.log
+[INFO 2026-11-30 04:13:34] Stopping Server: /home/cc/dc-prefix-wheeldmaiter/sbin/datacrumbs stop izzet-gdstrace-node-wheeldmaiter --user cc --config_path /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/configs --data_dir /home/cc/dc-prefix-wheeldmaiter/etc/datacrumbs/data --trace_log_dir /mnt/nvme1/gdstrace-smoke/dc-traces/26/11/30 --run_id 20261130041322
+/home/cc/dc-prefix-wheeldmaiter/bin/datacrumbs_utility: line 121: /tmp/datacrumbs_cc_20261130041322.log: Permission denied
+[INFO 2026-11-30 04:13:34] Found process(es) with DATACRUMBS_SERVER_RUN_ID 20261130041322: 156642. Killing them.

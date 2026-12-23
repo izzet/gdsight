@@ -1,0 +1,19 @@
+{"pageableMemoryAccess": 1, "usesHostPageTables": 0, "concurrentManagedAccess": 1}
+{"ptr": "malloc", "err": 0, "type": 0, "device": -1, "devicePointer_null": false, "hostPointer_null": false}
+{"ptr": "cudaMallocHost", "err": 0, "type": 1, "device": 0, "devicePointer_null": false, "hostPointer_null": false}
+{"ptr": "cudaMalloc", "err": 0, "type": 2, "device": 0, "devicePointer_null": false, "hostPointer_null": true}
+{"ptr": "static", "err": 0, "type": 0, "device": -1, "devicePointer_null": false, "hostPointer_null": false}
+{"src": "malloc", "kind": "H2D", "n": 65536, "size": 1024, "total_s": 0.9241, "us_per_copy": 14.10, "err": 0, "ok": true}
+{"src": "malloc", "kind": "D2D", "n": 65536, "size": 1024, "total_s": 0.9052, "us_per_copy": 13.81, "err": 0, "ok": true}
+{"src": "malloc", "kind": "Default", "n": 65536, "size": 1024, "total_s": 0.9055, "us_per_copy": 13.82, "err": 0, "ok": true}
+{"src": "pinned", "kind": "H2D", "n": 65536, "size": 1024, "total_s": 0.9502, "us_per_copy": 14.50, "err": 0, "ok": true}
+{"src": "pinned", "kind": "D2D", "n": 65536, "size": 1024, "total_s": 0.9532, "us_per_copy": 14.54, "err": 0, "ok": true}
+{"src": "pinned", "kind": "Default", "n": 65536, "size": 1024, "total_s": 0.9514, "us_per_copy": 14.52, "err": 0, "ok": true}
+{"kind": "H2H", "n": 65536, "size": 1024, "total_s": 0.1667, "us_per_copy": 2.543, "err": 0, "ok": true}
+{"kind": "D2D", "n": 65536, "size": 1024, "total_s": 0.1617, "us_per_copy": 2.468, "err": 0, "ok": true}
+{"kind": "Default", "n": 65536, "size": 1024, "total_s": 0.1575, "us_per_copy": 2.403, "err": 0, "ok": true}
+{"kind": "memcpy", "n": 65536, "size": 1024, "total_s": 0.0067, "us_per_copy": 0.102, "err": 0, "ok": true}
+{"kind": "H2H", "n": 64, "size": 4194304, "total_s": 0.0153, "us_per_copy": 239.621, "err": 0, "ok": true}
+{"kind": "D2D", "n": 64, "size": 4194304, "total_s": 0.0134, "us_per_copy": 209.263, "err": 0, "ok": true}
+{"kind": "Default", "n": 64, "size": 4194304, "total_s": 0.0133, "us_per_copy": 207.541, "err": 0, "ok": true}
+{"kind": "memcpy", "n": 64, "size": 4194304, "total_s": 0.0231, "us_per_copy": 360.629, "err": 0, "ok": true}

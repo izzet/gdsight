@@ -1,0 +1,33 @@
+verdict: NO CHANGE: no problem accounts for 5.0% or more of an I/O phase; the drive is busy 76.1% of the I/O phase, moving 600.4 MiB/s (within what the inputs show; not recorded: gpu_copies)
+  process 328381 env: I/O phase 6.848 s, 9 operations, GPU computing 0.0% of it
+
+minor problems (below the gate)
+  [small_copies] 428 copies take 0.323 s, most of it in copies of 64.0 MiB or more  (0.323 s, 4.7%)
+      copies: 428
+      median size: 30 B
+      time while no other I/O runs: 0.323 s
+      time in copies (union): 2.539 s
+      requested kind (cudaMemcpyKind 1): 364
+      requested kind (cudaMemcpyKind 2): 64
+      copy size holding half of the copy time: 64.0 MiB
+      fix: The time is in a few large copies, not in many small ones. If their source is a memory-mapped file, the copy time is the file read (page faults); reading the file directly into GPU memory (GDS) or into pinned buffers in large requests avoids it.
+  [buffer_registration] 1 buffer registrations take 0.228 s  (0.228 s, 3.3%)
+      registrations: 1
+      registered: 1.0 GiB
+      time (union): 0.228 s
+      longest: 0.228 s
+      fix: Registration pins and maps the buffer before any read; on the P2PDMA path it maps one 4 KiB page at a time and holds locks that stall concurrent reads. When the reads are staged anyway, it buys nothing: load without it (fastsafetensors: use_buf_register=False) or register one buffer once and reuse it.
+  [setup_cost] cuFile driver / handle setup takes 0.029 s  (0.029 s, 0.4%)
+      setup time: 0.029 s
+      before the I/O phase: 0.00 ms
+      inside the I/O phase: 0.029 s
+      I/O phase: 6.848 s
+      fix: Opening the cuFile driver and registering file handles is paid once per process and file. Open them once and reuse them (long-lived services), or outside the latency-critical path.
+
+observations
+  [device_bound] the drive is busy 76.1% of the I/O phase, moving 600.4 MiB/s  (5.210 s, 76.1%)
+      device bytes read / written: 15.5 MiB / 4.0 GiB
+      issued by this process: 99.8%
+      I/O phase: 6.848 s
+      device busy (union of requests in flight): 5.210 s
+      fix: The device is idle for part of the phase: the time goes to the layers above it.

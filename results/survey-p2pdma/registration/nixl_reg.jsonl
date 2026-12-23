@@ -1,0 +1,4 @@
+{"workload": "nixl_reg", "backend": "GDS_MT", "gib": 4.0, "register_s": 0.7516, "file_register_s": 0.0101, "read_gib": 1.0, "read_state": "DONE", "read_gib_s": 2.908, "match": true, "transport": "base", "rep": 1}
+{"workload": "nixl_reg", "backend": "GDS_MT", "gib": 4.0, "register_s": 0.753, "file_register_s": 0.0099, "read_gib": 1.0, "read_state": "DONE", "read_gib_s": 2.896, "match": true, "transport": "base", "rep": 2}
+{"workload": "nixl_reg", "backend": "GDS_MT", "gib": 4.0, "register_s": 0.0342, "file_register_s": 0.01, "read_gib": 1.0, "read_state": "DONE", "read_gib_s": 2.9, "match": true, "transport": "nvfs", "rep": 1}
+{"workload": "nixl_reg", "backend": "GDS_MT", "gib": 4.0, "register_s": 0.0339, "file_register_s": 0.0098, "read_gib": 1.0, "read_state": "DONE", "read_gib_s": 2.889, "match": true, "transport": "nvfs", "rep": 2}

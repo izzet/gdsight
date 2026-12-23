@@ -1,0 +1,89 @@
+{
+ "trace": "out/fst_default.pfw.gz",
+ "files": [
+  "/mnt/nvme1/gdsight-survey/ckpt7b/model-00001-of-00004.safetensors",
+  "/mnt/nvme1/gdsight-survey/ckpt7b/model-00002-of-00004.safetensors",
+  "/mnt/nvme1/gdsight-survey/ckpt7b/model-00003-of-00004.safetensors",
+  "/mnt/nvme1/gdsight-survey/ckpt7b/model-00004-of-00004.safetensors"
+ ],
+ "nested_preads": 6785,
+ "p2p_without_op": 7289,
+ "registered_ranges": [
+  [
+   "0x7e4da4000000",
+   3945435136
+  ],
+  [
+   "0x7e490c000000",
+   3864719360
+  ],
+  [
+   "0x7e4486000000",
+   3864719360
+  ],
+  [
+   "0x7e4014000000",
+   3556376576
+  ]
+ ],
+ "buffers_traced": true,
+ "commands": {
+  "cmd_other_files": 5,
+  "cmd_spans_ops": 14486,
+  "cmd_ambiguous": 7299,
+  "cmd_by_address+time": 7229
+ },
+ "classes": {
+  "cuFile direct, registered": {
+   "ops": 910,
+   "req_MiB": 14525.65,
+   "share_of_bytes": 1.0,
+   "dev_MiB": 7269.65,
+   "dev_over_req": 0.5,
+   "cmds": 7229,
+   "offset_4k_aligned": 910,
+   "size_4k_multiple": 910,
+   "threads": 16,
+   "top_sizes": [
+    [
+     16777216,
+     906
+    ],
+    [
+     5959680,
+     2
+    ],
+    [
+     2789376,
+     1
+    ],
+    [
+     16384000,
+     1
+    ]
+   ],
+   "dur_us_p50": 86608,
+   "dur_us_p99": 1303527,
+   "cmd_sizes": [
+    [
+     1048576,
+     6683
+    ],
+    [
+     1310720,
+     420
+    ],
+    [
+     524288,
+     66
+    ],
+    [
+     8192,
+     26
+    ]
+   ],
+   "nested_preads": 6785,
+   "nested_distinct_bufs": 92
+  }
+ }
+}
