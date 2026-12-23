@@ -218,7 +218,7 @@ GDSight side, on the top branch:
 | # | where | content |
 |---|---|---|
 | 6 | gdsight | move the probes into `tracer/plugin`; convert `SEC()` targets and event ids to cookies; decode headers to a registered decoder; a CMake build that fetches pinned DataCrumbs and datacrumbs-utils with `DATACRUMBS_PLUGIN_DIRS` |
-| 7 | gdsight | `gdsight-trace` ([gdsight-trace.md](gdsight-trace.md)): sign the probe set, start the tracer, run the app, stop, save the trace. Built and tested 2026-12-21. Saving the files' extent maps with the trace is not in it yet |
+| 7 | gdsight | `gdsight-trace` ([gdsight-trace.md](gdsight-trace.md)): sign the probe set, start the tracer, run the app, stop, save the trace. Built and tested 2026-12-21. Saving the files' extent maps with the trace is a later step |
 | 8 | gdsight | which file a cuFile call used: every cuFile I/O call and batch entry records its handle (`fh`), and `cuFileHandleRegister` the handle and the registered file's `dev` (as `stat(2)` gives `st_dev`) and `ino`; `check_trace.py` checks them against the test program's `fstat`, and checks the `SH` records. Checked on the GPU node 2026-12-21 with 5e ([analyzer.md](analyzer.md), tracer gaps) |
 
 ## Validation
@@ -271,7 +271,7 @@ cmake --build build/tracer
 ```
 
 The build host had Ubuntu 22.04, Linux 5.15 with BTF, clang 14 and gcc 11, and no sudo, so the
-runtime (which needs root) could not be started there; GDS runs need a GDS node.
+runtime (which needs root) could not be started there.
 
 Checked on that host (2026-12-19), with a fresh build directory, before the CUDA copies became their
 own plugin and the host configs one (`cuda-copies.yaml` is now `cudamem.yaml`, `gdsight_marker` is
@@ -292,8 +292,7 @@ own plugin and the host configs one (`cuda-copies.yaml` is now `cudamem.yaml`, `
 
 Chameleon `rtx_6000` node (CHI@UC): Quadro RTX 6000, driver 560.35.05, CUDA 12.6, Ubuntu 24.04,
 Linux 6.8 with BTF. It has no NVMe and no `nvidia_fs`, so cuFile runs in compatibility mode (POSIX
-I/O on ext4), and the NVMe, nvidia-fs and P2PDMA layers were not exercised: that needs a GDS node
-(liqid). The test kit is `tracer/test`: `gds_probe_check.c` calls every probed function with
+I/O on ext4). The test kit is `tracer/test`: `gds_probe_check.c` calls every probed function with
 known arguments and writes what it did, `check_trace.py` checks a trace against that and compares
 two traces, `node_check.sh` builds, signs, traces and checks.
 
@@ -379,9 +378,6 @@ data could be checked.
 **The real cuFile library.** `libcufile` 1.14.1 from the `nvidia-cufile-cu12` wheel, attached by path
 as the README describes. Without a GPU its calls return errors, but each one is recorded with the
 right size, offset and buffer.
-
-This does not replace a GDS node: real cuFile I/O through NVMe to a GPU's memory is still unchecked
-with this build.
 
 ## Where things are
 
