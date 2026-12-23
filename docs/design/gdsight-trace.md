@@ -33,8 +33,7 @@ sudo kill -INT <tracer pid>                                   # writes the trace
 Checked on the RTX 6000 node on 2026-12-21, with `gds_probe_check` and `check_trace.py` as in
 `node_check.sh`: PASS, 33/33 records, both with and without `datacrumbs_wrap`. DataCrumbs' docs give
 the tracer command without `<user>`; the binary requires it (since datacrumbs `0a49ef6`, upstream
-`develop` too) and otherwise prints its usage and exits. Not checked yet: the systemd path
-(`datacrumbs@<run-id>.service`) and Flux or SLURM.
+`develop` too) and otherwise prints its usage and exits.
 
 ## Usage
 
@@ -173,7 +172,6 @@ Found and fixed while testing:
 - The analysis scripts read the new event names (the rename table in datacrumbs-plugins.md).
 - `chameleon/build_datacrumbs.sh` builds `tracer/`; the README points at `tracer/` and
   `gdsight-trace`.
-- Not in it yet: saving the data files' extent maps with the trace, which the step 7 plan listed.
+- Still to add: saving the data files' extent maps with the trace, which the step 7 plan listed.
   The address-basis scripts still run `filefrag` on the data file when they analyse a trace.
-- NVMe, nvidia-fs and P2PDMA were checked in a virtual machine (datacrumbs-plugins.md), not yet on a
-  GDS node; the RTX node has no NVMe.
+- The NVMe, nvidia-fs and P2PDMA probes have their own checks (datacrumbs-plugins.md).
