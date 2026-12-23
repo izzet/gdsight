@@ -20,7 +20,7 @@ ways:
 GDSight uses the address first and falls back to time only where the time key is known to be valid.
 Commands it cannot attribute to a single operation are reported as a set of candidates, not guessed.
 
-It is built as eBPF plugins (`cufile`, `nvidiafs` or `p2pdma`, and `block`) on the
+It is built as eBPF plugins (for cuFile, nvidia-fs or P2PDMA, and NVMe) on the
 [DataCrumbs](https://github.com/llnl-asr/datacrumbs) substrate, emitting the
 [DFTracer](https://github.com/llnl-asr/dftracer) format. It needs no source changes, no library
 injection, and no change to the installed GDS stack.
@@ -116,20 +116,19 @@ PREFIX=$GDSIGHT SKIP_BUILD=1 DATA=/mnt/nvme1 tracer/test/node_check.sh
 ```
 
 It ends with `PASS: 0 problem(s) in N expected records`. Read the `not attached` line too: it names
-the probes this machine cannot use, and a PASS does not cover them. On a GDS machine
-`nvme_setup_cmd` must not be in it, nor the marker of your transport (`nvfs_*` for nvidia-fs,
-`pci_p2pdma_map_segment` for P2PDMA). For P2PDMA, put `CONFIG=gdsight-p2pdma` in front.
+the functions this machine does not have, and a PASS does not cover them. Some are always there: one
+of the two `p2pdma` functions, since each kernel has only one of them, and the `nvidiafs` ones on a
+machine without nvidia-fs. On a GDS machine `nvme.nvme_setup_cmd` must not be there, nor, if you use
+nvidia-fs, any `nvidiafs` function.
 
 ### 3. Trace
 
 ```bash
-gdsight-trace -o run.pfw.gz -- ./my_app --its-args              # nvidia-fs
-gdsight-trace -c gdsight-p2pdma -o run.pfw.gz -- ./my_app       # PCI P2PDMA
-gdsight-trace -p cuda-copies -o run.pfw.gz -- ./my_app          # also record CUDA copies
+gdsight-trace -o run.pfw.gz -- ./my_app --its-args         # nvidia-fs or PCI P2PDMA
+gdsight-trace -p cudamem -o run.pfw.gz -- ./my_app         # also record CUDA memory copies
 ```
 
-- **Transport:** on kernels 6.17 and later, P2PDMA needs `-c gdsight-p2pdma-dmaiter`.
-- **CUDA copies:** add `-p cuda-copies` when a library may stage GPU data through host memory
+- **CUDA copies:** add `-p cudamem` when a library may stage GPU data through host memory
   (HDF5, KvikIO). It is off by default because these calls can be very frequent.
 - **Python wheels:** KvikIO and PyTorch may load their own `libcufile` from a wheel. The default
   probes attach to the CUDA toolkit's copy and would record no cuFile calls. Point them at the file
@@ -137,7 +136,7 @@ gdsight-trace -p cuda-copies -o run.pfw.gz -- ./my_app          # also record CU
 
   ```bash
   lib=$(readlink -f "$(find "$VIRTUAL_ENV" -name 'libcufile.so.0*' | head -1)")
-  sed "s#auto:libcufile.so.0#$lib#" "$GDSIGHT/share/gdsight/probes/gdsight-nvfs.yaml" > wheel.yaml
+  sed "s#auto:libcufile.so.0#$lib#" "$GDSIGHT/share/gdsight/probes/gdsight.yaml" > wheel.yaml
   gdsight-trace -c ./wheel.yaml -o run.pfw.gz -- python my_app.py
   ```
 

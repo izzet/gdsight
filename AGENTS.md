@@ -51,7 +51,8 @@ to). `tracer/test/check_trace.py` has the rename table (`OLD_TO_NEW`) and
 | `nvfs_io` | `nvfs_io_start_op` |
 | `batchentry`, `batchdone` | `cuFileBatchIOSubmit`, `cuFileBatchIOGetStatus` |
 | `libc_fread`, `libc_preadv`, ... | `fread`, `preadv`, ... |
-| `cufile` / `cudaMemcpy*`, `cuMemcpy*` | category `cuda`, same names |
+| `cufile` / `cudaMemcpy*`, `cuMemcpy*` | category `cudamem`, same names |
+| category `block` | `nvme`, same names |
 
 The analysis scripts in `tools/` still expect the old names, and the drivers still call the old
 `datacrumbs_run`, so `tools/` works only with the released build for now (see Open work).
@@ -65,8 +66,8 @@ branch stack), `docs/design/gdsight-trace.md` (the run command, and how it was t
 | path | what |
 |---|---|
 | `tracer/` | the new tracer: a CMake superbuild of DataCrumbs with GDSight's plugins |
-| `tracer/plugin/` | the probes: `cufile` (uprobes on libcufile, mints `corr_id`), `nvme` (block layer), `marker` (nvidia-fs and P2PDMA markers); `plugin.cmake` declares them with `datacrumbs_add_plugin` |
-| `tracer/probes/` | probe lists (YAML), composed at build time into the host configs `gdsight-nvfs`, `gdsight-p2pdma`, `gdsight-p2pdma-dmaiter`; `cuda-copies.yaml` is an optional fragment |
+| `tracer/plugin/` | the probes: `cufile` (uprobes on libcufile, mints `corr_id`), `cudamem` (CUDA memory copies), `nvme` (NVMe driver), `marker` (nvidia-fs and P2PDMA markers); `plugin.cmake` declares them with `datacrumbs_add_plugin` |
+| `tracer/probes/` | probe lists (YAML), one per layer, composed at build time into the host config `gdsight`; `cudamem.yaml` is an optional fragment. File name, trace category and `-p` name are the same word: the naming rules are in `docs/design/datacrumbs-plugins.md` |
 | `tracer/bin/gdsight-trace.in` | the run command (bash), installed as `<prefix>/bin/gdsight-trace` |
 | `tracer/test/` | the hardware test: `gds_probe_check.c` calls every probed function with known arguments, `check_trace.py` checks the trace against what it did, `node_check.sh` runs both |
 | `analyzer/` | `gdsight-analyze`, the report of one trace (Python, on dftracer-utils); [analyzer/README.md](analyzer/README.md) |
@@ -112,7 +113,7 @@ check after each step. Stop at a failed check and report it.
    ```bash
    cmake -S tracer -B build/tracer -G Ninja -DCMAKE_INSTALL_PREFIX="$GDSIGHT"
    cmake --build build/tracer
-   gdsight-trace --help && ls "$GDSIGHT"/share/gdsight/probes      # 3 host configs and cuda-copies.yaml
+   gdsight-trace --help && ls "$GDSIGHT"/share/gdsight/probes      # gdsight.yaml and cudamem.yaml
    ```
 
 4. **Analyzer** (Python 3.9 or later; no GPU, no root):
@@ -122,20 +123,22 @@ check after each step. Stop at a failed check and report it.
    ln -s "$GDSIGHT/venv/bin/gdsight-analyze" "$GDSIGHT/bin/" && gdsight-analyze --help
    ```
 
-5. **Check the machine** with a program whose I/O is known. `DATA` is a directory on the GDS mount;
-   for P2PDMA add `CONFIG=gdsight-p2pdma`:
+5. **Check the machine** with a program whose I/O is known. `DATA` is a directory on the GDS mount:
 
    ```bash
    PREFIX=$GDSIGHT SKIP_BUILD=1 DATA=/mnt/nvme1 tracer/test/node_check.sh
    ```
 
-   It must end with `PASS`. Then read the `not attached` line: a PASS does not cover the probes it
-   names. On a GDS node, `nvme_setup_cmd` or the transport's marker in that line is a failure.
+   It must end with `PASS`. Then read the `not attached` line: a PASS does not cover the functions it
+   names. Expected there: exactly one of `pci_p2pdma_map_segment` (kernels before 6.16) and
+   `__pci_p2pdma_update_state` (6.16 and later), and the `nvidiafs` functions on a machine without
+   nvidia-fs. On a GDS node, `nvme_setup_cmd` there is a failure, and so are the `nvidiafs`
+   functions when the node uses nvidia-fs, or both `p2pdma` functions when it uses P2PDMA.
 
 6. **Trace and report:**
 
    ```bash
-   gdsight-trace -c gdsight-nvfs -o run.pfw.gz -- ./app args
+   gdsight-trace -o run.pfw.gz -- ./app args
    gdsight-analyze --json report.json run.pfw.gz
    ```
 
@@ -157,7 +160,7 @@ Reading a report:
 ```bash
 P=$GDSIGHT
 sudo $P/sbin/datacrumbs_probe_manager &
-$P/bin/datacrumbs_probe_configurator $P/share/gdsight/probes/gdsight-nvfs.yaml probes.json.gz
+$P/bin/datacrumbs_probe_configurator $P/share/gdsight/probes/gdsight.yaml probes.json.gz
 sudo $P/sbin/datacrumbs probes.json.gz <run-id> $USER &   # its log names the trace file
 ./app args
 sudo kill -INT <tracer pid>                               # the tracer writes the trace on SIGINT
@@ -193,8 +196,7 @@ CI does not build the tracer.
 The tracer can only be tested on a GPU node with `sudo`:
 
 ```bash
-DATA=/mnt/nvme1 tracer/test/node_check.sh                         # nvidia-fs config
-CONFIG=gdsight-p2pdma DATA=/mnt/nvme1 tracer/test/node_check.sh   # P2PDMA config
+DATA=/mnt/nvme1 tracer/test/node_check.sh                         # nvidia-fs or P2PDMA
 python3 tracer/test/check_trace.py compare old.pfw.gz new.pfw.gz  # event counts per layer, old vs new
 ```
 
