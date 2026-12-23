@@ -27,8 +27,9 @@ never used the direct route, and, because the route is active, that the cause is
 
 Run on 2026-11-28 on the same node after the move to driver 570.211.01, CUDA 12.8.2 and cuFile 1.13.1.3 with
 the P2PDMA route enabled (`chameleon/enable_p2pdma.sh`; see `results/p2pdma/liqid07/`), with
-`runtime-check` at `acd1d86`. Eight workloads (the HDF5 cases on both VFD forks, and `gdsio`), each `plain`
-and `ktrace`, three reps, page cache dropped before every run (`p2pdma-liqid07/run_runtime_check_p2pdma.sh`).
+`runtime-check` at `21328f6` (recorded in the JSON files). Eight workloads (the HDF5 cases on both VFD
+forks, and `gdsio`), each `plain` and `ktrace`, three reps, page cache dropped before every run
+(`p2pdma-liqid07/run_runtime_check_p2pdma.sh`).
 
 | Workload | `pci_p2pdma_map_segment` | `iomap_dio_rw` | `filemap_read` | Device MiB | `ktrace` verdict |
 |---|--:|--:|--:|--:|---|
@@ -38,15 +39,16 @@ and `ktrace`, three reps, page cache dropped before every run (`p2pdma-liqid07/r
 | `gdsio -x 0` (GPU direct) | 1024 | 1024 | 34 | 1024.0 | PASS: direct GDS |
 | `gdsio -x 1` (CPU only) | 0 | 1024 | 19 | 1024.0 | WARN: host-staged although the direct route is active |
 
-All 48 `ktrace` runs give the expected verdict, identical across reps. The nvidia-fs read counter is 0 in
-every run on this route, so the 48 `plain` runs report "not enough evidence" (INFO) and ask for
+All 24 `ktrace` runs give the expected verdict, identical across reps. The nvidia-fs read counter is 0 in
+every run on this route, so the 24 `plain` runs report "not enough evidence" (INFO) and ask for
 `--kernel-trace`, rather than guessing. `iomap_dio_rw` alone does not separate the cases on this route:
 `gdsio -x 1` reads `O_DIRECT` into host memory, and cuFile's direct reads are `O_DIRECT` too; the P2P
 mapping count does. One wording fix came out of this run (`acd1d86`): when nvidia-fs statistics are already
 enabled, the inconclusive verdict now asks only for the kernel trace.
 
 Files: `p2pdma-liqid07/summary.csv` (one row per run, from `rc_summary_p2pdma.py`), `runs/*.json`
-(`runtime-check --json`), `runs/*_ktrace.txt` (one human-readable report per workload), `run_log.txt`.
+(`runtime-check --json`), `runs/*_ktrace.txt` (one human-readable report per workload), `run_log.txt` (end
+times only: its `exit=` is the status of `date`, not of the run; the JSON files have the workloads' exit codes).
 
 Files (nvidia-fs route): `rc_<workload>_<plain|ktrace>.json` (`runtime-check --json` output), `summary.txt`, `rc_summary.py`,
 `run_runtime_check.sh`.
