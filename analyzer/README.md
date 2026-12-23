@@ -26,7 +26,7 @@ index of the traces it reads under `$XDG_CACHE_HOME/gdsight/dftindex` (by defaul
 
 ```
 process 77414
-  cuFileRead  route=direct  file -
+  cuFileRead  route=direct_staged  file -
     ops=200 threads=1 time=0.188 s  requested=200.0 MiB  sizes: 1 MiB x200
     device: cmds=200 bytes=200.0 MiB (1.00x)  basis: corr_id 200
   pread64  route=posix  file -
