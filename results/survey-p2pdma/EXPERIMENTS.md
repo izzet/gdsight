@@ -864,8 +864,9 @@ nvidia-fs is rebuilt from the new kernel.
 
 **runtime-check `--kernel-trace` gives a wrong verdict on 7.0.**
 - GPU-direct `gdsio` runs are reported as WARN "Host-staged reads despite an active direct route" (4/4).
-- `kernel_counts` has no `pci_p2pdma_map_segment` entry: kernels 6.17+ map block I/O with the DMA iterator API
-  (`blk_rq_dma_map_iter_start`, `dma_iova_*`) and no longer have that function.
+- `kernel_counts` has no `pci_p2pdma_map_segment` entry: Linux 6.16 replaced that function with
+  `__pci_p2pdma_update_state`, and from 6.17 NVMe maps block I/O with the DMA iterator API
+  (`blk_rq_dma_map_iter_start`, `dma_iova_*`).
 - `FunctionProfiler` silently drops functions missing from `available_filter_functions`, and the diagnosis reads the
   missing count as zero direct reads.
 
@@ -1135,7 +1136,7 @@ Problems met, each reproduced in every case it was tried:
 4. **Corrections.** E31 result 1 ("only the thread ids in a per-operation trace show this") and the "Needs GDSight"
    checks of C3, F4 and F5 overstated what only GDSight shows; see H1 in `FINDINGS.md`.
 5. **Possible improvement for runtime-check and GDSight (not tried).** `dma:dma_map_phys` is a tracepoint, a steadier
-   marker than kprobing internal functions, which changed in 6.17 (T1). Whether it exists on 6.8 was not checked.
+   marker than kprobing internal functions, which changed in 6.16 (T1). Whether it exists on 6.8 was not checked.
 
 ## E33. Three follow-ups to E32: NVTX arguments, hand-made probes, CPU sampling
 

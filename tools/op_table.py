@@ -38,7 +38,7 @@ import argparse, bisect, collections, csv, gzip, json, re, subprocess, sys
 SEC, BS, GRID = 512, 4096, 4096
 EXT_RE = re.compile(r'^\s*\d+:\s+(\d+)\.\.\s+\d+:\s+(\d+)\.\.\s+\d+:\s+(\d+):')
 CUFILE_OPS = ("cuFileRead", "cuFileReadAsync", "batchentry")
-P2P_EVENTS = ("pci_p2pdma_map_segment", "__pci_p2pdma_update_state", "nvfs_get_p2p_dma_mapping")  # 2nd: kernels 6.17+
+P2P_EVENTS = ("pci_p2pdma_map_segment", "__pci_p2pdma_update_state", "nvfs_get_p2p_dma_mapping")  # 2nd: kernels 6.16+
 
 
 POSIX_READS = {"pread", "libc_preadv", "libc_preadv2"}  # cuFile plugin's libc probes (traces before datacrumbs#9)

@@ -1000,8 +1000,8 @@ upgrade, until someone rebuilds nvidia-fs from the new kernel.
 
 ## T1 (GDSight and runtime-check limitation, fixed in the forks). On kernel 7.0 GDSight's tracer would not start, and runtime-check's kernel trace called direct P2PDMA runs host-staged
 
-Both broke on the same kernel change, and one also on a verifier change (`EXPERIMENTS.md` E27, E29). Kernels 6.17+ map
-block I/O with the DMA iterator API and have no `pci_p2pdma_map_segment`, the function both tools used to see P2PDMA.
+Both broke on the same kernel change, and one also on a verifier change (`EXPERIMENTS.md` E27, E29). Linux 6.16
+replaced `pci_p2pdma_map_segment`, the function both tools used to see P2PDMA, with `__pci_p2pdma_update_state`.
 - **runtime-check** (izzet/nvidia-magnum-io) silently drops a missing function and counts zero direct reads: 4/4
   GPU-direct runs were called "Host-staged reads despite an active direct route". Fixed on branch
   `fix/runtime-check-p2pdma-kernel7` (`3568fac`): `__pci_p2pdma_update_state` on new kernels (1,024 per 1 GiB direct
