@@ -34,7 +34,7 @@ Two tracer builds exist side by side. Know which one you are touching.
 | build | `chameleon/build_datacrumbs.sh` | `cmake -S tracer ...` (below) |
 | run | the old fork's `datacrumbs_run --app "CMD"`, used by the drivers in `tools/*.sh` | `<prefix>/bin/gdsight-trace`, or DataCrumbs' own commands |
 | `pid` / `tid` in traces | swapped: `pid` holds the thread id, `tid` the process id | correct: `pid` is the process, `tid` the thread |
-| verified | the paper's experiments | on a GPU node without NVMe: the cuFile and CUDA-copy probes; in a VM with an emulated NVMe drive: the NVMe and P2PDMA probes; not yet on a GDS node, and nvidia-fs not at all |
+| verified | the paper's experiments | on a GPU node without NVMe: the cuFile and CUDA-copy probes; in VMs with an emulated NVMe drive (kernels 5.19 to 7.0, NVIDIA's nvidia-fs module): the NVMe, P2PDMA and nvidia-fs probes; not yet on a GDS node |
 
 Every trace made before the new build has `pid` and `tid` swapped, including all traces behind the
 paper. The analysis scripts keep the busiest `pid`, which in those traces is one thread, so they
@@ -130,8 +130,8 @@ check after each step. Stop at a failed check and report it.
    ```
 
    It must end with `PASS`. Then read the `not attached` line: a PASS does not cover the functions it
-   names. Expected there: exactly one of `pci_p2pdma_map_segment` (kernels before 6.16) and
-   `__pci_p2pdma_update_state` (6.16 and later), and the `nvidiafs` functions on a machine without
+   names. Expected there: one of `pci_p2pdma_map_segment` (kernels before 6.16) and
+   `__pci_p2pdma_update_state` (6.16 and later), or both when the kernel has no P2PDMA support; and the `nvidiafs` functions on a machine without
    nvidia-fs. On a GDS node, `nvme_setup_cmd` there is a failure, and so are the `nvidiafs`
    functions when the node uses nvidia-fs, or both `p2pdma` functions when it uses P2PDMA.
 

@@ -61,11 +61,13 @@ HDF5 case on the kernel PCI P2PDMA transport.
 Two commands: `gdsight-trace` runs an application under the tracer and writes one trace file, and
 `gdsight-analyze` turns that file into a report. The application needs no changes.
 
-> **Preview.** On a GPU node without NVMe, the cuFile, CUDA-copy and system-call probes were checked
-> against a test program with known I/O. The NVMe and P2PDMA probes were checked in a virtual machine
-> with an emulated NVMe drive (kernels 6.8 and 6.17), with stand-ins for the CUDA libraries. This
-> build has not run on a GDS node yet, and its nvidia-fs probes have not been checked. Run [the check](#2-check-the-machine) before relying on a
-> report. To reproduce the paper, use the released build ([Reproducing](#reproducing)) instead.
+> **Preview.** This build has not run on a complete GDS node yet. Its parts were checked separately:
+> the cuFile, CUDA-copy and system-call probes on a GPU node without NVMe; the NVMe, P2PDMA and
+> nvidia-fs probes in virtual machines with an emulated NVMe drive, on eight Ubuntu kernels from 5.19
+> to 7.0 and with NVIDIA's `nvidia-fs` module, with stand-ins for the CUDA libraries
+> ([details](docs/design/datacrumbs-plugins.md#checked-in-a-virtual-machine-2026-12-22)). Run
+> [the check](#2-check-the-machine) before relying on a report. To reproduce the paper, use the
+> released build ([Reproducing](#reproducing)) instead.
 
 ### 1. Install
 
@@ -81,7 +83,7 @@ Packages, on Ubuntu:
 ```bash
 sudo apt-get install -y build-essential cmake ninja-build git pkg-config clang llvm-dev libclang-dev \
   libelf-dev libssl-dev libcap-dev libyaml-cpp-dev libjson-c-dev zlib1g-dev libsqlite3-dev jq \
-  python3-venv "linux-headers-$(uname -r)"
+  time python3-venv "linux-headers-$(uname -r)"
 ```
 
 The build also needs libbpf 1.5.0 and bpftool 7.5.0, which Ubuntu does not package. These steps
@@ -107,6 +109,10 @@ ln -s "$GDSIGHT/venv/bin/gdsight-analyze" "$GDSIGHT/bin/"
 In a new shell, only `export PATH=$HOME/gdsight-install/bin:$PATH` is needed. To uninstall, delete
 `~/gdsight-install`, `~/.cache/gdsight` and the checkout.
 
+In a container, the running kernel is the host's, so its headers package may not exist there. Install
+`linux-headers-generic` instead and add
+`-DDATACRUMBS_KERNEL_HEADERS_PATH=/usr/src/linux-headers-<version>-generic` to the first `cmake`.
+
 ### 2. Check the machine
 
 This traces a small test program that makes every traced cuFile and CUDA call, then compares the
@@ -118,7 +124,7 @@ PREFIX=$GDSIGHT SKIP_BUILD=1 DATA=/mnt/nvme1 tracer/test/node_check.sh
 
 It ends with `PASS: 0 problem(s) in N expected records`. Read the `not attached` line too: it names
 the functions this machine does not have, and a PASS does not cover them. Some are always there: one
-of the two `p2pdma` functions, since each kernel has only one of them, and the `nvidiafs` ones on a
+of the two `p2pdma` functions, since a kernel has at most one of them, and the `nvidiafs` ones on a
 machine without nvidia-fs. On a GDS machine `nvme.nvme_setup_cmd` must not be there, nor, if you use
 nvidia-fs, any `nvidiafs` function.
 
