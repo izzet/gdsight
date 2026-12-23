@@ -175,4 +175,5 @@ Found and fixed while testing:
   `gdsight-trace`.
 - Not in it yet: saving the data files' extent maps with the trace, which the step 7 plan listed.
   The address-basis scripts still run `filefrag` on the data file when they analyse a trace.
-- NVMe, nvidia-fs and P2PDMA need liqid; the RTX node has no NVMe.
+- NVMe, nvidia-fs and P2PDMA were checked in a virtual machine (datacrumbs-plugins.md), not yet on a
+  GDS node; the RTX node has no NVMe.

@@ -1,7 +1,7 @@
 # Kernel PCI P2PDMA markers (plugin gdsight_transport), category p2pdma: the upstream GDS transport
 # (CUDA 12.8 or later with use_pci_p2pdma), which bypasses nvidia-fs. Point records with the corr_id
-# of the cuFile call; host-staged reads fire none. A kernel has one of the two functions, and
-# gdsight-trace lists the other as "not attached":
+# of the cuFile call; host-staged reads fire none. A kernel with CONFIG_PCI_P2PDMA has one of the two
+# functions (without it, neither), and gdsight-trace lists the missing one as "not attached":
 #   pci_p2pdma_map_segment     before 6.16; once per scatter-gather segment mapped to GPU BAR memory
 #   __pci_p2pdma_update_state  6.16 and later (block I/O mapped with the DMA iterator API); once per
 #                              request whose pages are GPU BAR memory (checked on 7.0.0-1025-nvidia:

@@ -90,8 +90,9 @@ Naming rules, for the probes here and new ones:
 - An argument is named for what it holds. A CUDA copy's direction is `kind`, not `offset`.
 - One layer is one file. Functions that differ between kernel or library versions are listed
   together, and those missing on a machine do not attach. `p2pdma.yaml` lists
-  `pci_p2pdma_map_segment` (kernels before 6.16) and `__pci_p2pdma_update_state` (6.16 and later):
-  in the Linux releases checked (6.2, 6.8, 6.14 to 6.18), each has exactly one of them.
+  `pci_p2pdma_map_segment` (kernels before 6.16) and `__pci_p2pdma_update_state` (6.16 and later).
+  A kernel built with `CONFIG_PCI_P2PDMA` has exactly one of them (checked: 6.2 to 7.0); one built
+  without it, like Ubuntu's 5.19, has neither.
 
 A plugin has one event type and one decoder, so GDSight is four plugins, one per event layout.
 nvidia-fs and P2PDMA records had the same layout, so one kprobe program (`gds_transport`) serves
@@ -345,23 +346,42 @@ records them correctly and lost no events; analysis of a workload's I/O can skip
 ## Checked in a virtual machine (2026-12-22)
 
 After the renames above (`cudamem`, `nvme`, one `p2pdma.yaml`, one host config), the build was run in
-QEMU (software emulation) on an Ubuntu 22.04 system with two Ubuntu kernels, one on each side of the
-P2PDMA change: 6.8.0-163 and 6.17.0-42. The drive was QEMU's emulated NVMe device with ext4. There was
-no GPU: small stand-in libraries took the place of `libcufile`, `libcudart` and `libcuda`, and did
-the reads and writes with `pread` and `pwrite`.
+QEMU (software emulation) with the drive as QEMU's emulated NVMe device and ext4 on it. There was no
+GPU: small stand-in libraries took the place of `libcufile`, `libcudart` and `libcuda`.
 
-- The verifier accepts every program on both kernels, and everything attaches except the three
-  nvidia-fs functions and the one P2PDMA function that kernel does not have.
-- `gds_probe_check`: PASS, 33 of 33 records on both kernels, including the 13 CUDA copies through
+**Kernels.** Eight Ubuntu kernels: 5.19, 6.2, 6.5, 6.8, 6.11, 6.14, 6.17 and 7.0. The stand-in cuFile
+reads and writes with `pread` and `pwrite`.
+
+- The verifier accepts every program on all eight, and everything attaches except the three
+  nvidia-fs functions and the P2PDMA functions that kernel does not have (one of the two; both on
+  5.19, which Ubuntu built without P2PDMA).
+- `gds_probe_check`: PASS, 33 of 33 records on each, including the 13 CUDA copies through
   `gdsight_cudamem`.
+- P2PDMA (all but 5.19): 16 reads of 1 MiB with `O_DIRECT` into P2PDMA memory (the drive's controller
+  memory buffer) gave 32 NVMe commands and 32 `pci_p2pdma_map_segment` events up to 6.14, or 32
+  `__pci_p2pdma_update_state` events on 6.17 and 7.0, all with the read's corr_id.
 - NVMe: for all nine cuFile I/O calls, the commands carrying the call's corr_id add up to exactly
   the bytes it asked for. That includes a read split over four worker threads.
-- P2PDMA: 16 reads of 1 MiB with `O_DIRECT` into P2PDMA memory (the drive's controller memory
-  buffer) gave 32 NVMe commands and 32 `pci_p2pdma_map_segment` events on 6.8, and 32
-  `__pci_p2pdma_update_state` events on 6.17, all with the read's corr_id.
 
-This does not replace a GDS node: the real cuFile library, a GPU's memory and nvidia-fs are still
-unchecked with this build.
+**nvidia-fs.** Ubuntu's `6.8.0-1073-nvidia` kernel, with the NVMe driver and the `nvidia-fs` 2.28.4
+module it ships. The stand-in cuFile drove that module through its ioctls (map a buffer, read,
+write), and a small module took the place of `nvidia.ko`: the "GPU" buffer was host memory, so the
+data could be checked.
+
+- All three nvidia-fs functions attach.
+- 8 reads of a registered buffer, 4 of an unregistered one and 2 writes, 1 MiB each: the data is
+  right, and each call has one `nvfs_io_start_op`, two `nvfs_get_p2p_dma_mapping` and two NVMe
+  commands of 1 MiB in total, all with its corr_id.
+- `nvfs_mgroup_pin_shadow_pages` fires when a buffer is mapped: once for the registration, and once
+  inside each call on the unregistered buffer. It is not a sign of host staging, as earlier versions
+  of these files said.
+
+**The real cuFile library.** `libcufile` 1.14.1 from the `nvidia-cufile-cu12` wheel, attached by path
+as the README describes. Without a GPU its calls return errors, but each one is recorded with the
+right size, offset and buffer.
+
+This does not replace a GDS node: real cuFile I/O through NVMe to a GPU's memory is still unchecked
+with this build.
 
 ## Where things are
 

@@ -23,15 +23,17 @@ include(ExternalProject)
 set(GDSIGHT_DATACRUMBS_REPOSITORY
     "https://github.com/izzet/datacrumbs.git"
     CACHE STRING "DataCrumbs repository")
-set(GDSIGHT_DATACRUMBS_COMMIT
-    "bee7515768001013d79ca3e93851c47ba1939d3c"
-    CACHE STRING "DataCrumbs commit to build")
+# The pinned commits are not cache variables, so an existing build folder follows them when the
+# repository is updated. -D still overrides.
+if(NOT DEFINED GDSIGHT_DATACRUMBS_COMMIT)
+  set(GDSIGHT_DATACRUMBS_COMMIT "bee7515768001013d79ca3e93851c47ba1939d3c")
+endif()
 set(GDSIGHT_DATACRUMBS_UTILS_REPOSITORY
     "https://github.com/izzet/datacrumbs-utils.git"
     CACHE STRING "datacrumbs-utils repository")
-set(GDSIGHT_DATACRUMBS_UTILS_COMMIT
-    "045c53efbce45822b88e65294091adef2ca00459"
-    CACHE STRING "datacrumbs-utils commit to build")
+if(NOT DEFINED GDSIGHT_DATACRUMBS_UTILS_COMMIT)
+  set(GDSIGHT_DATACRUMBS_UTILS_COMMIT "045c53efbce45822b88e65294091adef2ca00459")
+endif()
 set(GDSIGHT_DATACRUMBS_SOURCE_DIR
     ""
     CACHE PATH "Build this DataCrumbs checkout instead of fetching the pinned commit")
@@ -61,8 +63,16 @@ foreach(_var CMAKE_C_COMPILER CMAKE_CXX_COMPILER)
   endif()
 endforeach()
 
+# DataCrumbs reads the user's name from $USER, which a container may not set.
+set(_user "$ENV{USER}")
+if(NOT _user)
+  execute_process(COMMAND id -un OUTPUT_VARIABLE _user OUTPUT_STRIP_TRAILING_WHITESPACE)
+endif()
+
 set(_datacrumbs_cache_args
     ${_common_cache_args}
+    -DDATACRUMBS_USER:STRING=${_user}
+    -DDATACRUMBS_INSTALL_USER:STRING=${_user}
     -DDATACRUMBS_PLUGIN_DIRS:STRING=${CMAKE_CURRENT_SOURCE_DIR}/plugin
     -DDATACRUMBS_PLUGIN_SYS_IO:BOOL=ON
     -DDATACRUMBS_TRACE_ALL_PROCESSES_OPT:BOOL=ON
@@ -83,7 +93,6 @@ endif()
 ExternalProject_Add(
   datacrumbs
   ${_datacrumbs_source}
-  UPDATE_DISCONNECTED TRUE
   CMAKE_CACHE_ARGS ${_datacrumbs_cache_args}
   BUILD_ALWAYS TRUE
   USES_TERMINAL_CONFIGURE TRUE
@@ -101,7 +110,6 @@ ExternalProject_Add(
   datacrumbs_utils
   ${_utils_source}
   DEPENDS datacrumbs
-  UPDATE_DISCONNECTED TRUE
   CMAKE_CACHE_ARGS ${_common_cache_args} -DDATACRUMBS_INSTALL_DIR:PATH=${CMAKE_INSTALL_PREFIX}
   BUILD_ALWAYS TRUE
   USES_TERMINAL_CONFIGURE TRUE

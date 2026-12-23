@@ -33,12 +33,12 @@ log "environment -> $OUT/env.txt"
   echo "data mount: $(findmnt -no SOURCE,FSTYPE,OPTIONS -T "$DATA")"
   echo "checkout: $(git -C "$repo" rev-parse --short HEAD 2>/dev/null) $(git -C "$repo" status --short tracer | wc -l) changed files under tracer/"
 } | tee "$OUT/env.txt"
-missing=$(for p in build-essential cmake ninja-build git pkg-config clang llvm-dev libclang-dev \
-  libelf-dev libssl-dev libcap-dev libyaml-cpp-dev libjson-c-dev zlib1g-dev libsqlite3-dev jq \
-  "linux-headers-$(uname -r)"; do dpkg -s "$p" >/dev/null 2>&1 || echo "$p"; done | tr '\n' ' ')
-[ -z "$missing" ] || { echo "missing packages: $missing"; echo "install them, then rerun"; exit 1; }
-
 if [ -z "${SKIP_BUILD:-}" ]; then
+  missing=$(for p in build-essential cmake ninja-build git pkg-config clang llvm-dev libclang-dev \
+    libelf-dev libssl-dev libcap-dev libyaml-cpp-dev libjson-c-dev zlib1g-dev libsqlite3-dev jq time \
+    "linux-headers-$(uname -r)"; do dpkg -s "$p" >/dev/null 2>&1 || echo "$p"; done | tr '\n' ' ')
+  [ -z "$missing" ] || { echo "missing packages: $missing"; echo "install them, then rerun"; exit 1; }
+
   log "build $BUILD -> $PREFIX (log: $OUT/build.log)"
   cmake -S "$repo/tracer" -B "$BUILD" -G Ninja -DCMAKE_INSTALL_PREFIX="$PREFIX" ${CMAKE_ARGS:-} \
     >"$OUT/build.log" 2>&1 && cmake --build "$BUILD" >>"$OUT/build.log" 2>&1 \
