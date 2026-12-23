@@ -61,7 +61,7 @@ HDF5 case on the kernel PCI P2PDMA transport.
 Two commands: `gdsight-trace` runs an application under the tracer and writes one trace file, and
 `gdsight-analyze` turns that file into a report. The application needs no changes.
 
-To reproduce the paper, use the released v1.1.0 build instead ([Reproducing](#reproducing)).
+To reproduce the paper, use the v1.1.0 build instead ([Reproducing](#reproducing)).
 
 ### 1. Install
 
@@ -166,7 +166,7 @@ process 77414
 ```
 
 Here 200 reads went through GDS, and the drive read exactly what they asked for. The other 2,000
-went around GDS, and the drive read 2.67 times what they asked for. (The trace is from the released
+went around GDS, and the drive read 2.67 times what they asked for. (The trace is from the v1.1.0
 build, converted to the new format.) The fields to read first:
 
 - **`route`:** `direct` (NVMe to the application's GPU buffer), `direct_staged` (NVMe to cuFile's own
@@ -178,7 +178,7 @@ build, converted to the new format.) The fields to read first:
   so commands of overlapping asynchronous reads may be left unattributed; it says how many.
 
 The analyzer needs no GPU and no root, so it can run on another machine. It reads only traces from
-`gdsight-trace`, not those of the released v1.1.0 build. It reports numbers and does not diagnose.
+`gdsight-trace`, not those of the v1.1.0 build. It reports numbers and does not diagnose.
 [`analyzer/README.md`](analyzer/README.md) explains every field.
 
 ### If something goes wrong

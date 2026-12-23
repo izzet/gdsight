@@ -17,7 +17,7 @@ It has two halves:
 - **Tracer:** eBPF probes that run as plugins of [DataCrumbs](https://github.com/llnl-asr/datacrumbs).
   They write [DFTracer](https://github.com/llnl-asr/dftracer)-format traces (`.pfw.gz`).
 - **Analysis:** `analyzer/` (`gdsight-analyze`) reports on one trace from the new build. The paper's
-  scripts in `tools/` attribute device commands in traces from the released build. The address-based
+  scripts in `tools/` attribute device commands in traces from the v1.1.0 build. The address-based
   ones also read the data file's extent map, by running `filefrag -v` on the file, so they must run
   on the traced machine while the file is unchanged. Those that use only `corr_id` run anywhere.
 
@@ -27,7 +27,7 @@ The method and results are in the PDSW'26 paper (see README.md).
 
 Two tracer builds exist side by side. Know which one you are touching.
 
-| | released (v1.1.0, the paper) | new (`tracer/`) |
+| | v1.1.0 (the paper) | new (`tracer/`) |
 |---|---|---|
 | where the probes live | inside a DataCrumbs fork, the `external/datacrumbs` submodule (`4b24f79`) | `tracer/plugin/`, built into DataCrumbs as an external plugin |
 | DataCrumbs | the old fork | upstream DataCrumbs plus a stack of plugin-support branches in `izzet/datacrumbs` (`bee7515`) and `izzet/datacrumbs-utils` (`045c53e`), pinned in `tracer/CMakeLists.txt` |
@@ -54,7 +54,7 @@ to). `tracer/test/check_trace.py` has the rename table (`OLD_TO_NEW`) and
 | category `block` | `nvme`, same names |
 
 The analysis scripts in `tools/` still expect the old names, and the drivers still call the old
-`datacrumbs_run`, so `tools/` works only with the released build for now (see Open work).
+`datacrumbs_run`, so `tools/` works only with the v1.1.0 build for now (see Open work).
 
 Design notes for the new build: `docs/design/datacrumbs-plugins.md` (the plugin design and the
 branch stack), `docs/design/gdsight-trace.md` (the run command, and how it was tested) and
@@ -152,7 +152,7 @@ Reading a report:
   wheel's. README.md, "Python wheels", has the fix.
 - The analyzer reports and does not diagnose. State its numbers and their `basis`, and count the
   "not attributed" commands; do not present a guess as its finding.
-- It refuses traces from the released build.
+- It refuses traces from the v1.1.0 build.
 
 `gdsight-trace` is a shortcut. The same run with DataCrumbs' own commands:
 
