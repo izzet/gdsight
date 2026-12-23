@@ -1,3 +1,4 @@
+#!/bin/bash
 # 61-h5-m2d.sh — build the F5 prototype: HDF5 2.3.0 + H5FD_CTL_MEM_COPY_2D, and hpc-io vfd-gds 1.0.3 with
 # (a) the full patch against it and (b) only the pointer-classification/memcpy patch against stock HDF5 2.3.0.
 set -ex
