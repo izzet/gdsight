@@ -60,11 +60,11 @@ tracer/
   CMakeLists.txt         builds DataCrumbs and datacrumbs-utils at pinned commits with plugin/
   plugin/
     plugin.cmake         four datacrumbs_add_plugin() calls, one per event layout
-    gdsight_corr.bpf.h   corr_id maps, shared by cufile, nvme and marker (gdsight_cufile defines them)
+    gdsight_corr.bpf.h   corr_id maps, shared by cufile, nvme and transport (gdsight_cufile defines them)
     cufile.bpf.{h,c},  cufile_decode.cpp    gdsight_cufile: cuFile calls (uprobes)
     cudamem.bpf.{h,c}, cudamem_decode.cpp   gdsight_cudamem: CUDA memory copies (uprobes)
     nvme.bpf.{h,c},    nvme_decode.cpp      gdsight_nvme: NVMe command issue and completion
-    marker.bpf.{h,c},  marker_decode.cpp    gdsight_marker: nvidia-fs and P2PDMA markers
+    transport.bpf.{h,c}, transport_decode.cpp   gdsight_transport: which GDS transport moved the data (nvidia-fs, P2PDMA)
   probes/                capture_probes entries, one per layer
     cufile.yaml, nvme.yaml, nvidiafs.yaml, p2pdma.yaml, cudamem.yaml (optional)
 ```
@@ -83,16 +83,18 @@ Naming rules, for the probes here and new ones:
 | plugin | `gdsight_<layer>`, with sources `<layer>.bpf.{h,c}` and `<layer>_decode.cpp` | `gdsight_nvme` |
 | event | the function it attaches to, unchanged | `nvme_setup_cmd` |
 
-- A layer gets its own plugin when its records have their own fields. `gdsight_marker` is the
-  exception to the plugin rule: its record is only "this function ran, for this `corr_id`", so
-  `nvidiafs` and `p2pdma` (and the test's `corrtest`) share it.
+- A layer gets its own plugin when its records have their own fields. Layers with the same record
+  share one, named after what they have in common: `nvidiafs` and `p2pdma` are the two GDS
+  transports, and their record is only "this function ran, for this `corr_id`", so both use
+  `gdsight_transport` (as does the test's `corrtest`).
+- An argument is named for what it holds. A CUDA copy's direction is `kind`, not `offset`.
 - One layer is one file. Functions that differ between kernel or library versions are listed
   together, and those missing on a machine do not attach. `p2pdma.yaml` lists
   `pci_p2pdma_map_segment` (kernels before 6.16) and `__pci_p2pdma_update_state` (6.16 and later):
   in the Linux releases checked (6.2, 6.8, 6.14 to 6.18), each has exactly one of them.
 
 A plugin has one event type and one decoder, so GDSight is four plugins, one per event layout.
-nvidia-fs and P2PDMA records had the same layout, so one kprobe program (`gds_marker`) serves
+nvidia-fs and P2PDMA records had the same layout, so one kprobe program (`gds_transport`) serves
 both; the probe entry's name sets the category. Programs that share a signature are shared across
 functions (one exit program for every cuFile call), since the cookie carries the event id: 21
 programs replace the old fork's 57 (not counting `sys_io`).
@@ -169,7 +171,7 @@ rename table when it loads a trace:
 | `cufile` / `batchdone`, cookie in `count`; none for a zero cookie | `cufile` / `cuFileBatchIOGetStatus`, arg `cookie`, also when it is 0 |
 | `block` / `nvme_setup_cmd` | `nvme` / `nvme_setup_cmd` |
 | `block` / `nvme_complete_rq` (both completion paths) | `nvme` / `nvme_complete_rq` or `nvme_complete_batch_req` |
-| `cufile` / `cudaMemcpy*`, `cuMemcpy*` | `cudamem` / same names |
+| `cufile` / `cudaMemcpy*`, `cuMemcpy*`, direction in `offset` | `cudamem` / same names, arg `kind` |
 
 A `cuFileBatchIOSubmit` record with an `entry` arg is one batch entry; without it, the call.
 
@@ -271,7 +273,8 @@ The build host had Ubuntu 22.04, Linux 5.15 with BTF, clang 14 and gcc 11, and n
 runtime (which needs root) could not be started there; GDS runs need a GDS node.
 
 Checked on that host (2026-12-19), with a fresh build directory, before the CUDA copies became their
-own plugin and the host configs one (`cuda-copies.yaml` is now `cudamem.yaml`):
+own plugin and the host configs one (`cuda-copies.yaml` is now `cudamem.yaml`, `gdsight_marker` is
+`gdsight_transport`):
 - The build fetches both commits and builds all four plugins (`gdsight_cufile` 16,
   `gdsight_marker` 17, `gdsight_nvme` 18, `sys_io` 19). The manifest lists GDSight's 20
   programs with their sections. The linked object defines each shared map once. A second

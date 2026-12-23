@@ -38,7 +38,7 @@ NVME_ISSUE = "nvme_setup_cmd"
 NVME_COMPLETE = {"nvme_complete_rq", "nvme_complete_batch_req"}
 NVFS = {"nvfs_io_start_op", "nvfs_get_p2p_dma_mapping", "nvfs_mgroup_pin_shadow_pages"}
 P2PDMA = {"pci_p2pdma_map_segment", "__pci_p2pdma_update_state"}
-KERNEL_LAYERS = ("nvme", "nvidia-fs", "p2pdma", "marker")
+KERNEL_LAYERS = ("nvme", "nvidia-fs", "p2pdma")
 
 # Old fork (d1da43f) name -> plugin-build name. See docs/design/datacrumbs-plugins.md, "Event names".
 OLD_TO_NEW = {
@@ -108,6 +108,9 @@ def load(path):
                 args["cookie"] = args.pop("count")
             if old in ("batchentry", "batchdone") and "cookie" not in args:
                 args = dict(args, cookie=0)  # the old writer left zero-valued arguments out
+            if name in CUDA_COPIES and "kind" not in args and "offset" in args:
+                args = dict(args)  # the old fork carried a copy's cudaMemcpyKind in "offset"
+                args["kind"] = args.pop("offset")
             events.append({
                 "name": name,
                 "cat": e.get("cat", ""),
@@ -151,7 +154,8 @@ def num(v):
 
 # ---- manifest check ----------------------------------------------------------------------------
 
-FIELDS = ("size", "offset", "count", "buf", "entry", "cookie")
+FIELDS = ("size", "offset", "copy_kind", "count", "buf", "entry", "cookie")
+ARG = {"copy_kind": "kind"}  # manifest field -> trace argument, where the names differ
 
 
 def check_manifest(trace_path, manifest_path):
@@ -174,7 +178,7 @@ def check_manifest(trace_path, manifest_path):
         if exp["kind"] == "entry" and cands and all("entry" not in mine[i]["args"] for i in cands):
             want.pop("entry", None)  # old-fork trace: no entry index recorded
         exact = [i for i in cands
-                 if all(num(mine[i]["args"].get(k)) == v for k, v in want.items())]
+                 if all(num(mine[i]["args"].get(ARG.get(k, k))) == v for k, v in want.items())]
         label = f"{exp['name']} ({exp['kind']}) " + " ".join(f"{k}={v}" for k, v in want.items())
         if exact:
             i = exact[0]
@@ -188,8 +192,9 @@ def check_manifest(trace_path, manifest_path):
             continue
         failures += 1
         if cands:
-            got = {k: mine[cands[0]]["args"].get(k) for k in want}
-            extra = {k: v for k, v in mine[cands[0]]["args"].items() if k not in want}
+            got = {k: mine[cands[0]]["args"].get(ARG.get(k, k)) for k in want}
+            extra = {k: v for k, v in mine[cands[0]]["args"].items()
+                     if k not in {ARG.get(w, w) for w in want}}
             print(f"  WRONG     {label}\n            recorded {got}  other args {extra}")
         else:
             print(f"  MISSING   {label}  (wall {wall} ns)")
