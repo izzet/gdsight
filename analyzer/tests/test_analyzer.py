@@ -126,6 +126,21 @@ class Routes(TraceCase):
         self.assertEqual((o.route, o.nested_reads), ("host_staged", 1))
         self.assertFalse(any(x.layer == "posix" for x in res.ops))  # cuFile's read is not an operation
 
+    def test_nvidia_fs_buffer_mapping_is_not_staging(self):
+        # An unregistered buffer: nvidia-fs maps it inside the call, then reads straight into it.
+        def nvfs(name, ts, corr):
+            return ev(name, "nvidiafs", ts, 0, corr_id=corr)
+
+        res = self.run_on([
+            ev("cuFileRead", "cufile", 1000, 100, size=1 << 20, offset=0, buf=1 << 40, corr_id=7),
+            nvfs("nvfs_mgroup_pin_shadow_pages", 1010, 7),
+            nvfs("nvfs_io_start_op", 1020, 7),
+            nvfs("nvfs_get_p2p_dma_mapping", 1030, 7),
+            ev("cuFileRead", "cufile", 2000, 100, size=1 << 20, offset=1 << 20, buf=1 << 40, corr_id=8),
+            nvfs("nvfs_mgroup_pin_shadow_pages", 2010, 8),
+        ])
+        self.assertEqual([o.route for o in res.ops], ["direct", "unknown"])
+
     def test_posix(self):
         res = self.run_on([ev("read", "sys_io", 1000, 10, req=100, size=100)])
         self.assertEqual(self.op(res, "read").route, "posix")
