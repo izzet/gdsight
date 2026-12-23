@@ -11,8 +11,8 @@ What changes (docs/design/datacrumbs-plugins.md, "Event names"):
   - batchentry becomes cuFileBatchIOSubmit with args entry (its index among the entries of the
     same submission) and cookie (the old "count"); batchdone becomes cuFileBatchIOGetStatus with
     arg cookie (the old "count", 0 when absent);
-  - CUDA copies (cudaMemcpy*, cuMemcpy*) move from category cufile to cudamem, and NVMe
-    commands from block to nvme;
+  - CUDA copies (cudaMemcpy*, cuMemcpy*) move from category cufile to cudamem, their
+    direction from offset to kind; NVMe commands move from block to nvme;
   - the old cuFile plugin's own libc probes (pread, pwrite in category cufile) are dropped: the
     plugin build has none, and sys_io records the same calls as system calls. Their offset and
     buffer go to the pread64 or pwrite64 system call each one wraps (same thread, within its
@@ -115,6 +115,10 @@ def convert(src, dst, swap=True):
                     e["name"], e["args"] = "cuFileBatchIOGetStatus", args
                 elif cat == "cufile" and (name.startswith("cudaMemcpy") or name.startswith("cuMemcpy")):
                     e["cat"] = "cudamem"
+                    if "offset" in args:
+                        args = dict(args)
+                        args["kind"] = args.pop("offset")
+                        e["args"] = args
                 elif cat == "block":
                     e["cat"] = "nvme"
                 elif cat == "cufile" and name in ("pread", "pwrite"):

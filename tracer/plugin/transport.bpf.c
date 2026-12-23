@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-/* gdsight_marker: kernel functions that show which GDS transport moved the data.
+/* gdsight_transport: kernel functions that show which GDS transport moved the data.
  *
  * One kprobe program, attached where a custom probe says:
  *   nvidia-fs (tracer/probes/nvidiafs.yaml)
@@ -13,7 +13,7 @@
  *                                   (host-staged reads fire neither)
  * Each record carries the corr_id of the cuFile call on this thread, so the analysis attributes
  * it by id. */
-#include "marker.bpf.h"
+#include "transport.bpf.h"
 
 #include <datacrumbs/server/bpf/common.h>
 
@@ -22,7 +22,7 @@
 #if defined(DATACRUMBS_ENABLE) && (DATACRUMBS_ENABLE == 1)
 
 SEC("kprobe")
-int BPF_KPROBE(gds_marker) {
+int BPF_KPROBE(gds_transport) {
   u64 event_id = datacrumbs_cookie_event_id(ctx);
   if (event_id == 0) return 0;
   u64 ts = bpf_ktime_get_ns();
@@ -30,9 +30,9 @@ int BPF_KPROBE(gds_marker) {
   key.event_id = event_id;
   u64 start_ts;
   if (!need_tracing(&key, &start_ts)) return 0;
-  struct gdsight_marker_event_t* event;
-  DATACRUMBS_RB_RESERVE(output, struct gdsight_marker_event_t, event);
-  event->type = DATACRUMBS_PLUGIN_TYPE_GDSIGHT_MARKER;
+  struct gdsight_transport_event_t* event;
+  DATACRUMBS_RB_RESERVE(output, struct gdsight_transport_event_t, event);
+  event->type = DATACRUMBS_PLUGIN_TYPE_GDSIGHT_TRANSPORT;
   event->id = key.id;
   event->event_id = event_id;
   event->ts = ts;

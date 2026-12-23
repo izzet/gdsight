@@ -1,4 +1,4 @@
-# Kernel PCI P2PDMA markers (plugin gdsight_marker), category p2pdma: the upstream GDS transport
+# Kernel PCI P2PDMA markers (plugin gdsight_transport), category p2pdma: the upstream GDS transport
 # (CUDA 12.8 or later with use_pci_p2pdma), which bypasses nvidia-fs. Point records with the corr_id
 # of the cuFile call; host-staged reads fire none. A kernel has one of the two functions, and
 # gdsight-trace lists the other as "not attached":
@@ -10,7 +10,7 @@
 - name: p2pdma
   probe: custom
   type: custom
-  plugin: gdsight_marker
+  plugin: gdsight_transport
   targets:
-    - {program: gds_marker, function: pci_p2pdma_map_segment}
-    - {program: gds_marker, function: __pci_p2pdma_update_state}
+    - {program: gds_transport, function: pci_p2pdma_map_segment}
+    - {program: gds_transport, function: __pci_p2pdma_update_state}

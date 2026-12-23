@@ -3,7 +3,7 @@
 # the data with cudaMemcpy* or cuMemcpy* (the HDF5 GDS VFD, KvikIO's POSIX path). These calls can be
 # frequent, so the default host config leaves them out.
 #
-# Args: size (bytes), offset (cudaMemcpyKind: 0 H2H, 1 H2D, 2 D2H, 3 D2D, 4 default or unknown),
+# Args: size (bytes), kind (cudaMemcpyKind: 0 H2H, 1 H2D, 2 D2H, 3 D2D, 4 default or unknown),
 # count (rows, 2-D copies), buf (destination). A process that links the runtime statically (CuPy)
 # maps no libcudart; its copies show only at the driver level.
 - name: cudamem

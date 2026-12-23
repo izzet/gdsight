@@ -1,4 +1,4 @@
-# nvidia-fs driver markers (plugin gdsight_marker), category nvidiafs: the GDS transport that goes
+# nvidia-fs driver markers (plugin gdsight_transport), category nvidiafs: the GDS transport that goes
 # through the nvidia-fs kernel module. Point records with the corr_id of the cuFile call.
 #   nvfs_io_start_op              a cuFile I/O entered the driver
 #   nvfs_get_p2p_dma_mapping      zero-copy P2P DMA was used
@@ -6,8 +6,8 @@
 - name: nvidiafs
   probe: custom
   type: custom
-  plugin: gdsight_marker
+  plugin: gdsight_transport
   targets:
-    - {program: gds_marker, function: nvfs_io_start_op}
-    - {program: gds_marker, function: nvfs_get_p2p_dma_mapping}
-    - {program: gds_marker, function: nvfs_mgroup_pin_shadow_pages}
+    - {program: gds_transport, function: nvfs_io_start_op}
+    - {program: gds_transport, function: nvfs_get_p2p_dma_mapping}
+    - {program: gds_transport, function: nvfs_mgroup_pin_shadow_pages}
