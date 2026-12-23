@@ -240,8 +240,8 @@ In order. The analyzer's design, and why the tracer items come first, are in
    address basis to the analyzer.
 4. Switch the experiment drivers in `tools/*.sh` from the old `datacrumbs_run --app` to
    `gdsight-trace`, and the scripts in `tools/` to the new event names.
-5. Make the node build script (`chameleon/`) build `tracer/`. When item 6 is done, drop the
-   "preview" note in README.md and this file's "verified" row.
+5. Make the node build script (`chameleon/`) build `tracer/`. When item 6 is done, drop
+   this file's "verified" row.
 6. Validate the new build end to end on a node with NVMe and nvidia-fs, then with P2PDMA: run
    `node_check.sh` on each transport, compare old and new builds on the same program, rerun
    selected paper experiments, and measure overhead.

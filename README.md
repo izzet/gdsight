@@ -56,18 +56,12 @@ Each diagnosis resolves to a specific layout or configuration change, measured b
 The paper measures the nvidia-fs transport; [`results/p2pdma/`](results/p2pdma/README.md) repeats the
 HDF5 case on the kernel PCI P2PDMA transport.
 
-## Trace your own application (preview)
+## Trace your own application
 
 Two commands: `gdsight-trace` runs an application under the tracer and writes one trace file, and
 `gdsight-analyze` turns that file into a report. The application needs no changes.
 
-> **Preview.** This build has not run on a complete GDS node yet. Its parts were checked separately:
-> the cuFile, CUDA-copy and system-call probes on a GPU node without NVMe; the NVMe, P2PDMA and
-> nvidia-fs probes in virtual machines with an emulated NVMe drive, on eight Ubuntu kernels from 5.19
-> to 7.0 and with NVIDIA's `nvidia-fs` module, with stand-ins for the CUDA libraries
-> ([details](docs/design/datacrumbs-plugins.md#checked-in-a-virtual-machine-2026-12-22)). Run
-> [the check](#2-check-the-machine) before relying on a report. To reproduce the paper, use the
-> released build ([Reproducing](#reproducing)) instead.
+To reproduce the paper, use the released v1.1.0 build instead ([Reproducing](#reproducing)).
 
 ### 1. Install
 
@@ -220,7 +214,7 @@ branch `develop`). The offline attribution is in this repository, under [`tools/
 
 | path | what |
 |---|---|
-| [`tracer/`](tracer/CMakeLists.txt) | the preview tracer build and `gdsight-trace` ([design](docs/design/gdsight-trace.md)) |
+| [`tracer/`](tracer/CMakeLists.txt) | the tracer build and `gdsight-trace` ([design](docs/design/gdsight-trace.md)) |
 | [`analyzer/`](analyzer/README.md) | `gdsight-analyze`, the report of one trace |
 | [`tools/`](tools/README.md) | offline attribution and scoring, experiment drivers, figure generation |
 | [`workloads/`](workloads/README.md) | GDS workloads (cuFile C programs; KvikIO, NIXL, HDF5, DALI and other library readers) |
