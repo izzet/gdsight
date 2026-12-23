@@ -1,0 +1,45 @@
+# CUDA memory copies, runtime and driver API (plugin gdsight_cudamem), category cudamem. Optional:
+# add it with gdsight-trace -p cudamem when a library stages GPU I/O through host memory and moves
+# the data with cudaMemcpy* or cuMemcpy* (the HDF5 GDS VFD, KvikIO's POSIX path). These calls can be
+# frequent, so the default host config leaves them out.
+#
+# Args: size (bytes), offset (cudaMemcpyKind: 0 H2H, 1 H2D, 2 D2H, 3 D2D, 4 default or unknown),
+# count (rows, 2-D copies), buf (destination). A process that links the runtime statically (CuPy)
+# maps no libcudart; its copies show only at the driver level.
+- name: cudamem
+  probe: custom
+  type: custom
+  plugin: gdsight_cudamem
+  targets:
+    - {program: gds_cudart_copy_entry, function: cudaMemcpy, binary: "auto:libcudart.so.12"}
+    - {program: gds_cudamem_exit, function: cudaMemcpy, binary: "auto:libcudart.so.12", ret: true}
+    - {program: gds_cudart_copy_entry, function: cudaMemcpyAsync, binary: "auto:libcudart.so.12"}
+    - {program: gds_cudamem_exit, function: cudaMemcpyAsync, binary: "auto:libcudart.so.12", ret: true}
+    - {program: gds_cudart_copy2d_entry, function: cudaMemcpy2D, binary: "auto:libcudart.so.12"}
+    - {program: gds_cudamem_exit, function: cudaMemcpy2D, binary: "auto:libcudart.so.12", ret: true}
+    - {program: gds_cudart_copy2d_entry, function: cudaMemcpy2DAsync, binary: "auto:libcudart.so.12"}
+    - {program: gds_cudamem_exit, function: cudaMemcpy2DAsync, binary: "auto:libcudart.so.12", ret: true}
+    - {program: gds_cu_copy_entry, function: cuMemcpy, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpy, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_entry, function: cuMemcpyAsync, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyAsync, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_entry, function: cuMemcpyAsync_ptsz, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyAsync_ptsz, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_htod_entry, function: cuMemcpyHtoD_v2, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyHtoD_v2, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_htod_entry, function: cuMemcpyHtoDAsync_v2, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyHtoDAsync_v2, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_htod_entry, function: cuMemcpyHtoDAsync_v2_ptsz, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyHtoDAsync_v2_ptsz, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_dtoh_entry, function: cuMemcpyDtoH_v2, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyDtoH_v2, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_dtoh_entry, function: cuMemcpyDtoHAsync_v2, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyDtoHAsync_v2, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_dtod_entry, function: cuMemcpyDtoD_v2, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyDtoD_v2, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_dtod_entry, function: cuMemcpyDtoDAsync_v2, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyDtoDAsync_v2, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_batch_entry, function: cuMemcpyBatchAsync, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyBatchAsync, binary: "auto:libcuda.so.1", ret: true}
+    - {program: gds_cu_copy_batch_entry, function: cuMemcpyBatchAsync_v2, binary: "auto:libcuda.so.1"}
+    - {program: gds_cudamem_exit, function: cuMemcpyBatchAsync_v2, binary: "auto:libcuda.so.1", ret: true}

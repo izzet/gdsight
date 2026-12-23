@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
-/* gdsight_cufile: cuFile calls, and the CUDA copies that move data a library staged in host memory.
+/* gdsight_cufile: cuFile calls.
  *
  * Programs have bare uprobe/uretprobe sections. A custom probe names the functions and the library
- * (tracer/probes/cufile.yaml, cuda-copies.yaml), and datacrumbs attaches each program there with
- * an attach cookie that carries the function's event id. One program can serve several functions
- * of the same signature; the cookie tells them apart. An entry program saves the call's arguments,
- * and gds_cufile_exit or gds_plain_exit, attached to the same function, writes the record. */
+ * (tracer/probes/cufile.yaml), and datacrumbs attaches each program there with an attach cookie
+ * that carries the function's event id. One program can serve several functions of the same
+ * signature; the cookie tells them apart. An entry program saves the call's arguments, and
+ * gds_cufile_exit or gds_plain_exit, attached to the same function, writes the record. */
 #include "cufile.bpf.h"
 
 #include <datacrumbs/server/bpf/common.h>
@@ -53,7 +53,6 @@ DATACRUMBS_MAP(gds_cufile_reaps, u64, struct gds_reap_t);
 #define GDS_IOEVENTS_STRIDE 24
 #define GDS_IOEVENTS_OFF_COOKIE 0
 #define GDS_BATCH_MAX 256 /* entries read per batch call */
-#define GDS_ARRAY_MAX 64  /* sizes read per cuMemcpyBatchAsync */
 
 /* Record a call's start and arguments. corr: a cuFile I/O call, which device events attribute to.
  * fh, fh_out, dev, ino: see struct gds_call_t. */
@@ -356,65 +355,5 @@ int BPF_UPROBE(gds_buf_deregister_entry, void* dev_ptr) {
 
 SEC("uretprobe")
 int BPF_URETPROBE(gds_plain_exit) { return gds_call_end(datacrumbs_cookie_event_id(ctx), 0); }
-
-/* ---- CUDA copies (tracer/probes/cuda-copies.yaml) ----
- * Libraries that stage GPU I/O through host memory move the data with cudaMemcpy* or cuMemcpy*,
- * outside cuFile, so neither attribution basis sees that cost (the HDF5 GDS VFD copies a cached
- * chunk into GPU memory row by row). Each copy is one record: size = bytes, offset =
- * cudaMemcpyKind (0 H2H, 1 H2D, 2 D2H, 3 D2D, 4 default or unknown), count = rows (2-D copies),
- * buf = destination. A copy made through a dynamically linked runtime shows at both the runtime
- * and the driver level; the analysis drops the driver record nested in a runtime copy. */
-
-/* cudaMemcpy/cudaMemcpyAsync(dst, src, count, kind[, stream]) */
-SEC("uprobe")
-int BPF_UPROBE(gds_cudart_copy_entry, void* dst, const void* src, u64 count, int kind) {
-  return gds_call_begin(datacrumbs_cookie_event_id(ctx), count, (u64)kind, 0, (u64)dst, 0);
-}
-
-/* cudaMemcpy2D/cudaMemcpy2DAsync(dst, dpitch, src, spitch, width, height, kind[, stream]): height
- * is in r9 and kind is the seventh argument, on the stack above the return address. */
-SEC("uprobe")
-int BPF_UPROBE(gds_cudart_copy2d_entry, void* dst, u64 dpitch, const void* src, u64 spitch,
-               u64 width) {
-  u64 height = ctx->r9;
-  int kind = 0;
-  bpf_probe_read_user(&kind, sizeof(kind), (void*)(ctx->sp + 8));
-  return gds_call_begin(datacrumbs_cookie_event_id(ctx), width * height, (u64)kind, height,
-                        (u64)dst, 0);
-}
-
-/* Driver API copies (dst, src, bytes, ...). The direction comes from the function, so there is one
- * entry program per direction:
- *   gds_cu_copy_entry       cuMemcpy, cuMemcpyAsync, cuMemcpyAsync_ptsz (4, unified)
- *   gds_cu_copy_htod_entry  cuMemcpyHtoD_v2, cuMemcpyHtoDAsync_v2, cuMemcpyHtoDAsync_v2_ptsz (1)
- *   gds_cu_copy_dtoh_entry  cuMemcpyDtoH_v2, cuMemcpyDtoHAsync_v2 (2)
- *   gds_cu_copy_dtod_entry  cuMemcpyDtoD_v2, cuMemcpyDtoDAsync_v2 (3) */
-#define GDS_CU_COPY_ENTRY(name, kind)                                                     \
-  SEC("uprobe")                                                                           \
-  int BPF_UPROBE(name, u64 dst, u64 src, u64 bytes) {                                     \
-    return gds_call_begin(datacrumbs_cookie_event_id(ctx), bytes, (kind), 0, dst, 0); \
-  }
-GDS_CU_COPY_ENTRY(gds_cu_copy_entry, 4)
-GDS_CU_COPY_ENTRY(gds_cu_copy_htod_entry, 1)
-GDS_CU_COPY_ENTRY(gds_cu_copy_dtoh_entry, 2)
-GDS_CU_COPY_ENTRY(gds_cu_copy_dtod_entry, 3)
-
-/* cuMemcpyBatchAsync and cuMemcpyBatchAsync_v2(dsts, srcs, sizes, count, ...): one call carries
- * count copies (KvikIO moves its small POSIX reads to the GPU this way). size = sum of sizes[]
- * (first GDS_ARRAY_MAX), buf = dsts[0], kind unknown (4). */
-SEC("uprobe")
-int BPF_UPROBE(gds_cu_copy_batch_entry, const u64* dsts, const u64* srcs, const u64* sizes,
-               u64 count) {
-  u64 d0 = 0;
-  if (dsts) bpf_probe_read_user(&d0, sizeof(d0), dsts);
-  u64 total = 0;
-  for (int i = 0; i < GDS_ARRAY_MAX; i++) {
-    if ((u64)i >= count) break;
-    u64 v = 0;
-    if (bpf_probe_read_user(&v, sizeof(v), (const char*)sizes + i * sizeof(v)) != 0) break;
-    total += v;
-  }
-  return gds_call_begin(datacrumbs_cookie_event_id(ctx), total, 4, 0, d0, 0);
-}
 
 #endif  // DATACRUMBS_ENABLE
