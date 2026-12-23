@@ -5,7 +5,9 @@
  *   nvidia-fs (tracer/probes/nvidiafs.yaml)
  *     nvfs_io_start_op              one per cuFile I/O entering the nvidia-fs driver
  *     nvfs_get_p2p_dma_mapping      the zero-copy P2P DMA path was taken
- *     nvfs_mgroup_pin_shadow_pages  data was staged through a host bounce buffer
+ *     nvfs_mgroup_pin_shadow_pages  a GPU buffer was mapped: once per registration, or inside the
+ *                                   cuFile call when the buffer is not registered (setup, not a
+ *                                   sign of host staging)
  *   kernel PCI P2PDMA (tracer/probes/p2pdma.yaml), which bypasses nvidia-fs
  *     pci_p2pdma_map_segment        kernels before 6.16: one per scatter-gather segment mapped to
  *                                   GPU BAR memory

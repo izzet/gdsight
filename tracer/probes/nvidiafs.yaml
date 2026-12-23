@@ -2,7 +2,8 @@
 # through the nvidia-fs kernel module. Point records with the corr_id of the cuFile call.
 #   nvfs_io_start_op              a cuFile I/O entered the driver
 #   nvfs_get_p2p_dma_mapping      zero-copy P2P DMA was used
-#   nvfs_mgroup_pin_shadow_pages  data was staged through a host bounce buffer
+#   nvfs_mgroup_pin_shadow_pages  a GPU buffer was mapped: once per registration, or inside the cuFile
+#                                 call when it is not registered (setup, not a sign of host staging)
 - name: nvidiafs
   probe: custom
   type: custom
