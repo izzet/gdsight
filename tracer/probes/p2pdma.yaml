@@ -1,10 +1,16 @@
-# Kernel PCI P2PDMA marker (plugin gdsight_marker), category p2pdma: the upstream GDS transport
-# (CUDA 12.8 or later with use_pci_p2pdma), which bypasses nvidia-fs. One point record per
-# scatter-gather segment mapped to GPU BAR memory, with the corr_id of the cuFile call; host-staged
-# reads fire none. Kernels 6.17 and later have no pci_p2pdma_map_segment: use p2pdma-dmaiter.yaml.
+# Kernel PCI P2PDMA markers (plugin gdsight_marker), category p2pdma: the upstream GDS transport
+# (CUDA 12.8 or later with use_pci_p2pdma), which bypasses nvidia-fs. Point records with the corr_id
+# of the cuFile call; host-staged reads fire none. A kernel has one of the two functions, and
+# gdsight-trace lists the other as "not attached":
+#   pci_p2pdma_map_segment     before 6.16; once per scatter-gather segment mapped to GPU BAR memory
+#   __pci_p2pdma_update_state  6.16 and later (block I/O mapped with the DMA iterator API); once per
+#                              request whose pages are GPU BAR memory (checked on 7.0.0-1025-nvidia:
+#                              1024 calls for a 1 GiB GPU-direct gdsio read in 1 MiB requests)
+# So event counts from the two are not comparable.
 - name: p2pdma
   probe: custom
   type: custom
   plugin: gdsight_marker
   targets:
     - {program: gds_marker, function: pci_p2pdma_map_segment}
+    - {program: gds_marker, function: __pci_p2pdma_update_state}

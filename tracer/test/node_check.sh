@@ -3,9 +3,8 @@
 # gdsight-trace and check the trace with check_trace.py. Needs passwordless sudo, CUDA with GDS
 # (libcufile), and the build packages listed below.
 #
-#   DATA=/mnt/nvme1 tracer/test/node_check.sh                         # nvidia-fs host config
-#   CONFIG=gdsight-p2pdma DATA=/mnt/nvme1 tracer/test/node_check.sh   # P2PDMA host config
-#   SKIP_BUILD=1 DATA=/mnt/nvme1 tracer/test/node_check.sh            # reuse the last build
+#   DATA=/mnt/nvme1 tracer/test/node_check.sh                # nvidia-fs or P2PDMA
+#   SKIP_BUILD=1 DATA=/mnt/nvme1 tracer/test/node_check.sh   # reuse the last build
 #
 # DATA is a directory on the GDS mount (ext4 data=ordered on local NVMe); without NVMe, any ext4
 # directory works and GDS falls back to POSIX I/O. Results go to $OUT.
@@ -14,7 +13,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/../.." && pwd)
 PREFIX=${PREFIX:-$HOME/gdsight-tracer}
 BUILD=${BUILD:-$HOME/gdsight-tracer-build}
-CONFIG=${CONFIG:-gdsight-nvfs}
+CONFIG=${CONFIG:-gdsight}
 DATA=${DATA:?set DATA to a directory on the GDS mount, e.g. /mnt/nvme1}
 CUDA_HOME=${CUDA_HOME:-/usr/local/cuda}
 OUT=${OUT:-$HOME/gdsight-check/$(date +%Y%m%d-%H%M%S)-$CONFIG}
@@ -52,8 +51,8 @@ gcc -O2 -o "$OUT/gds_probe_check" "$here/gds_probe_check.c" -I"$CUDA_HOME/includ
   -L"$CUDA_HOME/lib64" -L"$CUDA_HOME/lib64/stubs" -lcufile -lcudart -lcuda -pthread
 LD_LIBRARY_PATH="$CUDA_HOME/lib64" ldd "$OUT/gds_probe_check" | grep -E 'cufile|cudart|libcuda' | tee "$OUT/ldd.txt"
 
-log "trace gds_probe_check: $CONFIG + cuda-copies + corrtest -> $OUT/trace.pfw.gz"
-"$PREFIX/bin/gdsight-trace" -c "$CONFIG" -p cuda-copies -p "$here/corrtest.yaml" -o "$OUT/trace.pfw.gz" -- \
+log "trace gds_probe_check: $CONFIG + cudamem + corrtest -> $OUT/trace.pfw.gz"
+"$PREFIX/bin/gdsight-trace" -c "$CONFIG" -p cudamem -p "$here/corrtest.yaml" -o "$OUT/trace.pfw.gz" -- \
   env LD_LIBRARY_PATH="$CUDA_HOME/lib64" "$OUT/gds_probe_check" "$DATA/gdsight-check.bin" "$OUT/manifest.jsonl" \
   2>&1 | tee "$OUT/program.log"
 

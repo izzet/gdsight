@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: MIT
 #
 # GDSight tracer: DataCrumbs built with GDSight's plugins (plugin/), and datacrumbs-utils, both at
-# pinned commits, plus the host configs GDSight traces with (probes/).
+# pinned commits, plus the host config GDSight traces with (probes/).
 #
 #   cmake -S tracer -B build/tracer -G Ninja -DCMAKE_INSTALL_PREFIX=$HOME/gdsight
 #   cmake --build build/tracer
 #
 # The two projects are external projects, so the build installs them into CMAKE_INSTALL_PREFIX as
-# it goes; `cmake --build` is the whole build. The host configs land in
+# it goes; `cmake --build` is the whole build. The probe files land in
 # <prefix>/share/gdsight/probes, and the command that traces an app is <prefix>/bin/gdsight-trace.
 #
 # Needs what DataCrumbs needs: clang, bpftool and libbpf, json-c, yaml-cpp, a kernel with BTF.
@@ -107,17 +107,17 @@ ExternalProject_Add(
   USES_TERMINAL_CONFIGURE TRUE
   USES_TERMINAL_BUILD TRUE)
 
-# Host configs: one per GDS transport. Sign one with datacrumbs_probe_configurator to trace with
-# it. cuda-copies.yaml is an optional extra entry (see its header).
+# The host config, gdsight.yaml: every layer, for both GDS transports. A function the machine does
+# not have (nvidia-fs on a P2PDMA machine) does not attach and the rest runs. Sign it with
+# datacrumbs_probe_configurator to trace with it. cudamem.yaml is an optional extra entry (see its
+# header).
 set(_probes ${CMAKE_CURRENT_SOURCE_DIR}/probes)
 set(_sys_io ${_datacrumbs_source_dir}/etc/datacrumbs/plugins/sys_io/capture.yaml)
 set(_out ${CMAKE_INSTALL_PREFIX}/share/gdsight/probes)
 # Each entry is <name>|<fragment>|<fragment>...; '|' rather than ';' keeps an entry one list
 # element, and the fragments one command argument.
 set(_host_configs
-    "gdsight-nvfs|${_sys_io}|${_probes}/cufile.yaml|${_probes}/nvme.yaml|${_probes}/nvidiafs.yaml"
-    "gdsight-p2pdma|${_sys_io}|${_probes}/cufile.yaml|${_probes}/nvme.yaml|${_probes}/p2pdma.yaml"
-    "gdsight-p2pdma-dmaiter|${_sys_io}|${_probes}/cufile.yaml|${_probes}/nvme.yaml|${_probes}/p2pdma-dmaiter.yaml"
+    "gdsight|${_sys_io}|${_probes}/cufile.yaml|${_probes}/nvme.yaml|${_probes}/nvidiafs.yaml|${_probes}/p2pdma.yaml"
 )
 set(_outputs)
 foreach(_entry IN LISTS _host_configs)
@@ -139,11 +139,11 @@ foreach(_entry IN LISTS _host_configs)
   list(APPEND _outputs ${_out}/${_name}.yaml)
 endforeach()
 add_custom_command(
-  OUTPUT ${_out}/cuda-copies.yaml
-  COMMAND ${CMAKE_COMMAND} -E copy ${_probes}/cuda-copies.yaml ${_out}/cuda-copies.yaml
-  DEPENDS ${_probes}/cuda-copies.yaml
+  OUTPUT ${_out}/cudamem.yaml
+  COMMAND ${CMAKE_COMMAND} -E copy ${_probes}/cudamem.yaml ${_out}/cudamem.yaml
+  DEPENDS ${_probes}/cudamem.yaml
   VERBATIM)
-list(APPEND _outputs ${_out}/cuda-copies.yaml)
+list(APPEND _outputs ${_out}/cudamem.yaml)
 add_custom_target(gdsight_host_configs ALL DEPENDS ${_outputs})
 add_dependencies(gdsight_host_configs datacrumbs_utils)
 

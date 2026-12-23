@@ -58,7 +58,7 @@ def layer_of(name, cat):
     if name in CUFILE:
         return "cufile"
     if name in CUDA_COPIES:
-        return "cuda"
+        return "cudamem"
     if name == NVME_ISSUE or name in NVME_COMPLETE:
         return "nvme"
     if name in NVFS or name.startswith("nvfs_"):
@@ -161,7 +161,7 @@ def check_manifest(trace_path, manifest_path):
     expected = [l for l in lines[1:] if "name" in l]
     files = [l for l in lines[1:] if "file" in l]
     events = load(trace_path)
-    mine = [e for e in events if e["process"] == pid and e["layer"] in ("cufile", "cuda")]
+    mine = [e for e in events if e["process"] == pid and e["layer"] in ("cufile", "cudamem")]
     print(f"trace: {len(events)} events; {len(mine)} cuFile/CUDA events from pid {pid}")
 
     used = set()
@@ -205,7 +205,7 @@ def check_manifest(trace_path, manifest_path):
     by_corr = collections.defaultdict(list)
     for e in events:
         c = num(e["args"].get("corr_id"))
-        if c and e["layer"] not in ("cufile", "cuda"):
+        if c and e["layer"] not in ("cufile", "cudamem"):
             by_corr[c].append(e)
     print("\ncorrelation (kernel events carrying the call's corr_id):")
     cufile_corr = set()
@@ -337,7 +337,7 @@ def signed(v):
 
 
 def workload_processes(events):
-    return {e["process"] for e in events if e["layer"] in ("cufile", "cuda")}
+    return {e["process"] for e in events if e["layer"] in ("cufile", "cudamem")}
 
 
 def summarize(events, procs=None):
@@ -396,7 +396,7 @@ def compare(old_path, new_path):
     print(f"{'layer':<10} {'event':<28} {'kind':<9} {'old n':>8} {'new n':>8} {'old bytes':>14} "
           f"{'new bytes':>14} {'old err':>7} {'new err':>7}")
     for k in keys:
-        if k[0] not in ("cufile", "cuda", "nvme", "nvidia-fs", "p2pdma", "sys_io"):
+        if k[0] not in ("cufile", "cudamem", "nvme", "nvidia-fs", "p2pdma", "sys_io"):
             continue
         oa, ob = a.get(k, [0, 0, 0]), b.get(k, [0, 0, 0])
         flag = "" if oa == ob else "  <-"

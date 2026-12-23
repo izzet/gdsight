@@ -1,5 +1,5 @@
-# cuFile calls (plugin gdsight_cufile), category cufile. A capture_probes entry: the host configs in
-# this folder include it.
+# cuFile calls (plugin gdsight_cufile), category cufile. A capture_probes entry: the host config
+# gdsight.yaml includes it.
 #
 # binary is the libcufile the traced application loads. auto:libcufile.so.0 finds the CUDA
 # toolkit's copy (ldconfig, $CUDA_HOME, /usr/local/cuda). An application that loads libcufile from

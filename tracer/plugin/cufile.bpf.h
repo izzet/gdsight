@@ -9,9 +9,8 @@
 
 /* Shared by the BPF programs and the decoder. Starts with the datacrumbs_event_header_t fields.
  *
- *   call:        size and offset of the request (for CUDA copies, offset is the cudaMemcpyKind),
- *                count (batch submit: entries; 2-D copy: rows), buf (the application buffer or
- *                copy destination), corr_id (cuFile I/O calls only), fh (the CUfileHandle_t of
+ *   call:        size and offset of the request, count (batch submit: entries), buf (the
+ *                application buffer), corr_id (I/O calls only), fh (the CUfileHandle_t of
  *                cuFileRead/Write and their Async forms, and the one cuFileHandleRegister returns)
  *   batch entry: size, offset, cookie and fh of entry number `entry`, corr_id of the submit
  *   batch done:  cookie of the entry that completed
