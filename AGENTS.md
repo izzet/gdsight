@@ -27,14 +27,13 @@ The method and results are in the PDSW'26 paper (see README.md).
 
 Two tracer builds exist side by side. Know which one you are touching.
 
-| | released (v1.1.0, the paper) | new (`tracer/`, not released yet) |
+| | released (v1.1.0, the paper) | new (`tracer/`) |
 |---|---|---|
 | where the probes live | inside a DataCrumbs fork, the `external/datacrumbs` submodule (`4b24f79`) | `tracer/plugin/`, built into DataCrumbs as an external plugin |
 | DataCrumbs | the old fork | upstream DataCrumbs plus a stack of plugin-support branches in `izzet/datacrumbs` (`bee7515`) and `izzet/datacrumbs-utils` (`045c53e`), pinned in `tracer/CMakeLists.txt` |
 | build | `chameleon/build_datacrumbs.sh` | `cmake -S tracer ...` (below) |
 | run | the old fork's `datacrumbs_run --app "CMD"`, used by the drivers in `tools/*.sh` | `<prefix>/bin/gdsight-trace`, or DataCrumbs' own commands |
 | `pid` / `tid` in traces | swapped: `pid` holds the thread id, `tid` the process id | correct: `pid` is the process, `tid` the thread |
-| verified | the paper's experiments | on a GPU node without NVMe: the cuFile and CUDA-copy probes; in VMs with an emulated NVMe drive (kernels 5.19 to 7.0, NVIDIA's nvidia-fs module): the NVMe, P2PDMA and nvidia-fs probes; not yet on a GDS node |
 
 Every trace made before the new build has `pid` and `tid` swapped, including all traces behind the
 paper. The analysis scripts keep the busiest `pid`, which in those traces is one thread, so they
@@ -230,8 +229,7 @@ In order. The analyzer's design, and why the tracer items come first, are in
 1. Close three tracer gaps: traces from the new build had no file paths (DataCrumbs dropped its
    `SH` records), cuFile calls did not record their file, and NVMe commands do not record their
    drive. The first two are fixed and checked on a GPU node (DataCrumbs `fix/file-metadata`,
-   pinned; the `fh`, `dev` and `ino` args in `tracer/plugin/cufile.bpf.c`); the drive needs a
-   node with NVMe.
+   pinned; the `fh`, `dev` and `ino` args in `tracer/plugin/cufile.bpf.c`); the drive is open.
 2. `analyzer/`, the `gdsight-analyze` command: a per-operation report of one trace from the new
    build (operations, routes, device commands, amplification, attribution basis), on
    dftracer-utils. It reports; diagnosis is out of scope. The first version is built and tested
@@ -240,12 +238,7 @@ In order. The analyzer's design, and why the tracer items come first, are in
    address basis to the analyzer.
 4. Switch the experiment drivers in `tools/*.sh` from the old `datacrumbs_run --app` to
    `gdsight-trace`, and the scripts in `tools/` to the new event names.
-5. Make the node build script (`chameleon/`) build `tracer/`. When item 6 is done, drop
-   this file's "verified" row.
-6. Validate the new build end to end on a node with NVMe and nvidia-fs, then with P2PDMA: run
-   `node_check.sh` on each transport, compare old and new builds on the same program, rerun
-   selected paper experiments, and measure overhead.
-7. Release: the analyzer as a Python package, a small sample trace, and the plugin-support
-   branches and DataCrumbs fixes proposed upstream (open as drafts: llnl-asr/datacrumbs
-   #190–#198, llnl-asr/datacrumbs-utils #3–#6). The tracer and the analyzer are in review as
-   gdsight #20 and #21.
+5. Make the node build script (`chameleon/`) build `tracer/`.
+6. Package the analyzer, add a small sample trace, and get the plugin-support branches and
+   DataCrumbs fixes merged upstream (open as drafts: llnl-asr/datacrumbs #190–#198,
+   llnl-asr/datacrumbs-utils #3–#6).
