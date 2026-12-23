@@ -339,6 +339,27 @@ node that was about 200,000 `openat` calls before the program's first cuFile cal
 short run's `sys_io` events; the liqid e37 `zarr_gdsstore` trace has 20,785 of 56,299. The tracer
 records them correctly and lost no events; analysis of a workload's I/O can skip start-up.
 
+## Checked in a virtual machine (2026-12-22)
+
+After the renames above (`cudamem`, `nvme`, one `p2pdma.yaml`, one host config), the build was run in
+QEMU (software emulation) on an Ubuntu 22.04 system with two Ubuntu kernels, one on each side of the
+P2PDMA change: 6.8.0-163 and 6.17.0-42. The drive was QEMU's emulated NVMe device with ext4. There was
+no GPU: small stand-in libraries took the place of `libcufile`, `libcudart` and `libcuda`, and did
+the reads and writes with `pread` and `pwrite`.
+
+- The verifier accepts every program on both kernels, and everything attaches except the three
+  nvidia-fs functions and the one P2PDMA function that kernel does not have.
+- `gds_probe_check`: PASS, 33 of 33 records on both kernels, including the 13 CUDA copies through
+  `gdsight_cudamem`.
+- NVMe: for all nine cuFile I/O calls, the commands carrying the call's corr_id add up to exactly
+  the bytes it asked for. That includes a read split over four worker threads.
+- P2PDMA: 16 reads of 1 MiB with `O_DIRECT` into P2PDMA memory (the drive's controller memory
+  buffer) gave 32 NVMe commands and 32 `pci_p2pdma_map_segment` events on 6.8, and 32
+  `__pci_p2pdma_update_state` events on 6.17, all with the read's corr_id.
+
+This does not replace a GDS node: the real cuFile library, a GPU's memory and nvidia-fs are still
+unchecked with this build.
+
 ## Where things are
 
 - GDSight's probes before the move: `etc/datacrumbs/plugins/custom_probes/{cufile,nvidiafs,block,p2pdma}`
