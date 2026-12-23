@@ -62,8 +62,9 @@ Two commands: `gdsight-trace` runs an application under the tracer and writes on
 `gdsight-analyze` turns that file into a report. The application needs no changes.
 
 > **Preview.** On a GPU node without NVMe, the cuFile, CUDA-copy and system-call probes were checked
-> against a test program with known I/O. The NVMe, nvidia-fs and P2PDMA probes of this build have
-> not been checked on a GDS node yet. Run [the check](#2-check-the-machine) before relying on a
+> against a test program with known I/O. The NVMe and P2PDMA probes were checked in a virtual machine
+> with an emulated NVMe drive (kernels 6.8 and 6.17), with stand-ins for the CUDA libraries. This
+> build has not run on a GDS node yet, and its nvidia-fs probes have not been checked. Run [the check](#2-check-the-machine) before relying on a
 > report. To reproduce the paper, use the released build ([Reproducing](#reproducing)) instead.
 
 ### 1. Install

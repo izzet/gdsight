@@ -34,7 +34,7 @@ Two tracer builds exist side by side. Know which one you are touching.
 | build | `chameleon/build_datacrumbs.sh` | `cmake -S tracer ...` (below) |
 | run | the old fork's `datacrumbs_run --app "CMD"`, used by the drivers in `tools/*.sh` | `<prefix>/bin/gdsight-trace`, or DataCrumbs' own commands |
 | `pid` / `tid` in traces | swapped: `pid` holds the thread id, `tid` the process id | correct: `pid` is the process, `tid` the thread |
-| verified | the paper's experiments | on a GPU node without NVMe: the cuFile and CUDA-copy probes; the NVMe, nvidia-fs and P2PDMA layers not yet |
+| verified | the paper's experiments | on a GPU node without NVMe: the cuFile and CUDA-copy probes; in a VM with an emulated NVMe drive: the NVMe and P2PDMA probes; not yet on a GDS node, and nvidia-fs not at all |
 
 Every trace made before the new build has `pid` and `tid` swapped, including all traces behind the
 paper. The analysis scripts keep the busiest `pid`, which in those traces is one thread, so they
@@ -243,7 +243,7 @@ In order. The analyzer's design, and why the tracer items come first, are in
 5. Make the node build script (`chameleon/`) build `tracer/`. When item 6 is done, drop the
    "preview" note in README.md and this file's "verified" row.
 6. Validate the new build end to end on a node with NVMe and nvidia-fs, then with P2PDMA: run
-   `node_check.sh` for each host config, compare old and new builds on the same program, rerun
+   `node_check.sh` on each transport, compare old and new builds on the same program, rerun
    selected paper experiments, and measure overhead.
 7. Release: the analyzer as a Python package, a small sample trace, and the plugin-support
    branches and DataCrumbs fixes proposed upstream (open as drafts: llnl-asr/datacrumbs
