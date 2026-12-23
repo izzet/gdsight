@@ -51,7 +51,7 @@ to). `tracer/test/check_trace.py` has the rename table (`OLD_TO_NEW`) and
 | `nvfs_io` | `nvfs_io_start_op` |
 | `batchentry`, `batchdone` | `cuFileBatchIOSubmit`, `cuFileBatchIOGetStatus` |
 | `libc_fread`, `libc_preadv`, ... | `fread`, `preadv`, ... |
-| `cufile` / `cudaMemcpy*`, `cuMemcpy*` | category `cudamem`, same names |
+| `cufile` / `cudaMemcpy*`, `cuMemcpy*`, direction in `offset` | category `cudamem`, same names, arg `kind` |
 | category `block` | `nvme`, same names |
 
 The analysis scripts in `tools/` still expect the old names, and the drivers still call the old
@@ -66,7 +66,7 @@ branch stack), `docs/design/gdsight-trace.md` (the run command, and how it was t
 | path | what |
 |---|---|
 | `tracer/` | the new tracer: a CMake superbuild of DataCrumbs with GDSight's plugins |
-| `tracer/plugin/` | the probes: `cufile` (uprobes on libcufile, mints `corr_id`), `cudamem` (CUDA memory copies), `nvme` (NVMe driver), `marker` (nvidia-fs and P2PDMA markers); `plugin.cmake` declares them with `datacrumbs_add_plugin` |
+| `tracer/plugin/` | the probes: `cufile` (uprobes on libcufile, mints `corr_id`), `cudamem` (CUDA memory copies), `nvme` (NVMe driver), `transport` (which GDS transport moved the data: nvidia-fs, P2PDMA); `plugin.cmake` declares them with `datacrumbs_add_plugin` |
 | `tracer/probes/` | probe lists (YAML), one per layer, composed at build time into the host config `gdsight`; `cudamem.yaml` is an optional fragment. File name, trace category and `-p` name are the same word: the naming rules are in `docs/design/datacrumbs-plugins.md` |
 | `tracer/bin/gdsight-trace.in` | the run command (bash), installed as `<prefix>/bin/gdsight-trace` |
 | `tracer/test/` | the hardware test: `gds_probe_check.c` calls every probed function with known arguments, `check_trace.py` checks the trace against what it did, `node_check.sh` runs both |
