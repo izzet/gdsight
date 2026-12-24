@@ -9,7 +9,7 @@
  *                                   cuFile call when the buffer is not registered (setup, not a
  *                                   sign of host staging)
  *   kernel PCI P2PDMA (tracer/probes/p2pdma.yaml), which bypasses nvidia-fs
- *     pci_p2pdma_map_segment        kernels before 6.16: one per scatter-gather segment mapped to
+ *     pci_p2pdma_map_segment        kernels 6.0 to 6.15: one per scatter-gather segment mapped to
  *                                   GPU BAR memory
  *     __pci_p2pdma_update_state     kernels 6.16 and later: one per request with P2P pages
  *                                   (host-staged reads fire neither)

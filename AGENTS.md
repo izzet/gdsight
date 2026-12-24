@@ -129,9 +129,10 @@ check after each step. Stop at a failed check and report it.
    ```
 
    It must end with `PASS`. Then read the `not attached` line: a PASS does not cover the functions it
-   names. Expected there: one of `pci_p2pdma_map_segment` (kernels before 6.16) and
-   `__pci_p2pdma_update_state` (6.16 and later), or both when the kernel has no P2PDMA support; and the `nvidiafs` functions on a machine without
-   nvidia-fs. On a GDS node, `nvme_setup_cmd` there is a failure, and so are the `nvidiafs`
+   names. Expected there: one of `pci_p2pdma_map_segment` (6.0 to 6.15) and
+   `__pci_p2pdma_update_state` (6.16 and later), or both when the kernel is older than 6.0 or was built
+   without `CONFIG_PCI_P2PDMA`; and the `nvidiafs` functions on a machine without nvidia-fs. On a
+   GDS node, `nvme_setup_cmd` there is a failure, and so are the `nvidiafs`
    functions when the node uses nvidia-fs, or both `p2pdma` functions when it uses P2PDMA.
 
 6. **Trace and report:**
